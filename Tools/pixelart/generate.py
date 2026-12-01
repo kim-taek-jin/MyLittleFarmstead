@@ -217,6 +217,14 @@ def main():
     # ---- expanded farm map (drawn from Assets/Resources/Maps/farm.json) and the things you clear on it ----
     for season in backgrounds.SEASONS:
         bgs.append(export_image('World', f'bg_farmmap_{season}', kfarm.farmmap(season)))
+    # ---- V-1: the bigger village (the old market lane kept as is, plus the east lane, the south road and the creek) ----
+    import village
+    village.export_layout()
+    for season in backgrounds.SEASONS:
+        img = village.village(season)
+        bgs.append(export_image('World', f'bg_village_{season}', img))
+        if season == 'summer':
+            export_image('World', 'bg_village', img)
     # ---- the Korean homestead (direction C): plot overlays, compost heap ----
     for v in range(3):
         exported['World'].append(export('World', f'plot_hard_{v}', kfarm.plot_hard(v)))

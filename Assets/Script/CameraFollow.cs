@@ -13,6 +13,8 @@ public class CameraFollow : MonoBehaviour
     private Transform target;
     private Rigidbody2D targetBody;
     private bool placed;
+    private float baseSize;     // 붙일 때의 카메라 크기 (가게 안에서 CameraFit이 바꾼 뒤 되돌림)
+    private bool wasInRoom;
 
     public static CameraFollow Attach(Camera camera, Rect mapBounds)
     {
@@ -23,6 +25,8 @@ public class CameraFollow : MonoBehaviour
         follow.regions.Add(mapBounds);
         follow.cam = camera;
         follow.placed = false;
+        follow.baseSize = camera.orthographicSize;
+        follow.wasInRoom = false;
         return follow;
     }
 
@@ -61,6 +65,18 @@ public class CameraFollow : MonoBehaviour
             targetBody = target.GetComponent<Rigidbody2D>();
         }
         if (cam == null) cam = GetComponent<Camera>();
+        // V-1: 장터 씬의 가게·회관 안(InteriorRooms)은 CameraFit이 방에 맞춤. 나오면 원래 크기로 되돌리고 바로 주인공에게
+        if (InteriorRooms.Inside)
+        {
+            wasInRoom = true;
+            placed = false;
+            return;
+        }
+        if (wasInRoom)
+        {
+            wasInRoom = false;
+            if (cam != null && baseSize > 0f) cam.orthographicSize = baseSize;
+        }
 
         PickRegion();
         KeepInside();

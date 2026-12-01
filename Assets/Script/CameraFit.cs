@@ -24,7 +24,7 @@ public class CameraFit : MonoBehaviour
     void LateUpdate()
     {
         CameraFollow follow = GetComponent<CameraFollow>();
-        if (follow != null && follow.enabled) return;   // 넓은 맵: CameraFollow 담당
+        if (follow != null && follow.enabled && !InteriorRooms.Inside) return;   // 넓은 맵: CameraFollow 담당 (V-1: 마을의 가게 안은 여기서)
         if (cam == null || !cam.orthographic) return;
         RoomData room = InteriorRooms.Current;                 // H-2: 가게나 회관 안이면 그 방에 맞춤
         if (room != null) { InteriorRooms.FrameCamera(cam, room); return; }

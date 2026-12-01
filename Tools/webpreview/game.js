@@ -776,10 +776,73 @@ const SCENES = {
   lake: { ww: CW / 64, wh: CH / 64, cx: 0, cy: 0, bg: () => 'World/bg_lake_gray_' + seasonKey(), outdoor: true, map: true, bounds: () => LAKB },
   sunset: { ww: CW / 64, wh: CH / 64, cx: 0, cy: 0, bg: () => 'World/bg_hill_gray_' + seasonKey(), outdoor: true, map: true, bounds: () => HILB },
   home: { ww: 9, wh: 5.0625, cx: 0, cy: 0, bg: () => unlocked('ending_seen') ? 'World/bg_home' : 'World/bg_home_gray' },   // ending A: gray until the end
-  market: { ww: 18.28, wh: 10.24, cx: 0.09, cy: -0.08, bg: () => 'World/bg_market_' + seasonKey(), outdoor: true },
+  // V-1: the village is two screens wide and one and a half tall (market.json); the old lane keeps every coordinate
+  market: { ww: CW / 64, wh: CH / 64, cx: 0, cy: 0, bg: () => 'World/bg_village_' + seasonKey(), outdoor: true, map: true, bounds: () => VILB },
   haggle: { ww: 17.95, wh: 10.04, cx: -0.035, cy: -0.079, bg: () => 'World/bg_minigame' },
   hill: { ww: 17.92, wh: 10.24, cx: 0, cy: 0, bg: () => 'World/bg_starhill' },
 };
+// V-1: the bigger village (Assets/Resources/Maps/market.json, VillageGrid / VillageRumor.cs, VillageSpots.cs)
+const VILLAGE = /*__VILLAGE__*/null;
+const VILB = { x0: -9.05, y0: -10.96, x1: 27.95, y1: 5.04 }, VCENTER = [9.45, -2.96];
+const vAt = (cx, cy) => { const c = cx - VILLAGE.originX, r = VILLAGE.originY - 1 - cy; return r >= 0 && r < VILLAGE.height && c >= 0 && c < VILLAGE.width ? VILLAGE.rows[r][c] : ' '; };
+const villageWalk = (x, y) => { if (x < VILB.x0 || x > VILB.x1 || y > VILB.y1 || y < VILB.y0) return false; const ch = vAt(Math.floor(x), Math.floor(y)); return ch === ' ' ? false : ch === 'h' ? y < 2.3 : !'#WkTPbJ~'.includes(ch); };
+const VANCHOR = (n, f) => { const a = VILLAGE.anchors.find(a => a.name === n); return a ? [a.x, a.y] : f; };
+const VSPOTS = [['jeongja', 1.1], ['tree', 1.3], ['busbench', 1.3], ['stationery', 1.2], ['houseA', 1.0], ['houseB', 1.3], ['laundry', 1.2], ['bridge', 0.9], ['jangseung', 1.2], ['schoolsign', 1.0]]
+  .map(([id, r]) => ({ id, r, at: VANCHOR(id, [0, 0]) }));
+const BUS_TIMES = [7 * 60 + 10, 11 * 60 + 40, 15 * 60 + 20, 18 * 60 + 50];
+const busState = () => { if (G.snowing) return -1; const now = G.hour % 24 * 60 + Math.floor(G.minute); for (const t of BUS_TIMES) { if (now >= t - 20 && now < t) return 0; if (now >= t && now < t + 10) return 1; } return -1; };
+function villageLook(id) {
+  const s = S().season, w = s === 0;
+  return ({
+    tree: ['A zelkova older than the village. A straw rope with white paper strips is tied round it.',
+      w ? 'Bare branches spread like an umbrella frame against the snow.' : s === 1 ? 'Tiny new leaves, the green of rice cakes.' : s === 2 ? 'Under it the wind is a little cooler. Cicadas are going all at once.' : 'The leaves have gone rust red, and they fall on the pyeong-sang.'],
+    stationery: ['The stationery shop. The shutter is down, with a note: "Closed for a while."', 'In the old freezer out front, only faded letters that once said "ice cream".'],
+    houseA: ['An empty house. The name on the gate plate has been washed away by the rain.', s === 3 ? 'Persimmons ripen on the tree by the wall, and nobody picks them.' : 'A returned letter sticks out of the mailbox.'],
+    houseB: ['A slate-roofed house. Weeds have taken the yard.', w ? 'Not a single footprint in the snow on the step.' : 'A cracked jar sits by the wall. Someone must have made jang in it once.'],
+    laundry: ['The laundry stones. Women used to gather here and beat the washing with paddles.', w ? 'The creek is frozen. Washing day will wait for spring.' : 'You hear the water running over the stones.'],
+    jangseung: ['Two jangseung, the village guardians: the General of Heaven and the General of Earth.', 'Their grins look stern from far away, and a little shy up close.'],
+    schoolsign: ['"Branch School →". It closed a few years ago. The road beyond is overgrown.'],
+  })[id] || [];
+}
+function villageRumor() {
+  const s = S().season, d = G.day, u = [];
+  if (G.snowing) u.push('"With this snow the bus can\'t make it over the pass. Not one came today."');
+  if (G.raining) u.push('"Rain again. The creek\'ll be up by evening, mind the stepping stones."');
+  if (isMarketDay(d)) u.push('"Market day, so the morning bus was packed. Grandmas with sacks to the ceiling."');
+  if (isMarketDay(d + 1)) u.push('"Market\'s tomorrow, isn\'t it? They say the puffed-rice man\'s coming."');
+  const bIn = s === 0 && boreumSched() ? Math.max(-1, Rt().boreumDay - d) : -1;
+  if (bIn >= 0 && bIn <= 3) u.push(bIn === 0 ? '"Full moon tonight. Have you cracked your nuts yet? Keeps the boils away all year."' : `"Daeboreum's in ${bIn} day(s). Somebody's got to stack the moon house."`);
+  const sIn = isSpring() && !Sp().samjitDone ? SPR.samjit - springDay(d) : -1;
+  if (sIn >= 0 && sIn <= 2) u.push('"Samjitnal\'s coming. The azaleas up the back hill are just right for hwajeon."');
+  const mIn = isSpring() && !Sp().monaegiDone ? Math.max(0, SPR.monaegi - springDay(d)) : -1;
+  if (mIn >= 0 && mIn <= 3) u.push(mIn === 0 ? '"Rice planting today! Even the dogs are out in the paddies."' : `"Rice planting in ${mIn} day(s). Better rest your back while you can."`);
+  if (u.length) return u[((d % u.length) + u.length) % u.length];
+  const pool = [
+    ['"The creek\'s frozen solid. Perfect for the kids\' sleds."', '"Briquettes went up again, they say. Keep your floor warm anyway."', '"The bus driver says the city\'s got no snow at all. Funny, isn\'t it."'],
+    ['"The seedbeds are late this year. The mornings are still cold."', '"The swallows came back to the mill\'s eaves. That means a good year, they say."', '"Who\'d have thought the old zelkova would leaf out again? Older than all of us."'],
+    ['"No shade like this tree\'s. The hall\'s air conditioner can\'t beat it."', '"Better tie the pepper stakes before the monsoon."', '"The kids used to swim down at the creek. Now it\'s just the herons."'],
+    ['"Persimmons all over that empty house\'s tree, and no one to pick them."', '"Good sun for drying peppers. Spread them on the hall roof, why don\'t you."', '"The zelkova\'s turning. Every year it goes red before anything else."']][s];
+  return pool[(d * 7 + s) % pool.length];
+}
+const vSpotNear = () => G.scene === 'market' && !roomAt(G.px, G.py) ? VSPOTS.find(v => near(v.at[0], v.at[1], v.r)) : null;
+function useVillageSpot(v) {
+  if (v.id === 'bridge') return false;
+  if (v.id === 'jeongja') {
+    const stood = [G.px, G.py]; G.px = v.at[0] - 0.25; G.py = v.at[1] + 0.75; G.sitting = true;
+    say('', ['(You sit in the shade of the old tree. Someone passing by stops for a word.)', villageRumor()], null,
+        () => { G.sitting = false; [G.px, G.py] = stood; const m = G.hour * 60 + Math.floor(G.minute) + 30; if (m < 24 * 60) { G.hour = Math.floor(m / 60); G.minute = m % 60; } });
+    return true;
+  }
+  if (v.id === 'busbench') {
+    const st = busState(), head = 'Bus to town: ' + BUS_TIMES.map(t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`).join('  ') + '  (written by hand, the 9:30 crossed out)';
+    say('', [head + (st === 0 ? '\nThe bus is due any minute.' : st === 1 ? '\nThe bus just went by in a puff of dust. Nobody got off.' : G.snowing ? '\nA paper\'s taped on: "No buses while it snows."' : '')]);
+    return true;
+  }
+  if (v.id === 'laundry' && S().season !== 0) sfx('water', 0.4);
+  say('', villageLook(v.id)); return true;
+}
+const villageHint = v => v.id === 'jeongja' ? '[E] Sit under the zelkova for a while' : v.id === 'busbench' ? '[E] Read the bus timetable'
+  : v.id === 'bridge' ? (S().season === 0 ? 'Stepping stones over the frozen creek.' : 'Stepping stones. One, two... hop across.') : '[E] Look';
 // direction C: the Korean homestead (farm.json): plots, compost heap, things moved to map anchors
 const ANCHOR = (n, fx, fy) => { const a = (MAP.anchors || []).find(a => a.name === n); return a ? [a.x, a.y] : [fx, fy]; };
 const PLOTS = MAP.plots || [];
@@ -1749,6 +1812,7 @@ function interact() {
     if (isMarketDay(G.day) && near(HAGGLER[0], HAGGLER[1], 1.3)) { if (G.market.haggled) toast('"We\'ve struck our deal for today. Come back next market day!"', 2.5); else go('haggle', 0, 0); return; }
     if (near(STORE_KEEPER[0], STORE_KEEPER[1] - 0.9, 1.4)) { panel = { kind: 'shop', tab: 'buy' }; return; }   // H-2: buy inside the corner store
     { const r = !roomAt(G.px, G.py) && ROOMS.find(r => near(r.entranceX, r.entranceY, 1.0)); if (r) { sfx(r.id === 'store' ? 'door_bell' : 'door_slide', 0.8); [G.px, G.py] = roomAnchor(r.id, 'arrive', [r.originX, r.originY]); return; } }
+    { const vs = vSpotNear(); if (vs && useVillageSpot(vs)) return; }   // V-1: look, sit, listen
     if (Math.abs(G.px - 3.92) < 2 && G.py > 0.8 && G.py < 2.6) { toast("The corner store's stall. Step inside the store to buy and sell.", 2.5); return; }
   } else if (G.scene === 'hill') {
     if (near(0, -4.4, 1.4)) { go('farm', LADDER[0] - 0.6, LADDER[1] - 1.0); return; }
@@ -2171,7 +2235,7 @@ function update(dt) {
   if (moving) {
     const l = Math.hypot(mx, my); let sp = 5 * (G.hunger <= 0 || G.thirst <= 0 ? 0.6 : 1);
     const ox = G.px, oy = G.py;
-    const tiles = G.scene === 'forest' || G.scene === 'lake' || G.scene === 'sunset' || G.scene === 'farm';
+    const tiles = G.scene === 'forest' || G.scene === 'lake' || G.scene === 'sunset' || G.scene === 'farm' || (G.scene === 'market' && !roomAt(G.px, G.py));
     G.px += mx / l * sp * dt; if (tiles && feetBlocked()) G.px = ox;   // trees, water, the old tree, logs, reeds
     G.py += my / l * sp * dt; if (tiles && feetBlocked()) G.py = oy;
     if (Math.abs(mx) > Math.abs(my)) { G.dir = 'side'; G.facingLeft = mx < 0; } else G.dir = my > 0 ? 'up' : 'down';
@@ -2245,6 +2309,7 @@ function update(dt) {
   clearPressed();
 }
 function feetBlocked() {
+  if (G.scene === 'market') { for (const [dx, dy] of [[-0.2, -0.5], [0.2, -0.5], [-0.2, -0.28], [0.2, -0.28]]) if (!villageWalk(G.px + dx, G.py + dy)) return true; return false; }
   const blocked = G.scene === 'lake' ? lakeBlocked : G.scene === 'sunset' ? hillBlocked : G.scene === 'farm' ? farmBlocked : forestBlocked;
   for (const [dx, dy] of [[-0.2, -0.5], [0.2, -0.5], [-0.2, -0.28], [0.2, -0.28]]) if (blocked(Math.floor(G.px + dx), Math.floor(G.py + dy))) return true;
   return false;
@@ -2255,7 +2320,7 @@ function clampPlayer() {
   if (G.scene === 'forest') { minX = FORB.x0 + 0.3; maxX = FORB.x1 - 0.3; minY = FORB.y0 + 0.5; maxY = FORB.y1 - 0.8; }
   if (G.scene === 'lake') { minX = LAKB.x0 + 0.3; maxX = LAKB.x1 - 0.3; minY = LAKB.y0 + 0.5; maxY = LAKB.y1 - 0.8; }
   if (G.scene === 'sunset') { minX = HILB.x0 + 0.3; maxX = HILB.x1 - 0.3; minY = HILB.y0 + 0.5; maxY = HILB.y1 - 0.8; }
-  if (G.scene === 'market') maxY = 2.4;
+  if (G.scene === 'market') { minX = VILB.x0 + 0.3; maxX = VILB.x1 - 0.3; minY = VILB.y0 + 0.5; maxY = 2.4; }   // V-1
   if (G.scene === 'home') { minX = -4.1; maxX = 4.1; maxY = 1.7; minY = G.px > 2.45 && G.px < 3.1 ? -2.1 : -1.55; }   // H-1: the ondol room, the door in the front wall
   if (G.scene === 'hill') { minX = -8.4; maxX = 8.4; minY = -4.6; maxY = -1.2; }
   const room = roomAt(G.px, G.py);
@@ -2319,7 +2384,7 @@ function sndInit() {
     SND.master = SND.ctx.createGain(); SND.master.connect(SND.ctx.destination);
     SND.mus = SND.ctx.createGain(); SND.mus.gain.value = 0.7; SND.mus.connect(SND.master);
     SND.fx = SND.ctx.createGain(); SND.fx.gain.value = 0.8; SND.fx.connect(SND.master);
-    for (const a of ['amb_wind_winter', 'amb_night', 'amb_fire', 'amb_frogs']) sndLoop(a).then(n => { SND.amb[a] = n; });
+    for (const a of ['amb_wind_winter', 'amb_night', 'amb_fire', 'amb_frogs', 'amb_creek']) sndLoop(a).then(n => { SND.amb[a] = n; });
   } catch (e) { SND.ctx = null; }
 }
 function sndBuf(name) {
@@ -2385,7 +2450,8 @@ function soundTick(dt) {
     for (const l of nightLights()) if (l.flicker) { const r = l.r * 2.2, d = Math.hypot(G.px - l.x, G.py - l.y); fire = Math.max(fire, Math.max(0, 1 - d / r) * 0.7); }
   }
   const frogsV = quiet || !(isSpring() && Sp().watered) || !(h >= 19.5 || h < 4) ? 0 : outdoors ? 0.5 : indoors ? 0.12 : 0;   // F-1
-  for (const [k, v] of [['amb_wind_winter', wind], ['amb_night', nightV], ['amb_fire', fire], ['amb_frogs', frogsV]]) if (SND.amb[k]) SND.amb[k].g.gain.setTargetAtTime(v, t0, 1.2);
+  const cd = Math.max(0, Math.abs(G.py + 9.5) - 0.5), creekV = quiet || !outdoors || G.scene !== 'market' ? 0 : Math.max(0, 1 - cd / 6) * 0.55 * (winter ? 0.2 : 1);   // V-1
+  for (const [k, v] of [['amb_wind_winter', wind], ['amb_night', nightV], ['amb_fire', fire], ['amb_frogs', frogsV], ['amb_creek', creekV]]) if (SND.amb[k]) SND.amb[k].g.gain.setTargetAtTime(v, t0, 1.2);
   if (quiet) return;
   if (G.day !== SND.roosterDay && hour >= 6.05 && hour < 7) { SND.roosterDay = G.day; sfx('rooster', indoors ? 0.5 : 0.85, 0.03); }
   SND.next -= dt;
@@ -2431,6 +2497,9 @@ function nightLights() {
     add(-6.07, 2.70, 1.3, 0.72, WINDOW_C); add(-1.39, 2.90, 1.0, 0.66, WINDOW_C); add(7.51, 2.90, 1.15, 0.74, WINDOW_C); add(7.20, -2.27, 1.15, 0.74, WINDOW_C);
     add(-6.07, 1.55, 1.5, 0.28, WINDOW_C); add(-1.39, 1.75, 1.3, 0.26, WINDOW_C); add(7.51, 1.75, 1.4, 0.28, WINDOW_C); add(7.20, -3.35, 1.4, 0.28, WINDOW_C);
     poleLamps(add, [-4.13, 3.83], [-4.13, 1.70]);
+    const lp = VANCHOR('lampGround', [21.7, -0.25]), bl = VANCHOR('busLight', [-1.6, -5.65]);   // V-1: the lane's lamp, the bus-stop bulb
+    poleLamps(add, [lp[0] - 0.19, lp[1] + 2.125], [lp[0] - 0.19, lp[1]]);
+    add(bl[0], bl[1], 0.5, 0.9, LAMP_C); add(bl[0], bl[1] - 1.0, 1.6, 0.3, LAMP_C);
   }
   if (jwibul) { const a = jwibul.t * 9; add(G.px + Math.cos(a) * 0.75, G.py + 0.1 + Math.sin(a) * 0.75, 1.3, Math.min(1, (2.6 - jwibul.t) * 2), FIRE_C, 0.15, 3); }
   return L;
@@ -2532,6 +2601,7 @@ function renderWorld() {
     if (G.scene === 'forest') drawForestGround(c);
     else if (G.scene === 'lake') drawLakeGround(c);
     else if (G.scene === 'sunset') drawHillGround(c);
+    else if (G.scene === 'market') { sprite(c, sc().bg(), VCENTER[0], VCENTER[1]); if (isMarketDay(G.day) && IMG['World/market_fair']) sprite(c, 'World/market_fair', 0.09, -0.08); }   // V-1
     else { sprite(c, sc().bg(), (MAPB.x0 + MAPB.x1) / 2, (MAPB.y0 + MAPB.y1) / 2); const po = G.scene === 'farm' && paddyOverlay(); if (po) sprite(c, po, (MAPB.x0 + MAPB.x1) / 2, (MAPB.y0 + MAPB.y1) / 2); }   // F-1: paddy water / rice
   } else {
     const bg = IMG[sc().bg()] || IMG['World/bg_farm']; if (bg) c.drawImage(bg, 0, 0, CW, CH);
@@ -2821,7 +2891,8 @@ function promptText() {
     if (near(STORE_KEEPER[0], STORE_KEEPER[1] - 0.9, 1.4)) return '[E] Buy and sell';
     { const r = !roomAt(G.px, G.py) && ROOMS.find(r => near(r.entranceX, r.entranceY, 1.0)); if (r) return `[E] Go into ${r.nameEn}`; }
     { const r = roomAt(G.px, G.py); if (r) { const d0 = roomW(r, r.doorX0, 0)[0], d1 = roomW(r, r.doorX1, 0)[0], front = roomW(r, 0, r.h - r.frontH)[1]; if (G.px > d0 - 0.4 && G.px < d1 + 0.4 && G.py < front + 1.0) return 'Out to the lane'; } }
-    if (G.px < -7) return 'Back to the farm';
+    { const vs = vSpotNear(); if (vs) return villageHint(vs); }   // V-1
+    if (G.px < -7 && Math.abs(G.py) < 2) return 'Back to the farm';
   } else if (G.scene === 'sunset') {
     if (near(HRACK[0], HRACK[1], 1.5)) { const h = Hl(); return h.drying.some(d => G.day >= d) ? '[E] Take down the dried persimmons' : has('Persimmon') ? '[E] Hang your persimmons' : h.drying.length ? 'The persimmons are drying' : 'A drying rack for persimmons'; }
     if (near(HBENCH[0], HBENCH[1], 1.6)) return '[E] Sit in the pavilion and look out over the valley';

@@ -85,9 +85,13 @@ def building(width, wall, roof, label, board, ink, door='glass'):
             c.line(x0 + 1, 51, x0 + 4, 54, P['glass'][3])
     else:
         c.box(dx - 6, 44, dx + 30, 85, P['metal'])
-        for y in range(46, 64, 2):
+        shut = 84 if door == 'closed' else 64                    # V-1: a shutter pulled all the way down (the closed stationery shop)
+        for y in range(46, shut, 2):
             c.line(dx - 5, y, dx + 29, y, P['metal'][1])
-        c.rect(dx - 5, 64, dx + 29, 84, darken_c(P['wood'][0], 0.8))
+        if door != 'closed':
+            c.rect(dx - 5, 64, dx + 29, 84, darken_c(P['wood'][0], 0.8))
+        else:
+            c.rect(dx + 10, 80, dx + 14, 82, P['metal'][0])     # the padlock
     c.outline()
     return c
 
@@ -375,8 +379,13 @@ def tree():
 
 
 # ---------------------------------------------------------------- the market lane
-def market(season='summer'):
-    bg = BG(585, 328, 18.28, 10.24, (0.09, -0.08))
+def market(season='summer', bg=None, apron_w=None, lay_ground=True):
+    """The market lane. With bg given (V-1, village.py), draws onto that bigger canvas instead; its left and
+    top edges are the same as here, so everything lands on the same world spot. apron_w limits the concrete
+    apron in front of the shops. lay_ground=False: the caller has already laid the dirt (village.py)."""
+    standalone = bg is None
+    if standalone:
+        bg = BG(585, 328, 18.28, 10.24, (0.09, -0.08))
     bg.season = season
     snow = season == 'winter'
     ground = TRAMPLED if snow else K.YARD
@@ -387,15 +396,16 @@ def market(season='summer'):
             bg.c.set(x, y, darken_c(hill[2], 0.78) if (x * 7 + y * 3) % 11 else darken_c(hill[1], 0.8))
     for i, x in enumerate(range(-10, bg.w + 20, 30)):
         bg.prop(K.pine(seed=60 + i, h=40 + (i * 7) % 12), x=x + (i * 13) % 9, y=34 + (i * 5) % 8)
-    path(bg, [(0, 80, bg.w - 1, bg.h - 1)], r=ground)
+    if lay_ground:
+        path(bg, [(0, 80, bg.w - 1, bg.h - 1)], r=ground)
     # a concrete apron in front of the shops, with a gutter line
     for y in range(80, 112):
-        for x in range(bg.w):
+        for x in range(apron_w or bg.w):
             col = BLOCK[2] if not snow else SNOW[2]
             if (x // 24 + y // 16) % 2 == 0 and not snow:
                 col = BLOCK[1] if (x % 24 == 0 or y % 16 == 0) else col
             bg.c.set(x, y, col)
-    for x in range(bg.w):
+    for x in range(apron_w or bg.w):
         bg.c.set(x, 112, darken_c(ground[1], 0.8)); bg.c.set(x, 113, ground[1])
     # tire tracks and puddles (snow patches in winter)
     for k in range(28):
@@ -412,7 +422,7 @@ def market(season='summer'):
                         bg.c.set(x, y, P['water'][1] if y < cy else P['water'][2])
         elif season == 'autumn':
             B.leaf_pile(bg, cx, cy, 3)
-    for x in range(0, bg.w, 2):                                    # tire tracks along the lane
+    for x in range(0, 585, 2):                                    # tire tracks along the lane
         for ty in (238, 252):
             if _h(x // 6, ty, 3) % 3:
                 bg.c.set(x, ty, darken_c(ground[2], 0.88))
@@ -461,6 +471,8 @@ def market(season='summer'):
 
     # a utility pole between the mill and the hardware store
     bg.prop(K.pole(speaker=True), wx=-3.75, wy=1.7)       # the village loudspeaker (Village Head Park's broadcasts)
+    if not standalone:
+        return None
     img = bg.image()
     return img
 

@@ -73,6 +73,16 @@ public static class SoundRules
         return outdoors ? 0.5f : indoors ? 0.12f : 0f;
     }
 
+    // V-1: 마을 개울. 가까울수록 크게 (6칸 밖이면 안 들림), 얼어 있으면 얼음 밑으로 아주 작게. 방 안에선 안 들림
+    public const float CreekY = -9.5f, CreekHalf = 0.5f, CreekReach = 6f;
+    public static float CreekVolume(bool outdoors, float distance, bool frozen)
+    {
+        if (!outdoors) return 0f;
+        float v = Clamp01(1f - distance / CreekReach) * 0.55f;
+        return frozen ? v * 0.2f : v;
+    }
+    public static float CreekDistance(float playerY) { float d = playerY - CreekY; d = d < 0 ? -d : d; return d > CreekHalf ? d - CreekHalf : 0f; }
+
     // 불 (아궁이, 달집): 가까울수록. distance = 가장 가까운 불까지 (없으면 큰 값)
     public static float FireVolume(float distance, float reach = 6f) => Clamp01(1f - distance / reach) * 0.7f;
 

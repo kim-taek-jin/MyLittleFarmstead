@@ -242,7 +242,27 @@ def frogs(d, seed):
     return normalize(y[: n - k], 0.45)
 
 
+def creek(d, seed):
+    """V-1: the village creek. A soft rushing bed plus many small bubbling blips (water over stones). Loops."""
+    r = np.random.default_rng(seed)
+    n = int(SR * d)
+    x = np.arange(n) / SR
+    bed = bandpass(r.uniform(-1, 1, n), 1500, 0.5) * 0.5 + bandpass(r.uniform(-1, 1, n), 4200, 1.0) * 0.18
+    wob = 0.75 + 0.12 * np.sin(2 * np.pi * 3 / d * x + 1.0) + 0.08 * np.sin(2 * np.pi * 7 / d * x + 2.0)
+    y = bed * wob
+    for i in range(int(d * 26)):                                  # bubbles: short rising sine blips
+        nb = int(SR * r.uniform(0.012, 0.03))
+        f0 = r.uniform(500, 1700)
+        v = np.sin(phase(f0 * (1 + 0.6 * np.linspace(0, 1, nb)), nb)) * env_ad(nb, 0.002, 90)
+        y = place(y, v * r.uniform(0.05, 0.22), r.uniform(0, d - 0.05))
+    y = lowpass(y[:n], 6000)
+    k = int(SR * 0.3)
+    y[:k] = y[:k] * np.linspace(0, 1, k) + y[n - k:] * np.linspace(1, 0, k)
+    return normalize(y[: n - k], 0.5)
+
+
 AMBS = {
+    'amb_creek': creek(17.3, 105),                              # V-1: the village creek (louder near the water)
     'amb_frogs': frogs(20.3, 104),                              # F-1: spring nights by the flooded paddies
     'amb_wind_winter': wind(24.4, 101, 650, strength=1.0),     # day outdoors in winter (stronger when it snows)
     'amb_night': wind(30.4, 102, 420, strength=0.7),           # a quieter, darker night

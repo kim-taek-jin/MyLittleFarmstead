@@ -35,6 +35,8 @@ with open(os.path.join(ROOT, 'Assets', 'Resources', 'Maps', 'villagemap.json'), 
     village_map = json.load(f)
 with open(os.path.join(ROOT, 'Assets', 'Resources', 'Maps', 'rooms.json'), encoding='utf-8') as f:
     rooms_map = json.load(f)
+with open(os.path.join(ROOT, 'Assets', 'Resources', 'Maps', 'market.json'), encoding='utf-8') as f:
+    village = json.load(f)                                              # V-1: the bigger village
 js = (js.replace('/*__ASSETS__*/{}', json.dumps(assets))
         .replace('/*__AUDIO__*/{}', json.dumps(audio))
         .replace('/*__MAP__*/null', json.dumps(farm_map, separators=(',', ':')))
@@ -42,7 +44,8 @@ js = (js.replace('/*__ASSETS__*/{}', json.dumps(assets))
         .replace('/*__LAKE__*/null', json.dumps(lake_map, separators=(',', ':')))
         .replace('/*__HILL__*/null', json.dumps(hill_map, separators=(',', ':')))
         .replace('/*__VMAP__*/null', json.dumps(village_map, separators=(',', ':')))
-        .replace('/*__ROOMS__*/null', json.dumps(rooms_map, separators=(',', ':'))))
+        .replace('/*__ROOMS__*/null', json.dumps(rooms_map, separators=(',', ':')))
+        .replace('/*__VILLAGE__*/null', json.dumps(village, separators=(',', ':'))))
 html = html.replace('/*__GAME__*/', js)
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'Docs', 'web_preview.html')
 with open(out, 'w', encoding='utf-8') as f:

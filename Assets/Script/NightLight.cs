@@ -97,6 +97,16 @@ public class NightLight : MonoBehaviour
             lights.Add((new Vector2(7.51f, 1.75f), 1.4f, 0.28f, WindowColor, 0f));
             lights.Add((new Vector2(7.20f, -3.35f), 1.4f, 0.28f, WindowColor, 0f));
             AddPoleLamp(lights, new Vector2(-4.13f, 3.83f), new Vector2(-4.13f, 1.70f));   // 확성기 전봇대의 보안등
+            if (MarketMap.Active)
+            {
+                // V-1: 빈집 골목 전봇대 보안등 (그림: kvillage.pole(), 등은 기둥 왼쪽 6픽셀, 발에서 68픽셀 위)
+                Vector2 pole = MarketMap.Anchor("lampGround", new Vector2(21.7f, -0.25f));
+                AddPoleLamp(lights, pole + new Vector2(-0.19f, 2.125f), pole + new Vector2(-0.19f, 0f));
+                // 버스 정류장 지붕 밑 알전구
+                Vector2 bulb = MarketMap.Anchor("busLight", new Vector2(-1.6f, -5.65f));
+                lights.Add((bulb, 0.5f, 0.9f, LampColor, 0f));
+                lights.Add((bulb + new Vector2(0f, -1.0f), 1.6f, 0.3f, LampColor, 0f));
+            }
         }
 
         var root = new GameObject("[NightLights]");

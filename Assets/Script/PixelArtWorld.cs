@@ -49,6 +49,8 @@ public static class PixelArtWorld
             SpriteRenderer view;
             if (key == "bg_farmmap")
                 view = FarmMap.PlaceGround(sr, sprite);                                 // 넓어진 농장: 맵 전체 그림
+            else if (key == "bg_village")
+                view = MarketMap.PlaceGround(sr, sprite);                               // 넓어진 마을 (V-1): 맵 전체 그림
             else if (key == "bg_home")
                 view = HomeRoom.PlaceRoom(sr, sprite);                                  // 집 안: 주인공 크기에 맞춘 방 (H-1)
             else if (key.StartsWith("bg_"))
@@ -102,7 +104,8 @@ public static class PixelArtWorld
                                  $"pixelArt={PixelArt.Enabled}, picture={(SeasonalSprite("bg_farmmap") != null ? "ok" : "missing")}");
                 return "bg_farm";
             case "BackGroundHome": return "bg_home";
-            case "BackGroundMarket": return "bg_market";
+            case "BackGroundMarket":                                                    // V-1: 넓어진 마을 그림 (없으면 예전 장터)
+                return MarketMap.Active && PixelArt.Load("World/bg_village") != null ? "bg_village" : "bg_market";
             case "BGMG": return "bg_minigame";
             case "City": return "bg_city";
         }
