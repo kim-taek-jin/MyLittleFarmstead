@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 게임 스크립트(Assets/Script)를 Unity 없이 컴파일해 보는 프로젝트. check.sh가 .build/src에 복사본을 만든 뒤 씀 -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>                 <!-- Unity 6과 같은 C# 9 -->
+    <AssemblyName>Game</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../.build/src/**/*.cs" />
+    <Compile Include="../stubs/**/*.cs" />
+  </ItemGroup>
+</Project>

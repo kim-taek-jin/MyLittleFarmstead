@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 로직 테스트: 게임 코드 중 Unity 엔진 없이 도는 부분(데이터, 규칙, 글)을 확인 -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+  <!-- Unity 없이 도는 게임 파일만 (check.sh가 만든 복사본에서). 테스트가 새 파일을 쓰면 여기에 더함 -->
+  <ItemGroup>
+    <Compile Include="../.build/src/ItemDB.cs" />
+    <Compile Include="../.build/src/ItemNames.cs" />
+    <Compile Include="../.build/src/CropDB.cs" />
+    <Compile Include="../.build/src/CropData.cs" />
+    <Compile Include="../.build/src/Loc.cs" />
+    <Compile Include="../.build/src/SpiritDB.cs" />
+    <Compile Include="../.build/src/WaterRules.cs" />
+    <Compile Include="../.build/src/MarketState.cs" />
+    <Compile Include="../.build/src/VillagerDB.cs" />
+    <Compile Include="../.build/src/Neighbors.cs" />
+    <Compile Include="../.build/src/StoryState.cs" />
+    <Compile Include="../.build/src/SeasonSystem.cs" />
+    <Compile Include="../.build/src/SeasonPacing.cs" />
+    <Compile Include="../.build/src/SpringState.cs" />
+    <Compile Include="../.build/src/RiteState.cs" />
+    <Compile Include="../.build/src/SoundRules.cs" />
+    <Compile Include="../.build/src/VillageRumor.cs" />
+    <Compile Include="../.build/src/DayDiary.cs" />
+    <Compile Include="../.build/src/ForestState.cs" />
+    <Compile Include="../.build/src/LakeState.cs" />
+    <Compile Include="../.build/src/HillState.cs" />
+    <Compile Include="../.build/src/JangState.cs" />
+    <Compile Include="../.build/src/Forage.cs" />
+  </ItemGroup>
+  <Target Name="NoUnityRefs" AfterTargets="UnityRefs">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="$([System.String]::Copy('%(Identity)').Contains('UnityEngine'))" />
+    </ItemGroup>
+  </Target>
+</Project>

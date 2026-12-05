@@ -104,3 +104,5 @@ __pycache__/
 
 # 검사 도구 (Tools/check) 작업 폴더
 /Tools/check/.build/
+!/Tools/check/**/*.csproj
+/Tools/check/**/obj/
