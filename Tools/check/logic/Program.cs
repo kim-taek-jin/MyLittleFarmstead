@@ -1,0 +1,420 @@
+// 로직 테스트 — Unity 엔진 없이 도는 게임 코드(데이터, 규칙, 글)를 확인합니다.
+//   dotnet run --project Tools/check/logic -- ko    (한국어로 한 번)
+//   dotnet run --project Tools/check/logic -- en    (영어로 한 번)
+// check.sh가 두 언어로 다 돌립니다. 한 언어에만 글이 빠졌거나, 영어 글에 한글이 섞인 것도 잡습니다.
+// 주의: PlayerPrefs, Resources, Debug.Log처럼 엔진이 있어야 하는 것은 부르면 안 됩니다 (여기선 오류가 남).
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+static class Program
+{
+    static int fails, passes;
+    static string lang;
+    static string root;      // Assets
+    static string scripts;   // Assets/Script
+
+    static void Check(bool ok, string what)
+    {
+        if (ok) { passes++; return; }
+        fails++;
+        Console.WriteLine("  FAIL: " + what);
+    }
+
+    static void Section(string name, Action body)
+    {
+        try { body(); }
+        catch (Exception e)
+        {
+            Exception inner = e is TargetInvocationException || e is TypeInitializationException ? e.InnerException ?? e : e;
+            fails++;
+            while (inner is TypeInitializationException && inner.InnerException != null) inner = inner.InnerException;
+            Console.WriteLine($"  FAIL: [{name}] 예외 {inner.GetType().Name}: {inner.Message}");
+            string at = (inner.StackTrace ?? "").Split('\n').FirstOrDefault() ?? "";
+            Console.WriteLine("        " + at.Trim());
+        }
+    }
+
+    static readonly Regex Hangul = new Regex("[가-힣]");
+    static bool IsKo(string s) => s != null && Hangul.IsMatch(s);
+
+    // 지금 언어에 맞는 글인지: 한국어면 한글이 있어야 하고, 영어면 한글이 없어야 함
+    static void InLang(string s, string what)
+    {
+        if (string.IsNullOrEmpty(s)) { Check(false, what + ": 비어 있음"); return; }
+        Check(lang == "ko" ? IsKo(s) : !IsKo(s), $"{what} ({lang}): \"{Short(s)}\"");
+    }
+    static string Short(string s) => s.Length > 50 ? s.Substring(0, 50) + "…" : s;
+
+    // 객체 안의 모든 string / string[] 필드를 언어 검사 (null·빈 칸은 건너뜀)
+    static void LangFields(object o, string what, params string[] skip)
+    {
+        if (o == null) return;
+        foreach (FieldInfo f in o.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (skip.Contains(f.Name)) continue;
+            object v = f.GetValue(o);
+            if (v is string s && s.Length > 0) InLang(s, $"{what}.{f.Name}");
+            else if (v is string[] arr) for (int i = 0; i < arr.Length; i++) if (!string.IsNullOrEmpty(arr[i])) InLang(arr[i], $"{what}.{f.Name}[{i}]");
+        }
+    }
+
+    static string KoName(string id) => Private<Dictionary<string, string>>(typeof(ItemNames), "Ko").GetValueOrDefault(id);
+    static T Private<T>(Type t, string field) => (T)t.GetField(field, BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+
+    static int Main(string[] args)
+    {
+        lang = args.Length > 0 ? args[0] : "ko";
+        string here = AppContext.BaseDirectory;
+        DirectoryInfo d = new DirectoryInfo(here);
+        while (d != null && !Directory.Exists(Path.Combine(d.FullName, "Assets", "Script"))) d = d.Parent;
+        if (d == null) { Console.WriteLine("Assets/Script를 찾지 못했어요"); return 2; }
+        root = Path.Combine(d.FullName, "Assets");
+        scripts = Path.Combine(root, "Script");
+
+        // Loc은 처음에 PlayerPrefs를 읽으므로(엔진 필요), 언어를 직접 넣어 둠
+        typeof(Loc).GetField("loaded", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, true);
+        typeof(Loc).GetField("current", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, lang == "ko" ? global::Lang.Ko : global::Lang.En);
+
+        Section("아이템", Items);
+        Section("레시피·가게", RecipesAndShops);
+        Section("주민", Villagers);
+        Section("앨범", Album);
+        Section("계절", Seasons);
+        Section("장날", Market);
+        Section("봄", SpringTests);
+        Section("절기", RiteTests);
+        Section("소리 규칙", Sounds);
+        Section("맵 파일", Maps);
+        Section("마을 V-1", Village);
+        Section("그림·소리 파일", AssetRefs);
+
+        Console.WriteLine(fails == 0 ? $"ALL PASSED ({lang}, {passes})" : $"{fails} FAILED ({lang}, {passes} passed)");
+        return fails == 0 ? 0 : 1;
+    }
+
+    // ---------------------------------------------------------------- 아이템, 작물
+    static void Items()
+    {
+        List<string> order = Private<List<string>>(typeof(ItemDB), "order");
+        Dictionary<string, string> ko = Private<Dictionary<string, string>>(typeof(ItemNames), "Ko");
+        Dictionary<string, string> aliases = Private<Dictionary<string, string>>(typeof(ItemDB), "aliases");
+        Check(order.Count > 30, "아이템이 등록되어 있음");
+        Check(order.Distinct().Count() == order.Count, "아이템 이름이 겹치지 않음");
+        foreach (string id in order)
+        {
+            ItemDef def = ItemDB.Get(id);
+            Check(def != null && def.name == id, "ItemDB.Get: " + id);
+            Check(ko.ContainsKey(id) && IsKo(ko[id]), "한국어 이름: " + id);
+            if (def == null) continue;
+            Check(def.sellPrice >= 0, "값이 0 이상: " + id);
+            if (def.category == ItemCategory.Tool) Check(!ItemDB.CanSell(id), "도구는 팔 수 없음: " + id);
+            if (def.category == ItemCategory.Seed && !string.IsNullOrEmpty(def.cropId))   // 도토리처럼 밭이 아닌 곳에 심는 씨앗은 cropId 없음
+            {
+                CropDef crop = CropDB.Get(def.cropId);
+                Check(crop != null && crop.seedItem == id, "씨앗 → 작물: " + id);
+            }
+            if (!string.IsNullOrEmpty(def.iconFallback)) Check(ItemDB.Exists(def.iconFallback), "대신 쓸 아이콘이 있음: " + id + " → " + def.iconFallback);
+            Check(ItemNames.Display(id) == (lang == "ko" ? ko.GetValueOrDefault(id, id) : id), "보이는 이름: " + id);
+        }
+        foreach (var a in aliases) Check(ItemDB.Exists(a.Value) && ItemDB.Normalize(a.Key) == a.Value, "옛 이름 → 지금 이름: " + a.Key);
+        foreach (CropDef c in CropDB.All)
+        {
+            Check(ItemDB.IsSeed(c.seedItem), "작물의 씨앗: " + c.id);
+            Check(ItemDB.Exists(c.harvestItem), "작물의 수확물: " + c.id);
+            Check(c.daysToMature > 0 && c.harvestAmount > 0 && c.regrowDays >= 0, "작물 일수·수량: " + c.id);
+            Check(CropDB.FromSeed(c.seedItem) == c, "씨앗으로 작물 찾기: " + c.id);
+        }
+        Check(ItemNames.Josa("당근", "을", "를") == "을" && ItemNames.Josa("감자", "을", "를") == "를" && ItemNames.Josa("Apple", "을", "를") == "을", "조사 받침");
+        // 정령 먹이
+        Dictionary<string, int[]> food = Private<Dictionary<string, int[]>>(typeof(SpiritDB), "food");
+        foreach (var f in food) Check(ItemDB.Exists(f.Key) && f.Value.Length == 4, "정령 먹이: " + f.Key);
+        // 물 (W-1)
+        foreach (string w in new[] { WaterRules.BottledTea, WaterRules.HomemadeTea }) Check(ItemDB.IsEdible(w), "마실 것: " + w);
+        Check(ItemDB.Exists(WaterRules.RoastedBarley), "보리차 재료: " + WaterRules.RoastedBarley);
+    }
+
+    // ---------------------------------------------------------------- 레시피, 가게 목록 (코드에서 이름을 읽어 확인)
+    static void RecipesAndShops()
+    {
+        string craft = File.ReadAllText(Path.Combine(scripts, "Craftingmanager.cs"));
+        int recipes = 0;
+        foreach (Match m in Regex.Matches(craft, @"Make\(""([^""]+)"",\s*\d+,\s*""([^""]*)""((?:,\s*new ItemInfo\(""[^""]+"",\s*[^)]+\))*)\)"))
+        {
+            recipes++;
+            Check(ItemDB.Exists(m.Groups[1].Value), "레시피 결과: " + m.Groups[1].Value);
+            string station = m.Groups[2].Value;   // 아이템(모닥불) 또는 집의 붙박이(아궁이). 어느 쪽이든 한국어 이름은 있어야 함
+            if (station.Length > 0) Check((ItemDB.Exists(station) || station == "Agungi") && IsKo(KoName(station)), "레시피 도구: " + station);
+            foreach (Match i in Regex.Matches(m.Groups[3].Value, @"new ItemInfo\(""([^""]+)"""))
+                Check(ItemDB.Exists(i.Groups[1].Value), $"레시피 재료: {m.Groups[1].Value} ← {i.Groups[1].Value}");
+        }
+        Check(recipes >= 10, $"레시피를 읽음 ({recipes})");
+        string shop = File.ReadAllText(Path.Combine(scripts, "Shop.cs"));
+        foreach (Match m in Regex.Matches(shop, @"itemName = ""([^""]+)"""))
+            Check(ItemDB.Exists(m.Groups[1].Value), "가게 물건: " + m.Groups[1].Value);
+        foreach (ItemStack s in MarketState.FairStock) Check(ItemDB.Exists(s.itemName) && s.count > 0, "장날 물건: " + s.itemName);
+        foreach (var u in VillagerDB.ShopUnlocks) Check(ItemDB.Exists(u.Value.itemName) && u.Value.price > 0, "해금되는 가게 물건: " + u.Value.itemName);
+    }
+
+    // ---------------------------------------------------------------- 주민 (대사, 장, 보상)
+    static void Villagers()
+    {
+        Check(VillagerDB.All.Count >= 5, "주민이 있음");
+        Check(VillagerDB.All.Select(v => v.id).Distinct().Count() == VillagerDB.All.Count, "주민 id가 겹치지 않음");
+        foreach (VillagerDef v in VillagerDB.All)
+        {
+            Check(VillagerDB.Get(v.id) == v, "VillagerDB.Get: " + v.id);
+            LangFields(v, "주민 " + v.id, "id", "scene");
+            if (v.chapters == null) continue;
+            for (int i = 0; i < v.chapters.Length; i++)
+            {
+                ChapterDef c = v.chapters[i];
+                string w = $"주민 {v.id} 장 {i}";
+                LangFields(c, w, "spot", "needItem", "unlock", "favor");
+                if (!string.IsNullOrEmpty(c.needItem)) Check(ItemDB.Exists(c.needItem), w + " 새참 음식: " + c.needItem);
+                foreach (ItemStack r in c.rewardItems ?? new ItemStack[0]) Check(ItemDB.Exists(r.itemName) && r.count > 0, w + " 보상: " + r.itemName);
+                if (c.kind == ChapterKind.Pumasi) Check(c.steps != null && c.steps.Length > 0 && !string.IsNullOrEmpty(c.spot), w + " 품앗이 자리와 순서");
+                if (i > 0) Check(c.season >= v.chapters[i - 1].season, w + " 계절 순서");
+            }
+        }
+        // 이야기 한 장씩 넘기기 (첫 주민)
+        VillagerDef first = VillagerDB.All.First(v => v.chapters != null && v.chapters.Length > 0);
+        var p = new VillagerProgress();
+        Neighbors.Meet(p);
+        Check(p.met && Neighbors.Next(first, p) == first.chapters[0], "처음 만나면 첫 장");
+        Neighbors.Complete(p, 3);
+        Check(p.wishIndex == 1, "장을 마치면 다음 장으로");
+        Check(Neighbors.IsDay(10) && !Neighbors.IsDay(20) && Neighbors.IsEvening(Neighbors.EveningStart), "낮과 저녁");
+    }
+
+    // ---------------------------------------------------------------- 앨범 (AlbumDB는 HUD·DataManager를 불러서, 코드 글을 읽어 확인)
+    static void Album()
+    {
+        string src = File.ReadAllText(Path.Combine(scripts, "AlbumDB.cs"));
+        var ids = new List<string>();
+        foreach (Match m in Regex.Matches(src, @"Add\(Season\.\w+, ""([^""]+)"", L\(""([^""]*)"", ""([^""]*)""\), L\(""([^""]*)"", ""([^""]*)""\), [^\n]*?""([^""]+)""\);"))
+        {
+            string id = m.Groups[1].Value;
+            ids.Add(id);
+            Check(!IsKo(m.Groups[2].Value) && IsKo(m.Groups[3].Value) && !IsKo(m.Groups[4].Value) && IsKo(m.Groups[5].Value), "사진 제목·힌트 두 언어: " + id);
+            Check(File.Exists(Path.Combine(root, "Resources", "PixelArt", m.Groups[6].Value + ".png")), "사진 그림 파일: " + m.Groups[6].Value);
+        }
+        Check(ids.Count >= 10, $"사진을 읽음 ({ids.Count})");
+        Check(ids.Distinct().Count() == ids.Count, "사진 id가 겹치지 않음");
+    }
+
+    // ---------------------------------------------------------------- 계절 (마음과 날)
+    static void Seasons()
+    {
+        Check(SeasonSystem.Thresholds.SequenceEqual(SeasonPacing.Start), "계절 문턱 = 계절 띠의 시작");
+        for (int s = 0; s < 4; s++)
+        {
+            Season season = (Season)s;
+            Check(SeasonSystem.ForHeart(SeasonPacing.Start[s]) == season, "마음 문턱에서 계절: " + season);
+            Check(SeasonPacing.Bottom(season) < SeasonPacing.Top(season), "계절 띠: " + season);
+            InLang(SeasonSystem.Name(season), "계절 이름 " + season);
+            InLang(SeasonSystem.Arrival(season), "계절이 오는 글 " + season);
+            Check(SeasonSystem.BaseRainChance(season) >= 0 && SeasonSystem.BaseRainChance(season) <= 1, "비 확률: " + season);
+        }
+        Check(SeasonSystem.Evaluate(100f, Season.Winter, Season.Spring) <= Season.Spring, "계절은 한도를 넘지 않음");
+        float prev = -1f; bool mono = true;
+        for (float h = 0; h <= 100; h += 1) { float c = SeasonPacing.Color01(h); if (c < prev - 1e-5f) mono = false; prev = c; }
+        Check(mono, "마음이 오르면 색도 오름 (거꾸로 가지 않음)");
+    }
+
+    // ---------------------------------------------------------------- 오일장
+    static void Market()
+    {
+        for (int day = 1; day < 40; day++)
+        {
+            int until = MarketState.DaysUntilMarket(day);
+            Check(until >= 0 && until < MarketState.MarketCycle && MarketState.IsMarketDay(day + until), "다음 장날: " + day);
+            for (int k = 0; k < until; k++) Check(!MarketState.IsMarketDay(day + k), $"그 사이엔 장이 없음: {day}+{k}");
+        }
+        Check(MarketState.IsMarketDay(3) && MarketState.IsMarketDay(8) && !MarketState.IsMarketDay(5), "3일, 8일이 장날");
+    }
+
+    // ---------------------------------------------------------------- 봄 (F-1): 논물, 모판, 삼짇날, 모내기
+    static void SpringTests()
+    {
+        var st = new StoryState { season = Spring.Season, seasonStartDay = 20 };
+        int day1 = st.seasonStartDay;
+        Check(Spring.IsSpring(st) && Spring.Day(st, day1) == 1, "봄 첫날");
+        Check(!Spring.CanWaterPaddy(st, day1 + Spring.WaterFrom - 2) && Spring.CanWaterPaddy(st, day1 + Spring.WaterFrom - 1), "논물은 정해진 날부터");
+        int steps = 0; while (!Spring.WaterStep(st.spring) && steps < 20) steps++;
+        Check(steps + 1 == Spring.WaterSteps, "논물 대기 단계 수");
+        int sowDay = day1 + Spring.SeedFrom - 1;
+        Check(Spring.CanSow(st, sowDay), "볍씨 뿌리기");
+        Spring.Sow(st.spring, sowDay);
+        Check(!Spring.CanSow(st, sowDay), "한 번만 뿌림");
+        for (int k = 0; k < Spring.SeedWaterNeeded; k++) Spring.WaterSeedbed(st.spring, sowDay + k);
+        Check(Spring.SeedStage(st.spring, sowDay + Spring.SeedGrowDays) > Spring.SeedStage(st.spring, sowDay), "모판이 자람");
+        int samjit = day1 + Spring.SamjitDay - 1;
+        Check(Spring.SamjitToday(st, samjit) && Spring.SamjitNow(st, samjit, Spring.SamjitFrom) && !Spring.SamjitNow(st, samjit, Spring.SamjitUntil), "삼짇날 시간");
+        Spring.FinishSamjit(st.spring, "rosa");
+        Check(Spring.ThanksDue(st.spring, "rosa") && !Spring.ThanksDue(st.spring, "theo"), "화전 받은 이웃의 인사");
+        int monaegi = day1 + Spring.MonaegiDay - 1;
+        Check(!Spring.MonaegiToday(st, monaegi - 1) && Spring.MonaegiNow(st, monaegi, Spring.MonaegiFrom), "모내기 날");
+        int planted = 0; while (!Spring.Plant(st.spring) && planted < 50) planted++;
+        Check(planted + 1 == Spring.PlantSteps, "모내기 포기 수");
+        foreach (string h in Spring.HopeIds) InLang(Spring.HopeText(h), "모와 심는 바람 " + h);
+        for (int s = 0; s < 4; s++) InLang(Spring.SeedText(s), "모판 모습 " + s);
+        Spring.FinishMonaegi(st.spring, Spring.HopeIds[0]);
+        Check(!Spring.MonaegiToday(st, monaegi + 1), "모내기는 한 번");
+    }
+
+    // ---------------------------------------------------------------- 겨울 절기: 동지 팥죽, 정월대보름
+    static void RiteTests()
+    {
+        var r = new RiteState();
+        Check(!Rites.DongjiWindow(Rites.DongjiPrepFrom - 1) && Rites.DongjiWindow(Rites.DongjiDay), "동지 준비 기간");
+        int n = 0; while (!Rites.PrepStep(r) && n < 10) n++;
+        Check(n + 1 == Rites.PrepSteps && Rites.CanTakePot(r, Rites.DongjiDay) && !Rites.CanTakePot(r, Rites.DongjiDay - 1), "팥죽 솥");
+        Check(!Rites.DongjiPassed(r, Rites.DongjiDay), "동지 당일은 아직 지나지 않음");
+        Check(Rites.WoodNeeded(true) <= Rites.WoodNeeded(false), "도움을 받으면 나무가 덜 듦");
+        Check(Rites.HoldSpring(r), "대보름 전에는 봄이 오지 않음");
+        Rites.Finish(r);
+        Check(!Rites.HoldSpring(r), "대보름이 끝나면 봄");
+        foreach (string id in Rites.MemoryIds) { InLang(Rites.MemoryText(id), "동지 기억 " + id); InLang(Rites.MemoryDiary(id), "동지 기억 일기 " + id); }
+        foreach (string id in Rites.BurnIds) { InLang(Rites.BurnText(id), "달집에 넣을 것 " + id); InLang(Rites.BurnLine(id), "달집 한 줄 " + id); }
+        foreach (string id in Rites.WishIds) { InLang(Rites.WishText(id), "소원 " + id); InLang(Rites.WishKeptLine(id), "소원 지킴 " + id); }
+        foreach (string who in Rites.Neighbors4) InLang(Rites.DongjiLine(who), "팥죽 받은 이웃 " + who);
+    }
+
+    // ---------------------------------------------------------------- 소리 규칙
+    static void Sounds()
+    {
+        Check(SoundRules.Night(20f) && SoundRules.Night(3f) && !SoundRules.Night(12f), "밤 시간");
+        Check(SoundRules.Step(true, true) == "step_floor" && SoundRules.Step(false, true) == "step_snow" && SoundRules.Step(false, false) == "step_dirt", "발소리");
+        Check(SoundRules.EatSound(10, 30) == "gulp" && SoundRules.EatSound(30, 10) == "eat", "먹는 소리");
+        Check(SoundRules.FireVolume(0f) > SoundRules.FireVolume(3f) && SoundRules.FireVolume(10f) == 0f, "불소리는 가까울수록 큼");
+        Check(SoundRules.WindVolume(false, true, true, false, 12f) < SoundRules.WindVolume(true, false, true, false, 12f) && SoundRules.WindVolume(true, false, false, false, 12f) == 0f, "바람 소리: 방 안에선 작게, 겨울에만");
+    }
+
+    // ---------------------------------------------------------------- 맵 파일 (Resources/Maps)
+    static void Maps()
+    {
+        foreach (string path in Directory.GetFiles(Path.Combine(root, "Resources", "Maps"), "*.json"))
+        {
+            string name = Path.GetFileNameWithoutExtension(path);
+            JsonElement doc = JsonDocument.Parse(File.ReadAllText(path)).RootElement;
+            if (doc.TryGetProperty("rows", out JsonElement rowsEl))
+            {
+                string[] rows = rowsEl.EnumerateArray().Select(e => e.GetString()).ToArray();
+                Check(rows.Length > 0 && rows.All(r => r.Length == rows[0].Length), $"맵 {name}: 줄 길이가 같음");
+            }
+            if (doc.TryGetProperty("anchors", out JsonElement an) && an.ValueKind == JsonValueKind.Array)
+            {
+                var names = an.EnumerateArray().Where(a => a.TryGetProperty("name", out _)).Select(a => a.GetProperty("name").GetString()).ToList();
+                Check(names.Distinct().Count() == names.Count, $"맵 {name}: 자리 이름이 겹치지 않음");
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- V-1: 넓어진 마을 (Maps/market.json, VillageGrid, VillageRumor)
+    static void Village()
+    {
+        var vdoc = JsonDocument.Parse(File.ReadAllText(root + "/Resources/Maps/market.json")).RootElement;
+        string[] vrows = vdoc.GetProperty("rows").EnumerateArray().Select(e => e.GetString()).ToArray();
+        int vox = vdoc.GetProperty("originX").GetInt32(), voy = vdoc.GetProperty("originY").GetInt32();
+        Check(vrows.Length == 16 && vrows.All(r => r.Length == 37) && vox == -9 && voy == 5, "village map 37 x 16 from (-9, 5)");
+        Check(Math.Abs(vdoc.GetProperty("artCenterX").GetDouble() - VillageGrid.ArtCenterX) < 0.01 && Math.Abs(vdoc.GetProperty("artCenterY").GetDouble() - VillageGrid.ArtCenterY) < 0.01, "village art centre matches VillageGrid");
+        Func<float, float, bool> walk = (x, y) => VillageGrid.Walkable(vrows, vox, voy, x, y);
+        // every old market spot is still where it was, and still walkable
+        var old = new (float x, float y, string what)[] {
+            (-7.6f, -3.6f, "arrival from the farm"), (-8.5f, 0f, "farm portal"), (-5.8f, 1.9f, "mill door"), (7.51f, 1.9f, "store door"), (6.85f, -3.25f, "hall door"),
+            (-5.8f, 1.35f, "mill exit"), (7.51f, 1.4f, "store exit"), (6.85f, -3.55f, "hall exit"), (3.92f, 1.4f, "stall note"), (4.6f, -0.6f, "tap front"),
+            (-7.8f, 0.95f, "steamer"), (1.15f, 0.85f, "forge"), (4.35f, -3.35f, "briquettes"), (2.6f, -2.2f, "haggler"), (8.7f, 1.15f, "evening seat"), (-4.2f, -2.5f, "donation box front") };
+        foreach (var o in old) Check(walk(o.x, o.y), "old market spot walkable: " + o.what);
+        bool oldClear = true;
+        for (float x = -9f; x <= VillageGrid.OldRight; x += 0.25f)
+            for (float y = VillageGrid.OldBottom; y < VillageGrid.ShopFront - 0.01f; y += 0.25f)
+                if (!walk(x, y)) oldClear = false;
+        Check(oldClear, "no new walls inside the old market (below the shop fronts)");
+        Check(!walk(0f, 2.5f) && !walk(11.26f, 2.6f), "shop row blocks above the shop fronts");
+        // reach every look spot from the farm arrival; the far bank only over the stepping stones
+        Func<string[], HashSet<(int, int)>> flood = rows =>
+        {
+            var seen = new HashSet<(int, int)>(); var q = new Queue<(int, int)>();
+            (int, int) start = ((int)Math.Round(-7.6 * 4), (int)Math.Round(-3.6 * 4)); seen.Add(start); q.Enqueue(start);
+            while (q.Count > 0)
+            {
+                var (cx, cy) = q.Dequeue();
+                foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    var n = (cx + dx, cy + dy);
+                    if (seen.Contains(n) || !VillageGrid.Walkable(rows, vox, voy, n.Item1 / 4f, n.Item2 / 4f)) continue;
+                    seen.Add(n); q.Enqueue(n);
+                }
+            }
+            return seen;
+        };
+        var reach = flood(vrows);
+        Func<HashSet<(int, int)>, float, float, bool> near = (set, x, y) => set.Any(p => Math.Abs(p.Item1 / 4f - x) <= 0.75f && Math.Abs(p.Item2 / 4f - y) <= 0.75f);
+        var anchors = vdoc.GetProperty("anchors").EnumerateArray().ToDictionary(a => a.GetProperty("name").GetString(), a => (x: (float)a.GetProperty("x").GetDouble(), y: (float)a.GetProperty("y").GetDouble()));
+        foreach (var id in new[] { "jeongja", "tree", "busbench", "stationery", "houseA", "houseB", "laundry", "bridge", "jangseung", "schoolsign" })
+            Check(anchors.ContainsKey(id) && near(reach, anchors[id].x, anchors[id].y), "village spot reachable: " + id);
+        Check(near(reach, 5f, -10.5f) && near(reach, 15f, -10.5f), "far bank reachable over the stepping stones");
+        var noStones = vrows.Select(r => r.Replace('S', '~')).ToArray();
+        Check(!near(flood(noStones), 15f, -10.5f), "without the stepping stones the creek can't be crossed");
+        Check(anchors.ContainsKey("lampGround") && anchors.ContainsKey("busLight"), "village night light anchors");
+        foreach (var s in new[] { "", "_winter", "_spring", "_summer", "_autumn" })
+            Check(File.Exists($"{root}/Resources/PixelArt/World/bg_village{s}.png"), "village art bg_village" + s);
+        using (var img = File.OpenRead($"{root}/Resources/PixelArt/World/bg_village.png"))
+        {
+            var hdr = new byte[24]; img.Read(hdr, 0, 24);
+            int w = (hdr[16] << 24) | (hdr[17] << 16) | (hdr[18] << 8) | hdr[19], h = (hdr[20] << 24) | (hdr[21] << 16) | (hdr[22] << 8) | hdr[23];
+            Check(w == 1184 && h == 512, "village art is 1184 x 512 (37 x 16 units)");
+        }
+        // what the pyeong-sang hears
+        var f = new VillageRumor.Facts { season = 0, day = 5, boreumIn = -1, samjitIn = -1, monaegiIn = -1 };
+        for (int sea = 0; sea < 4; sea++) for (int dd = 0; dd < 9; dd++)
+        {
+            f.season = sea; f.day = dd; var l = VillageRumor.Pick(f);
+            Check(!string.IsNullOrEmpty(l.en) && !string.IsNullOrEmpty(l.ko) && IsKo(l.ko) && !IsKo(l.en), $"rumour s{sea} d{dd} in both languages");
+        }
+        f.season = 0; f.snowing = true; f.day = 0; Check(VillageRumor.Pick(f).ko.Contains("버스"), "snow: the bus didn't come");
+        f.snowing = false; f.boreumIn = 0; Check(VillageRumor.Pick(f).ko.Contains("부럼"), "daeboreum day: bureom");
+        f.boreumIn = 2; Check(VillageRumor.Pick(f).ko.Contains("2일"), "daeboreum in 2 days");
+        f.boreumIn = -1; f.season = 1; f.monaegiIn = 1; Check(VillageRumor.Pick(f).ko.Contains("모내기"), "rice planting soon");
+        f.monaegiIn = -1; f.marketTomorrow = true; Check(VillageRumor.Pick(f).ko.Contains("장"), "market tomorrow");
+        Check(VillageRumor.BusState(6, 55, false) == 0 && VillageRumor.BusState(7, 15, false) == 1 && VillageRumor.BusState(9, 0, false) == -1 && VillageRumor.BusState(7, 0, true) == -1, "bus: due, just gone, none, none in snow");
+        Check(VillageRumor.Timetable(7, 15, false).ko.Contains("지나갔") && VillageRumor.Timetable(12, 0, true).ko.Contains("운행 안 함"), "timetable lines");
+        foreach (var spot in VillageRumor.LookSpots) for (int sea = 0; sea < 4; sea++)
+        {
+            var ls = VillageRumor.Look(spot, sea);
+            Check(ls.Length > 0 && ls.All(l => l.en.Length > 0 && IsKo(l.ko) && !IsKo(l.en)), $"look {spot} season {sea}");
+        }
+        Check(SoundRules.CreekVolume(true, SoundRules.CreekDistance(-9.5f), false) > 0.5f && SoundRules.CreekVolume(true, SoundRules.CreekDistance(-2f), false) == 0f
+              && SoundRules.CreekVolume(true, 0f, true) < 0.15f && SoundRules.CreekVolume(false, 0f, false) == 0f, "creek: loud at the water, quiet far away, hushed under ice, not indoors");
+        Check(File.Exists($"{root}/Resources/Audio/Ambience/amb_creek.ogg"), "creek sound");
+    }
+
+    // ---------------------------------------------------------------- 코드가 부르는 그림·소리 파일이 다 있는지
+    static void AssetRefs()
+    {
+        string res = Path.Combine(root, "Resources");
+        var sfx = new HashSet<string>(Directory.GetFiles(Path.Combine(res, "Audio", "Sfx")).Where(p => !p.EndsWith(".meta")).Select(Path.GetFileNameWithoutExtension));
+        int art = 0, snd = 0;
+        foreach (string file in Directory.GetFiles(scripts, "*.cs", SearchOption.AllDirectories))
+        {
+            string src = File.ReadAllText(file), name = Path.GetFileName(file);
+            foreach (Match m in Regex.Matches(src, @"PixelArt\.Load\(""([^""{}]+)""\)"))
+            {
+                art++;
+                Check(File.Exists(Path.Combine(res, "PixelArt", m.Groups[1].Value + ".png")), $"그림 파일 ({name}): PixelArt/{m.Groups[1].Value}");
+            }
+            foreach (Match m in Regex.Matches(src, @"Sfx\.Play\(""([^""{}]+)"""))
+            {
+                snd++;
+                Check(sfx.Contains(m.Groups[1].Value), $"효과음 파일 ({name}): {m.Groups[1].Value}");
+            }
+        }
+        Check(art > 5 && snd > 5, $"그림·소리 부르는 곳을 찾음 ({art}, {snd})");
+    }
+}

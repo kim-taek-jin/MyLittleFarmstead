@@ -1,0 +1,22 @@
+<Project>
+  <!-- 빌드 부산물은 Tools/check/.build 아래로 (Unity 프로젝트 폴더를 어지럽히지 않게) -->
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory).build/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <OutputPath>$(MSBuildThisFileDirectory).build/bin/$(MSBuildProjectName)/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Nullable>disable</Nullable>
+    <NoWarn>CS0414;CS0649;CS0169;CS0067;CS0618;MSB3277</NoWarn>
+  </PropertyGroup>
+  <!-- Unity 엔진 참조 어셈블리 (NuGet: UnityEngine.Modules 2021.3.33). Unity 6에만 있는 이름은 check.sh가 바꿔 둠 -->
+  <ItemGroup>
+    <PackageDownload Include="UnityEngine.Modules" Version="[2021.3.33]" />
+  </ItemGroup>
+  <Target Name="UnityRefs" BeforeTargets="ResolveAssemblyReferences">
+    <PropertyGroup>
+      <UnityLib>$(NuGetPackageRoot)unityengine.modules/2021.3.33/lib/net45/</UnityLib>
+    </PropertyGroup>
+    <ItemGroup>
+      <Reference Include="$(UnityLib)*.dll" Private="true" />
+    </ItemGroup>
+  </Target>
+</Project>

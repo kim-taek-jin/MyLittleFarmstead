@@ -101,3 +101,6 @@ InitTestScene*.unity*
 # Python cache (Tools/pixelart)
 __pycache__/
 *.pyc
+
+# 검사 도구 (Tools/check) 작업 폴더
+/Tools/check/.build/
