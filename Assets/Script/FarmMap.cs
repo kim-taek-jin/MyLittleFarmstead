@@ -297,6 +297,8 @@ public static class FarmMap
     static void SpawnResources(MapData map, Scene scene)
     {
         GameObject wood = FindTemplate(scene, "Wood"), stone = FindTemplate(scene, "Stone"), apple = FindTemplate(scene, "Food");
+        if (wood == null || stone == null || apple == null)   // S-0: 복제 원본(장면의 나무·돌·사과 하나씩)은 씬 정리 때도 남겨야 함
+            Debug.LogWarning($"[FarmMap] Missing resource template: wood={wood != null}, stone={stone != null}, apple={apple != null}");
         DataManager data = DataManager.instance;
         foreach (var cell in map.Cells())
         {

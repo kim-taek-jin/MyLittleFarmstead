@@ -81,8 +81,10 @@ public static class ScreenUI
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void KeepOneEventSystemOnLoad()
     {
-        UnityEngine.SceneManagement.SceneManager.sceneLoaded += (s, m) => KeepOneEventSystem();
+        // S-0: 장면에 EventSystem이 없어도(씬 정리 뒤) 장면을 넘어 남는 것 하나를 만들어 둠
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += (s, m) => { KeepOneEventSystem(); EnsureEventSystem(); };
         KeepOneEventSystem();
+        EnsureEventSystem();
     }
 
     public static void KeepOneEventSystem()

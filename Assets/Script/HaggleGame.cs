@@ -29,6 +29,11 @@ public class HaggleGame : MonoBehaviour
 
     void Start()
     {
+        if (haggleSlider == null || resultText == null)   // S-0: 장면에 흥정 UI가 없으면 바로 돌아감
+        {
+            Invoke(nameof(ReturnToFarm), 0.1f);
+            return;
+        }
         DataManager data = DataManager.instance;
         if (data != null && data.market.haggledToday)
         {

@@ -21,7 +21,7 @@ public class Storage : MonoBehaviour
 
     void Update()
     {
-        if (storagePanel == null) return;
+        if (!HasUI) return;   // S-0: 장면에 상자 UI가 없으면 열지 않음
 
         if (isPlayerInRange && Input.GetKeyDown(KeyCode.E))
         {
@@ -35,8 +35,11 @@ public class Storage : MonoBehaviour
         }
     }
 
+    bool HasUI => storagePanel != null && playerInventoryGrid != null && storageGrid != null && storageSlotPrefab != null;
+
     public void UpdateStorageUI()
     {
+        if (!HasUI) return;
         if (dataManager == null) dataManager = DataManager.instance;
         if (dataManager == null) return;
 

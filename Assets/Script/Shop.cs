@@ -73,16 +73,16 @@ public class Shop : MonoBehaviour
     void ShowBuyPanel()
     {
         isBuyMode = true;
-        buyItemGrid.SetActive(true);
-        sellItemGrid.SetActive(false);
+        if (buyItemGrid != null) buyItemGrid.SetActive(true);
+        if (sellItemGrid != null) sellItemGrid.SetActive(false);
         UpdateShopUI(true);
     }
 
     void ShowSellPanel()
     {
         isBuyMode = false;
-        buyItemGrid.SetActive(false);
-        sellItemGrid.SetActive(true);
+        if (buyItemGrid != null) buyItemGrid.SetActive(false);
+        if (sellItemGrid != null) sellItemGrid.SetActive(true);
         UpdateShopUI(false);
 
         if (dataManager != null)
@@ -96,7 +96,9 @@ public class Shop : MonoBehaviour
     public void UpdateShopUI(bool buyMode)
     {
         if (dataManager == null) dataManager = DataManager.instance;
-        Transform gridParent = buyMode ? buyItemGrid.transform : sellItemGrid.transform;
+        GameObject grid = buyMode ? buyItemGrid : sellItemGrid;
+        if (grid == null || shopSlotPrefab == null) return;   // S-0: 장면에 상점 칸이 없으면 그리지 않음
+        Transform gridParent = grid.transform;
 
         foreach (Transform child in gridParent)
         {
