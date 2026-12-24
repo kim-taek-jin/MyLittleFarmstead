@@ -126,6 +126,7 @@ public class Shop : MonoBehaviour
                 // 봄 (F-1)
                 if (dataManager.CurrentSeason >= Season.Spring) stock.Add(new ItemForSale { itemName = "Rice Flour", price = 15 });
                 if (dataManager.CurrentSeason == Season.Spring) stock.Add(new ItemForSale { itemName = "Pepper Seedling", price = 25 });
+                if (dataManager.CurrentSeason == Season.Summer) stock.Add(new ItemForSale { itemName = "Cucumber Seedling", price = 20 });   // F-2c
                 if (MarketState.IsMarketDay(dataManager.Today))
                     foreach (ItemStack fair in MarketState.FairStock) stock.Add(new ItemForSale { itemName = fair.itemName, price = fair.count });   // 장날 (count = 가격)
             }

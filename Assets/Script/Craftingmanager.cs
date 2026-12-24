@@ -57,6 +57,7 @@ public class CraftingManager : MonoBehaviour
         // 장 담그기 (K-2): 메주는 집 부엌 아궁이에서만 쑴. 장으로 만드는 집밥
         yield return Make(WaterRules.HomemadeTea, WaterRules.TeaPerBrew, "Agungi", new ItemInfo(WaterRules.RoastedBarley, 1), new ItemInfo("Wood", 1));   // W-1: 집 보리차
         yield return Make("Azalea Hwajeon", 2, "Campfire", new ItemInfo("Rice Flour", 1), new ItemInfo("Azalea", 2));   // F-1: 진달래 화전
+        yield return Make("Chilled Oiji Soup", 1, "", new ItemInfo("Oiji", 1), new ItemInfo("Red Pepper", 1)).Locked("howto_oiji");   // F-2c: 불 없이. 오이지를 담가 본 뒤에 보임
         yield return Make("Fresh Meju", 1, "Agungi", new ItemInfo("Soybeans", JangState.SoybeansPerMeju), new ItemInfo("Wood", 1));
         yield return Make("Doenjang Stew", 1, "Campfire", new ItemInfo("Doenjang", 1), new ItemInfo("Potato", 1), new ItemInfo("Carrot", 1));
         yield return Make("Braised Potatoes", 2, "Campfire", new ItemInfo("Potato", 2), new ItemInfo("Ganjang", 1));

@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 //  - 단오: 정자나무 아래 창포물 대야           VillageSpots "tree"가 [E]를 넘겨줌
 //  - 장마: 농장 집 처마 밑, 방앗간 안 부침개
 //  - 갠 날: 큰 논 (모내기 자리) 쓰러진 모 세우기
+//  - 봉숭아 (F-2c): 농장 담장 밑 봉숭아, 저녁에 농장 평상 (이웃들이 내 집으로 옴)
 //  - 복날: 마을 개울 빨래터 탁족과 낮잠        VillageSpots "laundry"가 [E]를 넘겨줌
 public static class SummerScenes
 {
@@ -22,6 +23,9 @@ public static class SummerScenes
     public static Vector2 CreekAt => MarketMap.Anchor("laundry", new Vector2(9.2f, -8.7f));
     public static readonly Vector2 ChangpoAt = new Vector2(259.0f, -0.7f);      // 저수지 서쪽 모래톱 (lake.json)
 
+    public static readonly Vector2 BalsamAt = new Vector2(4.6f, -2.3f);         // 농장 앞 담장 밑 (밑동)
+    public static readonly Vector2 BenchAt = new Vector2(-2.0f, -1.65f);        // 농장 마당 평상 (저녁에 미나가 앉는 곳)
+
     public static readonly string[] Crowd = { "rosa", "theo", "mina", "myeong", "mayor", "hangyeol" };   // F-2b: 여름부터 한결도
 
     static string Name(string id) => VillagerDB.Get(id)?.name ?? id;
@@ -34,6 +38,8 @@ public static class SummerScenes
         if (scene.name == "Farm" && FarmMap.Active)
         {
             Make(scene, "Summer_Eaves", SummerSpot.Kind.Eaves, EavesAt, mat);
+            Make(scene, "Summer_Balsam", SummerSpot.Kind.Balsam, BalsamAt, mat);   // F-2c
+            Make(scene, "Summer_Dye", SummerSpot.Kind.Dye, BenchAt, mat);
             Make(scene, "Summer_Rice", SummerSpot.Kind.Rice, SpringScenes.PlantAt, mat);
         }
         if (scene.name == "Market")
@@ -145,6 +151,7 @@ public static class SummerScenes
                 Sfx.Play("eat");
                 Data.hunger = Mathf.Min(Data.maxHunger, Data.hunger + 30f);
                 Data.NoteTalk();
+                Album.Report("rite", "pancake");
                 Data.ChangeHeart(2f, Loc.T("Pancakes on a rainy day.", "비 오는 날 부침개."));
                 Data.UpdateAllUI();
             }));
@@ -166,18 +173,81 @@ public static class SummerScenes
         });
     }
 
+    // ---------------------------------------------------------------- F-2c: 봉숭아 물들이기
+    public static void PickPetals()
+    {
+        Su.petals = true;
+        Sfx.Play("harvest");
+        HUD.Toast(Loc.T("You pick a bowlful of petals and the greenest leaves. Your fingertips are already a little pink.", "꽃잎 한 대접, 잎사귀도 싱싱한 걸로. 손끝이 벌써 조금 발그레해요."), 3.5f);
+    }
+
+    public static void Dye()
+    {
+        var lines = new List<string>
+        {
+            Su.petals ? Loc.T("Look at all these petals! This will come out a proper red.", "꽃잎을 이만큼이나 따 놨네! 이러면 색이 아주 진하게 들지.")
+                      : Loc.T("Mina picked a handful on the way in. It's plenty.", "꽃은 미나가 들어오면서 한 움큼 땄어. 이만하면 돼."),
+            Loc.T("A pinch of alum, and pound. My mother used salt. Every house does it differently.", "백반 조금 넣고 콩콩. 우리 엄마는 소금을 넣었는데, 집집마다 달라."),
+        };
+        SitDown(BenchAt + new Vector2(0.35f, 0.1f), Name("myeong"), lines.ToArray(), RiteScenes.Face("myeong"), 0, () =>
+            HUD.Say(Name("mina"), new[]
+            {
+                Loc.T("Give me your hand! Leaf around, thread around. Doesn't hurt, right?", "손 줘 봐! 잎으로 싸고, 실로 묶고. 안 아프지?"),
+                Loc.T("(Mr. Dongsu says \"not for me\" and then, looking somewhere else, holds out one little finger.)", "(동수 아저씨는 \"난 됐다\" 하더니, 딴 데를 보면서 새끼손가락 하나를 슬쩍 내밀어요.)"),
+                Loc.T("(Hangyeol turns a wrapped hand in the lamplight. \"People will see it every time I hand them a letter. ...I like that.\")", "(한결이 실로 묶은 손을 불빛에 비춰 봐요. \"편지 드릴 때마다 보이겠네요. ...좋네요, 그거.\")"),
+                Loc.T("If the color lasts until the first snow, your wish comes true! What's yours?", "첫눈 올 때까지 물이 남아 있으면 소원이 이루어진대! 뭐 빌 거야?"),
+            }, RiteScenes.Face("mina"), () => Wish(false)));
+    }
+
+    public static void DyeAlone()
+    {
+        HUD.Say(Loc.T("Balsam", "봉숭아"), new[]
+        {
+            Loc.T("(You sit by the wall and open Mina's bundle. Petals on the nail, leaf around, thread between your teeth.)", "(담장 밑에 앉아 미나의 꾸러미를 풀어요. 손톱에 꽃잎, 잎으로 감싸고, 실은 이로 물고.)"),
+            Loc.T("(The left hand comes out neat. The right hand looks like ten little cabbages. Nobody's checking.)", "(왼손은 제법 얌전하고, 오른손은 꼭 양배추 같아요. 검사하는 사람은 없어요.)"),
+            Loc.T("(They say if the color lasts until the first snow, a wish comes true.)", "(첫눈이 올 때까지 물이 남아 있으면 소원이 이루어진대요.)"),
+        }, null, () => Wish(true));
+    }
+
+    static void Wish(bool alone)
+    {
+        var options = new string[Summer.WishIds.Length];
+        for (int i = 0; i < options.Length; i++) options[i] = Summer.WishText(Summer.WishIds[i]);
+        ChoiceMenu.Show(Loc.T("What will you wish for, until the first snow?", "첫눈이 올 때까지, 무엇을 빌까요?"), options, i =>
+        {
+            string wish = Summer.WishIds[Mathf.Clamp(i, 0, Summer.WishIds.Length - 1)];
+            Summer.FinishDye(Su, Today, wish);
+            PassTime(60);
+            HUD.Say(Loc.T("Balsam", "봉숭아"), new[]
+            {
+                Loc.T("(You don't say it out loud. That's the rule.)", "(소리 내어 말하지는 않아요. 그게 규칙이에요.)"),
+                Loc.T("(Ten fingers in ten green hats. You can't do a single thing with these hands tonight. It's a relief.)", "(손가락 열 개가 초록 모자를 썼어요. 이 손으로 오늘 밤엔 아무 일도 못 해요. 그래서 마음이 놓여요.)"),
+            }, null, () =>
+            {
+                Data.NoteRest();
+                Data.NoteRite(alone ? Loc.T("Dyed my nails with balsam, by myself under the wall. Now I wait for morning, and then for snow.", "담장 밑에 혼자 앉아 봉숭아 물을 들였다. 이제 아침을 기다리고, 그다음엔 첫눈을 기다린다.")
+                                    : Loc.T("Everyone came to my yard tonight. We dyed our nails with balsam and waited for it to set.", "오늘 저녁엔 다들 우리 집 마당에 왔다. 봉숭아 물을 들이고, 물이 들기를 기다렸다."));
+                Data.ChangeHeart(alone ? 3f : 4f, alone ? Loc.T("Something small to look forward to.", "기다릴 게 하나 생겼어요.") : Loc.T("Your yard was full of people.", "마당에 사람이 가득했어요."));
+                ColorWave.Request(false);
+                Album.Report("rite", "bongsunga");
+            });
+        });
+    }
+
     // ---------------------------------------------------------------- 복날: 탁족, 미숫가루, 낮잠
     static void Boknal()
     {
         Vector2 seat = CreekAt + new Vector2(0f, 0.1f);
         Sfx.Play("water", 0.5f);
-        SitDown(seat, Name("rosa"), new[]
+        var lines = new List<string>
         {
             Loc.T("Shoes off. Feet in. ...Cold, isn't it? Good.", "신발 벗고, 발 담그고. ...차지? 좋지."),
             Loc.T("(Someone hands you a bowl of misugaru with ice in it. It tastes like roasted grain and summer holidays.)", "(누가 얼음 띄운 미숫가루 한 사발을 건네요. 볶은 곡식 맛, 여름방학 맛.)"),
             Loc.T("(Nobody talks for a while. A leaf goes by. Then another one.)", "(한참 아무도 말이 없어요. 잎사귀 하나가 지나가요. 또 하나.)"),
             Summer.RestLine(Su.washed),
-        }, RiteScenes.Face("rosa"), 0, () =>
+        };
+        if (Su.oijiMade > 0) lines.Insert(2, Loc.T("(Someone has sliced the oiji you made. Crunch. It sounds cooler than the creek.)", "(누가 내가 담근 오이지를 썰어 왔어요. 아작. 그 소리가 개울보다 시원해요.)"));   // F-2c
+        SitDown(seat, Name("rosa"), lines.ToArray(), RiteScenes.Face("rosa"), 0, () =>
         {
             Data.thirst = Data.maxThirst;
             Data.NoteDrink();
@@ -241,13 +311,14 @@ public static class SummerScenes
 // 여름 자리 하나
 public class SummerSpot : MonoBehaviour
 {
-    public enum Kind { Changpo, Eaves, Griddle, Rice, Dano, Boknal }
+    public enum Kind { Changpo, Eaves, Griddle, Rice, Dano, Boknal, Balsam, Dye }
     Kind kind;
     Vector2 at;
     Material mat;
     SpriteRenderer view;
     BoxCollider2D feet;
     bool hinted;
+    string lastHint;      // 봉숭아는 날마다 할 일이 달라져서, 안내가 바뀌면 다시 보여 줌
     readonly List<SpriteRenderer> crowd = new List<SpriteRenderer>();
     readonly List<SpriteRenderer> tufts = new List<SpriteRenderer>();
 
@@ -260,6 +331,9 @@ public class SummerSpot : MonoBehaviour
     static readonly Vector2[] RiceAt = { new Vector2(-3.4f, 0.1f), new Vector2(-2.2f, 0.2f), new Vector2(2.2f, 0.15f), new Vector2(3.3f, 0.05f), new Vector2(4.4f, 0.1f), new Vector2(-4.5f, 0f) };
     static readonly Vector2[] CreekSeats = { new Vector2(1.8f, -0.5f), new Vector2(-2.5f, -0.5f), new Vector2(-1.7f, -0.5f), new Vector2(2.6f, -0.5f), new Vector2(3.5f, -0.5f), new Vector2(4.4f, -0.5f) };
 
+    // F-2c: 평상에 앉은 이웃 (동수 아저씨는 옆에 서서). 할머니와 이장님은 오지 않음
+    static readonly Vector2[] BenchSeats = { Vector2.zero, new Vector2(-2.0f, -0.2f), new Vector2(-0.35f, -0.4f), new Vector2(-1.15f, -0.45f), Vector2.zero, new Vector2(1.15f, -0.45f) };
+
     public void Setup(Kind k, Vector2 pos, Material material)
     {
         kind = k; at = pos; mat = material;
@@ -270,13 +344,13 @@ public class SummerSpot : MonoBehaviour
             feet.size = new Vector2(1.3f, 0.3f);
             feet.offset = new Vector2(0f, 0.15f);
         }
-        int n = kind == Kind.Dano || kind == Kind.Rice || kind == Kind.Boknal ? SummerScenes.Crowd.Length : kind == Kind.Griddle ? 1 : 0;
+        int n = kind == Kind.Dano || kind == Kind.Rice || kind == Kind.Boknal || kind == Kind.Dye ? SummerScenes.Crowd.Length : kind == Kind.Griddle ? 1 : 0;
         for (int i = 0; i < n; i++)
         {
             var go = new GameObject("Crowd_" + i);
             go.transform.SetParent(transform, false);
             go.transform.localScale = Vector3.one * PixelArt.CharacterScale;
-            Vector2 off = kind == Kind.Dano ? DanoAt[i] : kind == Kind.Rice ? RiceAt[i] : kind == Kind.Boknal ? CreekSeats[i] : new Vector2(-1.2f, 0.15f);
+            Vector2 off = kind == Kind.Dano ? DanoAt[i] : kind == Kind.Rice ? RiceAt[i] : kind == Kind.Boknal ? CreekSeats[i] : kind == Kind.Dye ? BenchSeats[i] : new Vector2(-1.2f, 0.15f);
             go.transform.position = new Vector3(at.x + off.x, at.y + off.y + 0.45f, 0f);
             SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
             if (mat != null) sr.sharedMaterial = mat;
@@ -297,6 +371,8 @@ public class SummerSpot : MonoBehaviour
             case Kind.Griddle: return Summer.PancakeOpen(s, Today, Hour);
             case Kind.Rice: return Summer.RiceNow(s, Today, Hour);
             case Kind.Dano: return Summer.DanoNow(s, Today, Hour);
+            case Kind.Balsam: return Summer.BalsamStage(s, Today) >= 0;
+            case Kind.Dye: return Summer.DyeNow(s, Today, Hour);
             default: return Summer.BoknalNow(s, Today, Hour);
         }
     }
@@ -306,18 +382,19 @@ public class SummerSpot : MonoBehaviour
         if (Data == null) return;
         StoryState s = Data.story;
         bool now = Now();
-        string key = !now ? null : kind == Kind.Changpo ? "changpo" : kind == Kind.Griddle ? "pancake_griddle" : kind == Kind.Dano ? "dano_basin" : kind == Kind.Boknal ? "boknal_tray" : null;
-        Vector2 bottom = at + (kind == Kind.Dano ? new Vector2(0.5f, -0.4f) : kind == Kind.Boknal ? new Vector2(0.9f, 0.4f) : Vector2.zero);
+        string key = !now ? null : kind == Kind.Changpo ? "changpo" : kind == Kind.Griddle ? "pancake_griddle" : kind == Kind.Dano ? "dano_basin" : kind == Kind.Boknal ? "boknal_tray"
+            : kind == Kind.Dye ? "balsam_tray" : kind == Kind.Balsam ? "balsam_" + Summer.BalsamStage(s, Today) : null;
+        Vector2 bottom = at + (kind == Kind.Dano ? new Vector2(0.5f, -0.4f) : kind == Kind.Boknal ? new Vector2(0.9f, 0.4f) : kind == Kind.Dye ? new Vector2(0f, -0.8f) : Vector2.zero);
         if (key == null) view.sprite = null; else AreaKit.SetSprite(view, key, bottom);
         if (feet != null) feet.enabled = now;
 
         for (int i = 0; i < crowd.Count; i++)
         {
             string id = kind == Kind.Griddle ? Summer.Guest(s, Today) : SummerScenes.Crowd[i];
-            bool on = now && id != null && s.Get(id).met;
+            bool on = now && id != null && s.Get(id).met && (kind != Kind.Dye || System.Array.IndexOf(Summer.DyeGuests, id) >= 0);
             crowd[i].enabled = on;
             if (!on) continue;
-            bool sits = kind == Kind.Boknal || (kind == Kind.Dano && id == "mayor");       // 이장님은 평상에 앉아서
+            bool sits = kind == Kind.Boknal || (kind == Kind.Dano && id == "mayor") || (kind == Kind.Dye && id != "theo");       // 이장님은 평상에 앉아서
             Sprite seated = sits ? PixelArt.Load($"Villagers/{id}_sit_{Neighbors.Stage(VillagerDB.Get(id), s.Get(id))}") : null;
             crowd[i].sprite = seated != null ? seated : RiteScenes.Face(id);
         }
@@ -342,8 +419,9 @@ public class SummerSpot : MonoBehaviour
         if (kind == Kind.Dano || kind == Kind.Boknal) return;                               // [E]는 VillageSpots가 넘겨줌
         PlayerAction p = PlayerAction.instance;
         float reach = kind == Kind.Eaves ? 0.8f : kind == Kind.Griddle ? 1.4f : 1.3f;
-        if (p == null || HUD.DialogueOpen || Vector2.Distance(p.transform.position, at + new Vector2(0f, kind == Kind.Griddle ? 0.2f : 0f)) > reach || !Now()) return;
-        if (!hinted) { hinted = true; HUD.Toast(Hint(), 2.6f); }
+        if (p == null || HUD.DialogueOpen || Vector2.Distance(p.transform.position, at + new Vector2(0f, kind == Kind.Griddle ? 0.2f : kind == Kind.Balsam ? 0.4f : 0f)) > reach || !Now()) return;
+        string hint = Hint();
+        if (!hinted || (kind == Kind.Balsam && hint != lastHint)) { hinted = true; lastHint = hint; HUD.Toast(hint, 2.6f); }
         if (Villager.InRange != null || !AreaKit.PressedE()) return;
         Use();
         Refresh();
@@ -356,6 +434,11 @@ public class SummerSpot : MonoBehaviour
             case Kind.Changpo: return Loc.T("Sweet flag, taller than you'd think. [E] Cut some", "생각보다 키가 큰 창포. [E] 베기");
             case Kind.Eaves: return Loc.T("Dry under the eaves. [E] Sit and listen to the rain", "비가 안 닿는 처마 밑. [E] 앉아서 빗소리 듣기");
             case Kind.Griddle: return Loc.T("Pancakes on the griddle. [E] Have some", "번철에 부침개가 지글지글. [E] 같이 먹기");
+            case Kind.Dye: return Loc.T("Everyone's here to dye their nails. [E] Sit down", "봉숭아 물을 들이러 다들 모였어요. [E] 앉기");
+            case Kind.Balsam:
+                return Summer.CanPickPetals(Data.story, Today) ? Loc.T("Balsam under the wall, in full flower. [E] Pick some petals", "담장 밑에 활짝 핀 봉숭아. [E] 꽃잎 따기")
+                     : Summer.CanDyeAlone(Data.story) ? Loc.T("Balsam under the wall. [E] Open Mina's bundle", "담장 밑 봉숭아. [E] 미나의 꾸러미 풀기")
+                     : Loc.T("Balsam under the wall. [E] Look", "담장 밑 봉숭아. [E] 보기");
             default: return Loc.T("The rain flattened some of the rice. [E] Stand it up", "비에 쓰러진 모. [E] 세우기");
         }
     }
@@ -376,6 +459,15 @@ public class SummerSpot : MonoBehaviour
             case Kind.Griddle:
                 if (Summer.CanEatPancake(s, Today, Hour)) SummerScenes.EatPancake();
                 else HUD.Toast(Loc.T("You're full of pancake. Tomorrow, if it's still raining.", "부침개로 배가 불러요. 내일도 비가 오면 또."), 2.5f);
+                return;
+            case Kind.Dye:
+                SummerScenes.Dye();
+                return;
+            case Kind.Balsam:
+                if (Summer.CanPickPetals(s, Today)) SummerScenes.PickPetals();
+                else if (Summer.CanDyeAlone(s)) SummerScenes.DyeAlone();
+                else HUD.Toast(Summer.BalsamStage(s, Today) == 0 ? Loc.T("Someone who lived here before you planted these. No flowers yet.", "전에 살던 누군가가 심어 둔 봉숭아예요. 꽃은 아직이에요.")
+                                                                 : Loc.T("Red, pink, red. Touch a seed pod and it jumps.", "빨강, 분홍, 또 빨강. 씨주머니를 건드리면 톡 터져요."), 3f);
                 return;
             case Kind.Rice:
                 if (!Data.UseEnergy(2f)) return;

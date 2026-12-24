@@ -122,6 +122,11 @@ public static class ItemDB
         Register(new ItemDef { name = "Azalea Hwajeon", category = ItemCategory.Food, sellPrice = 70, hunger = 15f, heart = 2f, color = new Color(0.95f, 0.85f, 0.88f), description = "Little rice pancakes with an azalea pressed into each. Spring on a plate." });
         Register(new ItemDef { name = "Pepper Seedling", category = ItemCategory.Seed, sellPrice = 10, cropId = "pepper", color = new Color(0.3f, 0.6f, 0.3f), description = "A chili pepper seedling. Plant it in spring; it keeps fruiting into autumn." });
         Register(new ItemDef { name = "Red Pepper", category = ItemCategory.Crop, sellPrice = 35, hunger = 2f, color = new Color(0.85f, 0.12f, 0.1f), description = "Ripe red chili. Dried in autumn, it becomes gochugaru." });
+        // F-2c: 오이와 오이지
+        Register(new ItemDef { name = "Cucumber Seedling", category = ItemCategory.Seed, sellPrice = 8, cropId = "cucumber", color = new Color(0.35f, 0.6f, 0.3f), description = "A cucumber seedling. Once it climbs, it fruits every couple of days." });
+        Register(new ItemDef { name = "Cucumber", category = ItemCategory.Crop, sellPrice = 22, hunger = 4f, thirst = 12f, color = new Color(0.4f, 0.65f, 0.25f), description = "Prickly and cool. Eat it as is, or put four in a jar with two salt for oiji." });
+        Register(new ItemDef { name = "Oiji", category = ItemCategory.Food, sellPrice = 45, hunger = 8f, heart = 1f, color = new Color(0.7f, 0.67f, 0.3f), description = "Cucumbers pickled under a stone. Wrinkled, salty, crunchy." });
+        Register(new ItemDef { name = "Chilled Oiji Soup", category = ItemCategory.Food, sellPrice = 150, hunger = 22f, thirst = 45f, heart = 4f, color = new Color(0.7f, 0.8f, 0.7f), description = "Sliced oiji in ice water with a little red pepper. Summer goes quiet for a minute." });
         Register(new ItemDef { name = "Compost", category = ItemCategory.Special, sellPrice = 0, color = new Color(0.4f, 0.3f, 0.2f), description = "Rich compost from the heap. Spread it on a gray, hardened plot to bring it back to life." });
         Register(new ItemDef { name = "Star Fragment", category = ItemCategory.Special, sellPrice = 50, color = new Color(1f, 0.9f, 0.4f), description = "A piece of a falling star. The dokkaebi fire loves it (all four colors)." });
 

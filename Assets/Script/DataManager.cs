@@ -737,6 +737,8 @@ public class DataManager : MonoBehaviour
         if (springLine != null) lines.Add(springLine);
         string summerLine = Summer.Morning(story, newDay);               // F-2a: 놓친 모 세우기·복날은 벌 없이 지나감
         if (summerLine != null) lines.Add(summerLine);
+        string nailLine = Summer.NailMorning(story, newDay);             // F-2c: 봉숭아 물이 든 아침
+        if (nailLine != null) lines.Add(nailLine);
         Season after = SeasonPacing.Next(before, story, newDay, cap);   // F-0: 지난 계절의 마지막 절기를 지났으면 한 칸 (앞으로만)
         if (after > before)
         {
@@ -821,6 +823,9 @@ public class DataManager : MonoBehaviour
         }
         if (forestHeadline != null) header += $"\n<size=24>{forestHeadline}</size>";
         if (raining) Album.Report("rain_morning");
+        if (story.Get("hangyeol").met) Album.Report("villager_met", "hangyeol");   // F-2c: 사진첩이 바뀌기 전에 인사한 저장
+        if (Album.Share(story, Summer.SharedPhotos(story, day)))
+            lines.Add(Loc.T("In your mailbox: a photo the neighbors took. On the back, \"You were missed, so here.\"", "우편함에 이웃들이 찍은 사진이 들어 있어요. 뒷면에 \"빠져서 섭섭했어. 자, 이거.\""));
 
         // 어제의 일기 (점수 대신 1인칭 두세 줄) + 마음의 말. 밭·숲 소식은 숫자를 빼고 아래에 작게
         facts.delta = delta;

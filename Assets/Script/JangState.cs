@@ -6,6 +6,7 @@ using System.Collections.Generic;
 //  3) 장 담그기: 장독대의 빈 독에 마른 메주 1 + 소금 2
 //  4) 장독 돌보기: 맑은 날 뚜껑을 열어 두면 볕을 먹어 맛이 깊어지고(care), 비·눈 오는 날 열어 두면 빗물이 들어감(rain)
 //     뚜껑은 장독대 전체를 한 번에 열고 닫음. 깜빡해도 망하지는 않음 (조금 덜 깊은 맛)
+//  *) 오이지 (F-2c, 여름): 빈 독에 오이 4 + 소금 2, 돌로 눌러 두면 OijiDays일 뒤 오이지. 도중에 소금물을 한 번 다시 끓여 부으면 (나무 1) 더 아삭하고 하나 더. 뚜껑과 상관없음
 //  5) 장 가르기: 담근 지 FermentDays(5)일 뒤 → 된장과 간장. 많이 돌볼수록 더 많이
 [System.Serializable]
 public class JarState
@@ -13,6 +14,8 @@ public class JarState
     public int startDay = -1;      // 장을 담근 날 (-1: 빈 독)
     public int care;               // 맑은 날 뚜껑을 열어 둔 날 수
     public int rain;               // 비·눈 오는 날 뚜껑을 열어 둔 날 수
+    public bool oiji;              // F-2c: 장이 아니라 오이지
+    public bool boiled;            // 소금물을 다시 끓여 부음
     public bool Empty => startDay < 0;
 }
 
@@ -25,6 +28,7 @@ public class JangState
     public const int FermentDays = 4;   // K-5: 8 → 4 (데모 안에 장을 갈라 된장찌개로 할머니 이야기까지)
     public const int SoybeansPerMeju = 4;
     public const int SaltPerJar = 2;
+    public const int OijiDays = 3, CucumbersPerJar = 4, OijiPerJar = 4;   // F-2c
 
     public List<int> hung = new List<int>();          // 걸어 둔 메주마다 다 마르는 날
     public JarState[] jars;
@@ -67,7 +71,7 @@ public class JangState
 
     // ---------------------------------------------------------------- 장독
     public int EmptyJar() { Ensure(); for (int i = 0; i < Jars; i++) if (jars[i].Empty) return i; return -1; }
-    public bool IsReady(int i, int today) => !jars[i].Empty && today - jars[i].startDay >= FermentDays;
+    public bool IsReady(int i, int today) => !jars[i].Empty && today - jars[i].startDay >= (jars[i].oiji ? OijiDays : FermentDays);
     public int ReadyJar(int today) { Ensure(); for (int i = 0; i < Jars; i++) if (IsReady(i, today)) return i; return -1; }
     public int Fermenting() { Ensure(); int n = 0; foreach (JarState j in jars) if (!j.Empty) n++; return n; }
 
@@ -80,13 +84,36 @@ public class JangState
         return i;
     }
 
+    // ---------------------------------------------------------------- 오이지 (F-2c)
+    public int StartOiji(int today)
+    {
+        int i = Start(today);
+        if (i >= 0) jars[i].oiji = true;
+        return i;
+    }
+
+    // 소금물을 다시 끓여 부을 수 있는 독: 담근 다음 날부터 꺼내기 전까지 한 번 (-1 = 없음)
+    public int BoilableJar(int today)
+    {
+        Ensure();
+        for (int i = 0; i < Jars; i++) if (jars[i].oiji && !jars[i].Empty && !jars[i].boiled && today > jars[i].startDay && !IsReady(i, today)) return i;
+        return -1;
+    }
+
+    public int TakeOiji(int i)
+    {
+        int n = OijiPerJar + (jars[i].boiled ? 1 : 0);
+        jars[i] = new JarState();
+        return n;
+    }
+
     // 하루가 끝날 때: 그날 날씨와 뚜껑으로 돌봄을 셈. 오늘 불 땐 기록은 지움
     public void AdvanceNight(bool rainOrSnowToday)
     {
         Ensure();
         foreach (JarState j in jars)
         {
-            if (j.Empty || !lidsOpen) continue;
+            if (j.Empty || j.oiji || !lidsOpen) continue;
             if (rainOrSnowToday) j.rain++; else j.care++;
         }
         fireToday = false;

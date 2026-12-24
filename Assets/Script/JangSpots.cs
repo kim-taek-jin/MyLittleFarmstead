@@ -176,12 +176,37 @@ public class JangdokPlatform : JangSpot
 {
     protected override Vector2 Center => bottom + new Vector2(0f, -0.3f);   // 장독대 앞에 서서
 
-    public override void Refresh() => JangSpots.SetArt(view, Jang.lidsOpen ? "jangdok_open" : null, bottom);
+    // F-2c: 오이지를 담근 독 위의 누름돌 (jang.py JARS의 앞 세 독)
+    static readonly Vector2[] JarTop = { new Vector2(-0.69f, 1.24f), new Vector2(0.03f, 1.31f), new Vector2(0.73f, 1.21f) };
+    SpriteRenderer[] stones;
+
+    public override void Refresh()
+    {
+        JangState j = Jang;
+        JangSpots.SetArt(view, j.lidsOpen ? "jangdok_open" : null, bottom);
+        if (stones == null)
+        {
+            stones = new SpriteRenderer[JangState.Jars];
+            for (int i = 0; i < stones.Length; i++) stones[i] = AreaKit.SpriteAt(transform, "Stone" + i, "oiji_stone", bottom + JarTop[i], 7, view.sharedMaterial);
+        }
+        for (int i = 0; i < stones.Length; i++) stones[i].enabled = j.jars[i].oiji && !j.jars[i].Empty;
+    }
 
     protected override void Use()
     {
         JangState j = Jang;
         int ready = j.ReadyJar(Today);
+        if (ready >= 0 && j.jars[ready].oiji)   // F-2c
+        {
+            bool crisp = j.jars[ready].boiled;
+            int got = j.TakeOiji(ready);
+            Data.AddItem("Oiji", got);
+            Data.story.summer.oijiMade += got;
+            Sfx.Play("harvest");
+            Data.ChangeHeart(2f, crisp ? Loc.T($"You lift the stone: {got} oiji. Crunch. You can hear it across the yard.", $"돌을 들어내고 오이지 {got}개를 꺼냈어요. 아작. 마당 끝까지 들리겠어요.")
+                                       : Loc.T($"You lift the stone: {got} oiji, wrinkled and salty. Just right.", $"돌을 들어내고 오이지 {got}개를 꺼냈어요. 쪼글쪼글, 짭짤. 딱 좋아요."));
+            return;
+        }
         if (ready >= 0)
         {
             string taste = JangState.Taste(j.jars[ready]);
@@ -213,6 +238,28 @@ public class JangdokPlatform : JangSpot
             HowTo("jangdok",
                   "<size=34>Looking after the jars</size>\n\nOn sunny days, open the lids and let the sun in: the sauce gets deeper.\nWhen it rains or snows, close them, or rainwater gets in.\n(Press <color=#ffd84a>[E]</color> at the jangdokdae to open or close all the lids.)\nForgetting isn't a disaster. It just tastes a little milder.",
                   "<size=34>장독 돌보기</size>\n\n맑은 날엔 뚜껑을 열어 볕을 쬐어 주면 맛이 깊어져요.\n비나 눈이 오면 덮어 줘요. 안 그러면 빗물이 들어가요.\n(장독대에서 <color=#ffd84a>[E]</color>: 뚜껑을 한꺼번에 열고 닫기)\n깜빡해도 망하지는 않아요. 조금 순한 맛이 될 뿐이에요.");
+            return;
+        }
+        // F-2c: 오이지 담그기, 소금물 다시 끓여 붓기
+        if (j.EmptyJar() >= 0 && Data.GetCount("Cucumber") >= JangState.CucumbersPerJar && Data.GetCount("Salt") >= JangState.SaltPerJar)
+        {
+            Data.RemoveItem("Cucumber", JangState.CucumbersPerJar);
+            Data.RemoveItem("Salt", JangState.SaltPerJar);
+            j.StartOiji(Today);
+            Sfx.Play("water");
+            HUD.Toast(Loc.T($"Cucumbers in, brine over, stone on top. Oiji in {JangState.OijiDays} days.", $"오이를 켜켜이 넣고 소금물을 붓고 돌로 눌렀어요. {JangState.OijiDays}일이면 오이지예요."), 4f);
+            HowTo("oiji",
+                  "<size=34>Making oiji</size>\n\nSummer cucumbers, salt water and a heavy stone.\nThe lids don't matter: rain can't get past the stone.\n\nFrom tomorrow, come back with <color=#ffd84a>1 Wood</color> and boil the brine once more\nto pour over them. They stay crunchier (and you get one more).\nIf you forget, it's still oiji.",
+                  "<size=34>오이지 담그기</size>\n\n여름 오이, 소금물, 그리고 묵직한 돌 하나.\n뚜껑은 신경 안 써도 돼요. 돌이 누르고 있으니까요.\n\n내일부터 <color=#ffd84a>나무 1</color>을 들고 와서 소금물을 한 번 더 끓여 부으면\n더 아삭해져요 (하나 더 나와요).\n깜빡해도 오이지는 오이지예요.");
+            return;
+        }
+        int boil = j.BoilableJar(Today);
+        if (boil >= 0 && Data.HasItem("Wood"))
+        {
+            Data.RemoveItem("Wood", 1);
+            j.jars[boil].boiled = true;
+            Sfx.Play("fire_whoosh", 0.4f);
+            HUD.Toast(Loc.T("You pour the brine off, boil it, let it cool, and pour it back. Under the stone again.", "소금물을 따라 내 한 번 더 끓이고, 식혀서 다시 부었어요. 돌도 도로 얹고요."), 3.5f);
             return;
         }
         // 뚜껑 열고 닫기

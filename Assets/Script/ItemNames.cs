@@ -30,6 +30,7 @@ public static class ItemNames
         { "Soybeans", "메주콩" }, { "Salt", "소금" }, { "Fresh Meju", "생메주" }, { "Dried Meju", "마른 메주" },
         { "Doenjang", "된장" }, { "Ganjang", "간장" }, { "Doenjang Stew", "된장찌개" }, { "Braised Potatoes", "감자조림" }, { "Red Bean Porridge", "팥죽" },
         { "Azalea", "진달래" }, { "Rice Flour", "찹쌀가루" }, { "Azalea Hwajeon", "진달래 화전" }, { "Pepper Seedling", "고추 모종" }, { "Red Pepper", "홍고추" },
+        { "Cucumber Seedling", "오이 모종" }, { "Cucumber", "오이" }, { "Oiji", "오이지" }, { "Chilled Oiji Soup", "오이지냉국" },   // F-2c
         { "Barley Tea", "병 보리차" }, { "Homemade Barley Tea", "집 보리차" }, { "Roasted Barley", "볶은 보리" },
         { "Sunshine Shard", "햇살 조각" }, { "Earth's Breath", "대지의 숨결" }, { "Star Fragment", "별 조각" },
     };
@@ -74,6 +75,10 @@ public static class ItemNames
         { "Azalea Hwajeon", "찹쌀 반죽에 진달래 꽃잎을 한 장씩 얹어 부친 화전. 접시 위의 봄." },
         { "Pepper Seedling", "고추 모종. 봄에 심으면 가을까지 열려요." },
         { "Red Pepper", "빨갛게 익은 고추. 가을에 말리면 고춧가루가 돼요." },
+        { "Cucumber Seedling", "오이 모종. 덩굴이 오르면 이틀에 한 번씩 열려요." },
+        { "Cucumber", "가시가 까슬까슬한 시원한 오이. 그냥 먹어도 되고, 빈 독에 넷과 소금 둘이면 오이지." },
+        { "Oiji", "돌로 눌러 담근 오이지. 쪼글쪼글, 짭짤, 아작." },
+        { "Chilled Oiji Soup", "얼음물에 오이지를 썰어 넣고 고추를 띄운 냉국. 여름이 잠깐 조용해져요." },
         { "Barley Tea", "행복슈퍼에서 산 시원한 병 보리차. 들고 다니며 마셔요." },
         { "Homemade Barley Tea", "우리 집 아궁이에서 끓여 옛날 유리병에 담은 보리차. 집 맛이에요." },
         { "Roasted Barley", "볶은 보리. 아궁이에서 끓이면 보리차가 돼요." },

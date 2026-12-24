@@ -47,13 +47,13 @@ public static class AlbumDB
         Add(Season.Spring, "s_first_catch", L("First Catch", "첫 손맛"), L("Catch a fish.", "물고기를 낚아요."), "fish", null, "Items/minnow");
         Add(Season.Spring, "s_sharing", L("Sharing", "나눔"), L("Share food with the village.", "마을과 음식을 나눠요."), "share", null, "World/donation_box");
         Add(Season.Spring, "s_growing_up", L("Growing Up", "쑥쑥"), L("The dokkaebi fire burns a little bigger.", "도깨비불이 조금 커져요."), "spirit_young", null, "Spirit/spirit_bloom_young");
-        // 여름: 활력
-        Add(Season.Summer, "u_sunflower", L("Sunflower Smile", "해바라기 웃음"), L("Harvest a Sunflower.", "해바라기를 거둬요."), "harvest", "Sunflower", "Items/sunflower");
-        Add(Season.Summer, "u_corn", L("Tall Corn", "키 큰 옥수수"), L("Harvest Corn.", "옥수수를 거둬요."), "harvest", "Corn", "Items/corn");
-        Add(Season.Summer, "u_deal", L("It's a Deal!", "좋아요, 그 값에!"), L("Win a haggle on market day.", "장날에 흥정에 이겨요."), "haggle", null, "World/haggler");
-        Add(Season.Summer, "u_big_catch", L("The Big One", "월척"), L("Catch a Carp.", "잉어를 낚아요."), "fish", "Carp", "Items/carp");
-        Add(Season.Summer, "u_starry", L("Starry Night", "별 헤는 밤"), L("Visit Star Hill.", "별 언덕에 올라요."), "starhill", null, "World/star_ladder");
-        Add(Season.Summer, "u_savings", L("Something Saved", "모아 둔 돈"), L("Have 1000G at once.", "한 번에 1000G를 모아요."), "gold1000", null, "World/storage_box");
+        // 여름: 활력 (F-2c: 물건 대신 사람과 절기의 장면. 놓친 자리는 이웃이 사진을 나눠 줌 = Summer.SharedPhotos)
+        Add(Season.Summer, "u_mail", L("The Red Motorbike", "빨간 오토바이"), L("Say hello to the new mail carrier.", "새 집배원과 인사해요."), "villager_met", "hangyeol", "Photos/u_mail");
+        Add(Season.Summer, "u_dano", L("Sweet-Flag Water", "창포물"), L("Wash your hair under the zelkova on Dano.", "단옷날 정자나무 아래에서 머리를 감아요."), "rite", "dano", "Photos/u_dano");
+        Add(Season.Summer, "u_pancake", L("Pancakes in the Rain", "비 오는 날 부침개"), L("Eat pancakes at the mill during the monsoon.", "장마 때 방앗간에서 부침개를 먹어요."), "rite", "pancake", "Photos/u_pancake");
+        Add(Season.Summer, "u_rice", L("Standing Again", "다시 일어선 모"), L("Stand the fallen rice up after the rain.", "비가 갠 날 쓰러진 모를 세워요."), "rite", "rice_up", "Photos/u_rice");
+        Add(Season.Summer, "u_bongsunga", L("Ten Red Fingernails", "봉숭아 물든 손톱"), L("Dye your nails with balsam in your own yard.", "우리 집 마당에서 봉숭아 물을 들여요."), "rite", "bongsunga", "Photos/u_bongsunga");
+        Add(Season.Summer, "u_boknal", L("Feet in the Creek", "개울에 담근 발"), L("Rest by the creek on Boknal.", "복날 개울가에서 쉬어요."), "rite", "boknal", "Photos/u_boknal");
         // 가을: 결실
         Add(Season.Autumn, "a_pumpkin", L("Pumpkin Harvest", "호박 거두기"), L("Harvest a Pumpkin.", "호박을 거둬요."), "harvest", "Pumpkin", "Items/pumpkin");
         Add(Season.Autumn, "a_golden", L("Golden Harvest", "황금 수확"), L("Harvest a crop blessed by sunlight.", "햇살 조각을 받은 작물을 거둬요."), "golden", null, "Items/sunshine_shard");
@@ -102,12 +102,33 @@ public static class Album
                 HUD.Announce(Loc.T($"<size=40>{SeasonSystem.Name(p.season)} page complete!</size>\n\nEvery memory of this season is in color now.\n\n<color=#9dff9d>+300G  +5 Heart</color>",
                                    $"<size=40>{SeasonSystem.Name(p.season)} 쪽을 다 채웠어요!</size>\n\n이 계절의 추억이 모두 빛깔을 찾았어요.\n\n<color=#9dff9d>+300G  마음 +5</color>"), 5f);
             }
-            if (story.photos.Count >= AlbumDB.All.Count && story.Unlock("album_all"))
+            if (Total(story) >= AlbumDB.All.Count && story.Unlock("album_all"))
             {
                 HUD.Announce(Loc.T("<size=42>The whole album is in color</size>\n\nWinter, spring, summer and autumn.\nA year of your new life, one photo at a time.",
                                    "<size=42>앨범 전체가 빛깔을 찾았어요</size>\n\n겨울, 봄, 여름, 그리고 가을.\n새 삶의 한 해가 사진 한 장 한 장에 담겼어요."), 7f);
             }
         }
+    }
+
+    // 지금 앨범에 있는 사진만 셈 (예전 저장에는 바뀌기 전 여름 사진 id가 남아 있을 수 있음)
+    public static int Total(StoryState story)
+    {
+        int n = 0;
+        foreach (PhotoDef p in AlbumDB.All) if (story.photos.Contains(p.id)) n++;
+        return n;
+    }
+
+    // F-2c: 놓친 자리의 사진을 이웃이 나눠 줌. 한 장이라도 들어왔으면 true
+    public static bool Share(StoryState story, System.Collections.Generic.List<string> rites)
+    {
+        bool any = false;
+        foreach (string rite in rites)
+        {
+            if (AlbumDB.Matches("rite", rite, (Season)story.season, story.photos).Count == 0) continue;
+            Report("rite", rite);
+            any = true;
+        }
+        return any;
     }
 
     public static int Count(StoryState story, Season s)

@@ -243,7 +243,7 @@ public class HUD : MonoBehaviour
 
         albumTitle.text = $"<color={SeasonSystem.Color(page)}>{SeasonSystem.Name(page)}</color>   <size=26>{Album.Count(story, page)}/{AlbumDB.PerSeason}</size>";
         albumFooter.text = reached
-            ? Loc.T($"[<-] [->] Season    [P] Close        Total {story.photos.Count}/{AlbumDB.All.Count}", $"[<-] [->] 계절    [P] 닫기        모두 {story.photos.Count}/{AlbumDB.All.Count}")
+            ? Loc.T($"[<-] [->] Season    [P] Close        Total {Album.Total(story)}/{AlbumDB.All.Count}", $"[<-] [->] 계절    [P] 닫기        모두 {Album.Total(story)}/{AlbumDB.All.Count}")
             : Loc.T("This season hasn't come yet. Keep living well.    [<-] [->]  [P]", "아직 오지 않은 계절이에요. 잘 지내다 보면 와요.    [<-] [->]  [P]");
 
         for (int i = 0; i < 6; i++)
@@ -401,10 +401,30 @@ public class HUD : MonoBehaviour
         toasts.Add(entry);
     }
 
+    // F-2c: 일지처럼 긴 글은 창이 글에 맞춰 커짐 (짧은 글은 예전 크기 그대로). 그래도 넘치면 넓히고, 마지막엔 통째로 줄임
+    const float AnnounceWidth = 820f, AnnounceHeight = 440f, AnnounceMaxHeight = 980f, AnnounceMargin = 60f;
+    void FitAnnouncement(string message)
+    {
+        RectTransform panel = (RectTransform)announcePanel.transform;
+        float width = AnnounceWidth;
+        float need = announceText.GetPreferredValues(message, width - AnnounceMargin, 0f).y + AnnounceMargin;
+        if (need > AnnounceMaxHeight)
+        {
+            width = 1300f;
+            need = announceText.GetPreferredValues(message, width - AnnounceMargin, 0f).y + AnnounceMargin;
+        }
+        float height = Mathf.Max(AnnounceHeight, need);
+        panel.sizeDelta = new Vector2(width, height);
+        panel.anchoredPosition = new Vector2(0f, height > 800f ? 0f : 60f);
+        float scale = Mathf.Min(1f, AnnounceMaxHeight / height);
+        panel.localScale = new Vector3(scale, scale, 1f);
+    }
+
     void ShowAnnouncement(string message, float duration)
     {
         if (announcePanel == null) return;
         announceText.text = message;
+        FitAnnouncement(message);
         announceTimeLeft = duration;
         announceShownAt = Time.unscaledTime;
         announceGroup.alpha = 1f;

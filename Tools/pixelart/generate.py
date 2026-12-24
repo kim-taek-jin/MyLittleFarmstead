@@ -178,7 +178,7 @@ def export_image(group, name, img):
 
 def main():
     bgs = []
-    exported = {'Items': [], 'Crops': [], 'Tiles': [], 'World': [], 'Player': [], 'Villagers': [], 'Spirit': []}
+    exported = {'Items': [], 'Crops': [], 'Tiles': [], 'World': [], 'Player': [], 'Villagers': [], 'Spirit': [], 'Photos': []}
     for name, fn in items.ITEMS.items():
         exported['Items'].append(export('Items', name, fn()))
     for crop_id, stages in crops.CROPS.items():
@@ -274,6 +274,14 @@ def main():
         exported['Villagers'].append(export('Villagers', name, canvas))
     for name, canvas in SF.world_sprites().items():
         exported['World'].append(export('World', name, canvas))
+    # ---- F-2c: the summer yard (cucumbers, oiji, balsam) ----
+    import summeryard as SY
+    for name, canvas in SY.item_icons().items():
+        exported['Items'].append(export('Items', name, canvas))
+    for i, fn in enumerate(SY.CROP_STAGES):
+        exported['Crops'].append(export('Crops', f'cucumber_{i}', fn()))
+    for name, canvas in SY.world_sprites().items():
+        exported['World'].append(export('World', name, canvas))
     exported['Player'].append(export('Player', 'player_sit', k3.player_sit()))
     for name, canvas in k3.world_sprites().items():
         exported['World'].append(export('World', name, canvas))
@@ -354,6 +362,10 @@ def main():
     for name, img in opening.images().items():
         export_image('World', name, img)
     exported['World'].append(export('World', 'guide_arrow', opening.guide_arrow()))
+
+    # ---- the album's summer page (F-2c): made last, out of the pictures above ----
+    for name, img in SY.photos(OUT).items():
+        exported['Photos'].append(export_image('Photos', name, img))
 
     # folder metas (Resources/, Resources/PixelArt/, groups)
     for p in [os.path.join(ROOT, 'Assets', 'Resources'), OUT] + [os.path.join(OUT, g) for g in exported]:

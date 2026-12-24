@@ -6,6 +6,9 @@
 //   8~12일째 장마: 닷새 내내 비. 밭에 물을 줄 필요가 없음. 벌(썩는 작물 등)은 없음
 //          처마 밑에 앉아 빗소리 듣기 (농장 집 앞, 하루 한 번), 방앗간에서 부침개 (12~18시, 하루 한 번, 날마다 다른 이웃)
 //   13일째 갠 아침: 큰 논에서 (8~17시) 쓰러진 모 세우기. 그날 못 하면 이웃들이 세워 둠
+//   14~15일째 담장 밑 봉숭아 꽃잎 따기 (F-2c). 15일째 저녁(18~22시) 이웃들이 내 집 평상으로 와서 봉숭아 물들이기
+//          → 다음 아침 실을 풀면 손톱이 물들어 있음. 첫눈까지 남으면 소원이 이루어진다고 함 (첫눈은 다음 겨울, F-4에서 이어짐)
+//          그날을 놓치면 미나가 꾸러미를 걸어 둠 → 담장 밑에서 혼자 물들일 수 있음
 //   18일째 복날 탁족: 마을 개울 빨래터에서 (11~17시) 발 담그고 미숫가루, 그리고 낮잠 → 여름의 마지막 절기
 //          그날을 놓치면 다음 아침 그냥 지나감 (가을은 옴)
 [System.Serializable]
@@ -23,6 +26,13 @@ public class SummerState
     public bool boknalDone;
     public bool boknalMissed;
     public bool napped;                  // 복날에 낮잠을 잤는지
+    // F-2c
+    public bool petals;                  // 봉숭아 꽃잎을 따 둠
+    public int dyeDay = -1;              // 봉숭아 물을 들인 날 (-1 = 아직)
+    public string dyeWish;               // 첫눈에 빈 소원
+    public bool dyeDeep;                 // 꽃잎을 따 둬서 색이 진함
+    public bool dyeMissed;               // 저녁을 놓쳐서 미나가 꾸러미를 걸어 둠
+    public int oijiMade;                 // 지금까지 꺼낸 오이지
 }
 
 public static class Summer
@@ -35,6 +45,10 @@ public static class Summer
     public const int RiceDay = 13, RiceFrom = 8, RiceUntil = 17, RiceSteps = 5;
     public const int BoknalDay = 18, BoknalFrom = 11, BoknalUntil = 17;
 
+    public const int BloomDay = 9, PetalsFrom = 14, DyeDay = 15, DyeFrom = 18, DyeUntil = 22;   // F-2c: 봉숭아
+
+    public static readonly string[] WishIds = { "someone", "sleep", "stay" };
+    public static readonly string[] DyeGuests = { "theo", "mina", "myeong", "hangyeol" };
     public static readonly string[] WashIds = { "blame", "compare", "hurry" };
     static readonly string[] Guests = { "theo", "mina", "myeong", "mayor", null };   // 장마 닷새: 마지막 날은 할머니와 둘이
 
@@ -48,7 +62,7 @@ public static class Summer
         if (!IsSummer(s)) return null;
         int d = Day(s, day);
         if (d >= RainFrom && d <= RainUntil) return true;
-        if (d == DanoDay || d == RiceDay || d == BoknalDay) return false;
+        if (d == DanoDay || d == RiceDay || d == DyeDay || d == BoknalDay) return false;
         return null;
     }
 
@@ -93,11 +107,19 @@ public static class Summer
     public static bool BoknalNow(StoryState s, int day, int hour) => BoknalToday(s, day) && hour >= BoknalFrom && hour < BoknalUntil;
     public static void FinishBoknal(SummerState su, bool napped) { su.boknalDone = true; su.napped = napped; }
 
+    // ---------------------------------------------------------------- F-2c: 봉숭아 물들이기
+    public static int BalsamStage(StoryState s, int day) => !IsSummer(s) ? -1 : Day(s, day) >= BloomDay ? 1 : 0;
+    public static bool CanPickPetals(StoryState s, int day) => IsSummer(s) && !s.summer.petals && s.summer.dyeDay < 0 && Day(s, day) >= PetalsFrom && Day(s, day) <= DyeDay;
+    public static bool DyeNow(StoryState s, int day, int hour) => IsSummer(s) && Day(s, day) == DyeDay && s.summer.dyeDay < 0 && hour >= DyeFrom && hour < DyeUntil;
+    public static bool CanDyeAlone(StoryState s) => IsSummer(s) && s.summer.dyeMissed && s.summer.dyeDay < 0;
+    public static void FinishDye(SummerState su, int day, string wish) { su.dyeDay = day; su.dyeWish = wish; su.dyeDeep = su.petals; }
+
     // 이웃이 절기 자리에 가 있어서 평소 자리에 없는지
     public static bool Away(StoryState s, string id, int day, int hour)
     {
         if (!IsSummer(s) || !s.Get(id).met) return false;
-        return DanoNow(s, day, hour) || RiceNow(s, day, hour) || BoknalNow(s, day, hour) || (PancakeOpen(s, day, hour) && Guest(s, day) == id);
+        return DanoNow(s, day, hour) || RiceNow(s, day, hour) || BoknalNow(s, day, hour) || (PancakeOpen(s, day, hour) && Guest(s, day) == id)
+            || (DyeNow(s, day, hour) && System.Array.IndexOf(DyeGuests, id) >= 0);
     }
 
     // ---------------------------------------------------------------- 아침 (newDay = 막 시작된 날). 놓친 일은 벌 없이 지나감
@@ -112,12 +134,65 @@ public static class Summer
             su.riceDone = su.riceMissed = true;
             line = Loc.T("The neighbors stood the fallen rice back up. \"Many hands,\" says the note on your gate.", "이웃들이 쓰러진 모를 다 세워 두었어요. 대문에 쪽지: \"손이 많으니 금방이더라.\"");
         }
+        if (d > DyeDay && su.dyeDay < 0 && !su.dyeMissed)
+        {
+            su.dyeMissed = true;
+            line = Loc.T("A little bundle hangs on your gate: crushed petals, leaves, thread. \"You can do it by yourself too! By the balsam. Hold the thread with your teeth. - Mina\"",
+                         "대문에 작은 꾸러미가 걸려 있어요. 찧은 꽃잎, 잎사귀, 실. \"혼자서도 할 수 있어! 봉숭아 옆에서 해. 실은 이로 물고 묶어. - 미나\"");
+        }
         if (d > BoknalDay && !su.boknalDone)
         {
             su.boknalDone = su.boknalMissed = true;
             line = Loc.T("Boknal went by. Someone left a jar of misugaru on your step: \"Rest a little too.\"", "복날이 지나갔어요. 댓돌 위에 미숫가루 한 병: \"너도 좀 쉬어.\"");
         }
         return line;
+    }
+
+    // 물들인 다음 아침 (계절과 상관없이)
+    public static string NailMorning(StoryState s, int newDay)
+    {
+        if (s == null || s.summer.dyeDay < 0 || newDay != s.summer.dyeDay + 1) return null;
+        return s.summer.dyeDeep
+            ? Loc.T("You untie the threads. Ten fingernails, deep red like the inside of a flower.", "실을 풀었어요. 손톱 열 개가 꽃 속처럼 진한 다홍색이에요.")
+            : Loc.T("You untie the threads. Ten fingernails, a soft orange, like the sky just after sunset.", "실을 풀었어요. 손톱 열 개가 해 진 뒤 하늘처럼 은은한 주황색이에요.");
+    }
+
+    // 일지: 손톱은 천천히 자라고, 물은 조금씩 밀려 올라감
+    public static string NailText(SummerState su, int day)
+    {
+        if (su == null || su.dyeDay < 0) return null;
+        int n = day - su.dyeDay;
+        string look = n <= 0 ? Loc.T("Wrapped in leaves and thread tonight.", "오늘 밤은 잎사귀와 실에 싸여 있어요.")
+                    : n <= 9 ? Loc.T("The balsam color is bright.", "봉숭아 물이 곱게 들어 있어요.")
+                    : n <= 20 ? Loc.T("The color has grown halfway up. A red half moon.", "물든 자리가 반쯤 자라 올라왔어요. 붉은 반달 같아요.")
+                    : Loc.T("Only a thin red crescent is left at the tips. Holding on.", "손톱 끝에 가느다란 초승달만 남았어요. 아직 버티고 있어요.");
+        return look + " " + Loc.T("Until the first snow: ", "첫눈까지: ") + WishText(su.dyeWish);
+    }
+
+    public static string WishText(string id)
+    {
+        switch (id)
+        {
+            case "someone": return Loc.T("let me see someone I miss", "보고 싶은 사람을 보게 해 주세요");
+            case "sleep": return Loc.T("let me sleep well at night", "밤마다 푹 자게 해 주세요");
+            case "stay": return Loc.T("let me still be here next summer", "내년 여름에도 여기 있게 해 주세요");
+            default: return "";
+        }
+    }
+
+    // ---------------------------------------------------------------- 앨범: 놓친 자리는 이웃이 찍은 사진을 나눠 줌 (놓쳐서 아쉬운 일이 없게)
+    // newDay 아침에 우편함에 들어올 사진들 (Album의 "rite" 인자). 이미 있는 사진은 부르는 쪽에서 걸러짐
+    public static System.Collections.Generic.List<string> SharedPhotos(StoryState s, int newDay)
+    {
+        var ids = new System.Collections.Generic.List<string>();
+        if (s == null || s.season < Season) return ids;
+        int d = s.season > Season ? 99 : Day(s, newDay);
+        if (d > DanoDay) ids.Add("dano");
+        if (d > RainUntil) ids.Add("pancake");
+        if (d > RiceDay) ids.Add("rice_up");
+        if (d > DyeDay) ids.Add("bongsunga");
+        if (d > BoknalDay) ids.Add("boknal");
+        return ids;
     }
 
     // 아침 방송 한 줄 (없으면 null)
@@ -127,6 +202,7 @@ public static class Summer
         SummerState su = s.summer;
         int d = Day(s, day);
         if (d == 1) return Loc.T("We have a new mail carrier from today. Look for the red motorbike by the bus stop, and do say hello.", "오늘부터 새 집배원이 우리 마을을 맡았습니다. 버스 정류장 옆 빨간 오토바이 보이면 인사들 해 주이소.");   // F-2b
+        if (d == 2) return Loc.T("Cucumber seedlings are in at Happy Mart. Summer means oiji: an empty jar, four cucumbers, two salt and one good stone.", "행복슈퍼에 오이 모종이 들어왔습니다. 여름엔 오이지 아입니까. 빈 독 하나에 오이 넷, 소금 둘, 잘생긴 돌 하나면 됩니다.");   // F-2c
         if (d == NoticeDay)
             return Loc.T("Dano is the day after tomorrow. The sweet flag is tall by the reservoir. If you're down that way, cut an armful for the hair-washing water.",
                          "모레가 단오입니다. 저수지 물가에 창포가 많이 자랐습니다. 가시는 분은 머리 감을 물에 넣게 한 아름 베어 오이소.");
@@ -135,6 +211,9 @@ public static class Summer
         if (d == RainFrom - 1) return Loc.T("The monsoon starts tomorrow. Five days of rain, they say. Leave the fields be and stay dry.", "내일부터 장마랍니다. 닷새는 온다니까, 밭일은 놔두고 푹들 쉬이소.");
         if (d == RainFrom) return Loc.T("It's the monsoon. Grandma Boksun is frying pancakes at the mill every afternoon till it stops.", "장마 시작입니다. 비 그칠 때까지 오후마다 방앗간에서 복순 할머니가 부침개 부치신답니다.");
         if (d == RiceDay && !su.riceDone) return Loc.T("The rain's stopped! Some of the rice got knocked down. Hands to the big paddy, please.", "비가 갰습니다! 모가 좀 쓰러졌습니다. 손 있는 분은 큰 논으로 좀 나와 주이소.");
+        if (d == PetalsFrom) return Loc.T("Mina says the balsam under a certain wall is the prettiest in the village. The one by the big jars. Everybody's coming tomorrow evening to dye their nails, so if that's your wall, pick some petals.",
+                                          "미나가 장독대 있는 그 집 담장 밑 봉숭아가 제일 곱다고 소문을 냈습니다. 내일 저녁에 다들 물들이러 간다니까, 그 집은 꽃잎 좀 따 두이소.");
+        if (d == DyeDay && su.dyeDay < 0) return Loc.T("Nail dyeing this evening, on the wooden bench in that yard. You know which yard. Yes, yours.", "오늘 저녁, 그 집 마당 평상에서 봉숭아 물을 들인답니다. 어느 집인지 아시지요? 예, 그 집입니다.");
         if (d == BoknalDay - 2) return Loc.T($"Boknal, the dog days, is in two days (day {DateOf(s, BoknalDay)}). No work that day. That's an order.", $"모레({DateOf(s, BoknalDay)}일째)가 복날입니다. 그날은 일 금지입니다. 이장 명령입니다.");
         if (d == BoknalDay - 1) return Loc.T("Boknal tomorrow. We'll put our feet in the creek by the laundry stones.", "내일 복날입니다. 빨래터 개울에 발 담그러 오이소.");
         if (d == BoknalDay && !su.boknalDone) return Loc.T("Boknal today! Put down whatever you're holding and come to the creek.", "오늘 복날입니다! 들고 있는 거 다 내려놓고 개울로 오이소.");

@@ -90,6 +90,7 @@ static class Program
         Section("봄", SpringTests);
         Section("여름", SummerTests);
         Section("여름 이웃", SummerFolk);
+        Section("여름 살림", SummerYard);
         Section("절기", RiteTests);
         Section("소리 규칙", Sounds);
         Section("맵 파일", Maps);
@@ -253,7 +254,7 @@ static class Program
         for (int d = 1; d <= 20; d++)
         {
             bool? r = Summer.ForcedRain(st, D(d));
-            bool monsoon = d >= 8 && d <= 12, rite = d == 5 || d == 13 || d == 18;
+            bool monsoon = d >= 8 && d <= 12, rite = d == 5 || d == 13 || d == 15 || d == 18;
             Check(r == (monsoon ? true : rite ? false : (bool?)null), $"여름 {d}일째 날씨");
         }
         Check(Summer.ForcedRain(new StoryState { season = 1, seasonStartDay = 40 }, D(9)) == null, "봄에는 장마가 없음");
@@ -292,12 +293,12 @@ static class Program
         Check(SeasonPacing.Next(Season.Summer, st, D(19), Season.Autumn) == Season.Autumn, "복날이 지나면 가을");
         // 아무것도 안 해도 가을은 옴
         var idle = new StoryState { season = Summer.Season, seasonStartDay = 40 };
-        for (int d = 2; d <= 18; d++) { string line = Summer.Morning(idle, D(d)); Check((line != null) == (d == 14), "놓친 일의 쪽지 " + d); if (line != null) InLang(line, "쪽지"); Check(SeasonPacing.Next(Season.Summer, idle, D(d), Season.Autumn) == Season.Summer, "아직 여름 " + d); }
+        for (int d = 2; d <= 18; d++) { string line = Summer.Morning(idle, D(d)); Check((line != null) == (d == 14 || d == 16), "놓친 일의 쪽지 " + d); if (line != null) InLang(line, "쪽지"); Check(SeasonPacing.Next(Season.Summer, idle, D(d), Season.Autumn) == Season.Summer, "아직 여름 " + d); }
         InLang(Summer.Morning(idle, D(19)), "복날 쪽지");
         Check(idle.summer.boknalMissed && idle.summer.riceMissed && SeasonPacing.Next(Season.Summer, idle, D(19), Season.Autumn) == Season.Autumn, "복날을 놓쳐도 가을이 옴");
         // 방송과 글
         var fresh = new StoryState { season = Summer.Season, seasonStartDay = 40 };
-        foreach (int d in new[] { 3, 4, 5, 7, 8, 13, 16, 17, 18 }) InLang(Summer.Broadcast(fresh, D(d)), "여름 방송 " + d);
+        foreach (int d in new[] { 2, 3, 4, 5, 7, 8, 13, 14, 15, 16, 17, 18 }) InLang(Summer.Broadcast(fresh, D(d)), "여름 방송 " + d);
         Check(Summer.Broadcast(fresh, D(10)) == null, "할 말 없는 날");
         foreach (string w in Summer.WashIds) { InLang(Summer.WashText(w), "씻어 보낼 것 " + w); InLang(Summer.RestLine(w), "복날 말 " + w); }
         InLang(Summer.RestLine(null), "복날 말 (단오를 놓침)");
@@ -366,6 +367,60 @@ static class Program
         }
         InLang(Summer.Broadcast(new StoryState { season = 2, seasonStartDay = 40 }, 40), "새 집배원 방송");
         Neighbors.SeasonNow = now0; Neighbors.Cap = cap0;
+    }
+
+    // ---------------------------------------------------------------- F-2c: 오이지, 봉숭아, 여름 사진첩
+    static void SummerYard()
+    {
+        // 오이지
+        var j = new JangState(); j.Ensure();
+        int a = j.StartOiji(10), b = j.Start(10);
+        Check(a == 0 && b == 1 && j.jars[0].oiji && !j.jars[1].oiji, "오이지와 장은 다른 독");
+        Check(j.BoilableJar(10) == -1 && j.BoilableJar(11) == 0, "소금물은 다음 날부터");
+        j.lidsOpen = true; j.AdvanceNight(true);
+        Check(j.jars[0].rain == 0 && j.jars[1].rain == 1, "오이지는 뚜껑·비와 상관없음");
+        Check(!j.IsReady(0, 12) && j.IsReady(0, 10 + JangState.OijiDays) && !j.IsReady(1, 10 + JangState.OijiDays), "오이지가 장보다 먼저");
+        Check(j.BoilableJar(10 + JangState.OijiDays) == -1, "다 익으면 다시 끓이지 않음");
+        j.jars[0].boiled = true; Check(j.BoilableJar(11) == -1, "소금물은 한 번만");
+        Check(j.TakeOiji(0) == JangState.OijiPerJar + 1 && j.jars[0].Empty && !j.jars[0].oiji, "다시 끓이면 하나 더, 독은 비워짐");
+        j.StartOiji(20); Check(j.TakeOiji(0) == JangState.OijiPerJar && j.Start(30) == 0 && !j.jars[0].oiji, "안 끓여도 오이지, 그 독에 다시 장");
+        CropDef cuke = CropDB.FromSeed("Cucumber Seedling");
+        Check(cuke != null && cuke.harvestItem == "Cucumber" && !cuke.GrowsIn(Season.Spring) && cuke.GrowsIn(Season.Summer), "오이는 여름부터");
+        Check(2 + cuke.daysToMature + JangState.OijiDays < Summer.BoknalDay, "복날 전에 오이지를 담글 수 있음");
+        foreach (string art in new[] { "Items/cucumber", "Items/cucumber_seedling", "Items/oiji", "Items/chilled_oiji_soup", "World/oiji_stone", "World/balsam_0", "World/balsam_1", "World/balsam_tray", "Crops/cucumber_0", "Crops/cucumber_3" })
+            Check(File.Exists($"{root}/Resources/PixelArt/{art}.png"), "그림 " + art);
+
+        // 봉숭아: 이웃들과
+        var st = new StoryState { season = Summer.Season, seasonStartDay = 40 };
+        SummerState su = st.summer;
+        int D(int d) => Summer.DateOf(st, d);
+        Check(Summer.BalsamStage(st, D(1)) == 0 && Summer.BalsamStage(st, D(9)) == 1 && Summer.BalsamStage(new StoryState { season = 1 }, 9) == -1, "봉숭아는 여름에만, 9일째부터 핌");
+        Check(!Summer.CanPickPetals(st, D(13)) && Summer.CanPickPetals(st, D(14)) && Summer.CanPickPetals(st, D(15)) && !Summer.CanPickPetals(st, D(16)), "꽃잎은 14~15일째");
+        foreach (VillagerDef v in VillagerDB.All) st.Get(v.id).met = true;
+        Check(!Summer.DyeNow(st, D(15), 17) && Summer.DyeNow(st, D(15), 18) && !Summer.DyeNow(st, D(15), 22) && !Summer.DyeNow(st, D(14), 19), "물들이기는 15일째 저녁");
+        foreach (VillagerDef v in VillagerDB.All) Check(Summer.Away(st, v.id, D(15), 19) == Summer.DyeGuests.Contains(v.id), "평상에 온 이웃: " + v.id);
+        Check(Summer.NailText(su, D(15)) == null && Summer.NailMorning(st, D(16)) == null, "안 들였으면 손톱 이야기 없음");
+        su.riceDone = true; su.petals = true; Summer.FinishDye(su, D(15), "stay");
+        Check(su.dyeDeep && !Summer.DyeNow(st, D(15), 19) && !Summer.Away(st, "mina", D(15), 19), "한 번만, 끝나면 제자리로");
+        Check(Summer.Morning(st, D(16)) == null && !su.dyeMissed, "들였으면 꾸러미 없음");
+        InLang(Summer.NailMorning(st, D(16)), "물든 아침 (진함)"); Check(Summer.NailMorning(st, D(17)) == null, "물든 아침은 하루");
+        su.dyeDeep = false; InLang(Summer.NailMorning(st, D(16)), "물든 아침 (은은함)");
+        foreach (int n in new[] { 0, 1, 10, 21 }) InLang(Summer.NailText(su, D(15) + n), "손톱 " + n);
+        Check(new[] { 0, 1, 10, 21 }.Select(n => Summer.NailText(su, D(15) + n)).Distinct().Count() == 4, "손톱은 네 단계로 자람");
+        foreach (string w in Summer.WishIds) InLang(Summer.WishText(w), "첫눈 소원 " + w);
+        // 놓치면 혼자
+        var alone = new StoryState { season = Summer.Season, seasonStartDay = 40 };
+        Check(!Summer.CanDyeAlone(alone), "꾸러미가 오기 전엔 혼자 못 함");
+        InLang(Summer.Morning(alone, D(16)), "미나의 꾸러미");
+        Check(Summer.CanDyeAlone(alone) && Summer.Morning(alone, D(17)) == null, "꾸러미는 한 번만 걸림");
+        Summer.FinishDye(alone.summer, D(17), "sleep"); Check(!Summer.CanDyeAlone(alone) && !alone.summer.dyeDeep, "혼자도 한 번");
+
+        // 사진첩: 놓친 자리의 사진은 다음 아침에
+        Check(Summer.SharedPhotos(st, D(5)).Count == 0 && Summer.SharedPhotos(st, D(6)).SequenceEqual(new[] { "dano" }) && Summer.SharedPhotos(st, D(12)).Count == 1 && Summer.SharedPhotos(st, D(19)).Count == 5, "사진은 그날이 지난 뒤에");
+        Check(Summer.SharedPhotos(new StoryState { season = 1 }, 50).Count == 0 && Summer.SharedPhotos(new StoryState { season = 3, seasonStartDay = 60 }, 60).Count == 5, "봄엔 없고, 가을 저장에는 모두");
+        string album = File.ReadAllText(Path.Combine(scripts, "AlbumDB.cs")), scenes = File.ReadAllText(Path.Combine(scripts, "SummerScenes.cs"));
+        foreach (string id in Summer.SharedPhotos(st, D(19)))
+            Check(album.Contains($"\"rite\", \"{id}\", \"Photos/") && scenes.Contains($"Album.Report(\"rite\", \"{id}\")"), "앨범과 장면이 같은 사진: " + id);
     }
 
     static void SpringTests()

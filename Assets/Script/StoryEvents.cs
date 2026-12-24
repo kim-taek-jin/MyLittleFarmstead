@@ -129,7 +129,7 @@ public static class StoryEvents
         sb.Append("<color=#ff8fb1>" + Loc.T("Heart", "마음") + $"</color> {Data.heart:0}/{Data.maxHeart:0}    " + Loc.T("Gold", "골드") + $" {Data.gold}    " +
                   $"<color={SeasonSystem.Color(season)}>{SeasonSystem.Name(season)}</color>" +
                   " <size=22>(" + nextLine + ")</size>" +
-                  "    " + Loc.T("Album", "앨범") + $" {story.photos.Count}/{AlbumDB.All.Count} [P]\n\n");
+                  "    " + Loc.T("Album", "앨범") + $" {Album.Total(story)}/{AlbumDB.All.Count} [P]\n\n");
 
         sb.Append("<color=#ffd84a>" + Loc.T("Neighbors", "이웃") + "</color>\n");
         foreach (VillagerDef def in VillagerDB.All)
@@ -143,6 +143,9 @@ public static class StoryEvents
             else if (Neighbors.Restored(def, p)) status = "<color=#9dff9d>" + status + "</color>";
             sb.Append($"{def.name}  [{dots}]  {status}\n");
         }
+
+        string nails = Summer.NailText(story.summer, day);   // F-2c: 봉숭아 물
+        if (nails != null) sb.Append("\n<color=#f06a80>" + Loc.T("Fingernails", "손톱") + $"</color>  <size=22>{nails}</size>\n");
 
         SpiritState sp = story.spirit;
         if (sp.found)
