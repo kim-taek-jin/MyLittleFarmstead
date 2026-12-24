@@ -69,6 +69,8 @@ for block_start in [m.end() for m in re.finditer(r'All\.Add\(new VillagerDef', S
         'x': vec('position', head)[0], 'y': vec('position', head)[1],
         'ex': (vec('eveningPosition', head) or [0, 0])[0], 'ey': (vec('eveningPosition', head) or [0, 0])[1],
         'place': one('eveningPlace', head),
+        'es': {'Farm': 'lake'}.get(plain('eveningScene', head)),                   # F-2b: the reservoir is its own scene here
+        'arrives': ['Winter', 'Spring', 'Summer', 'Autumn'].index((re.search(r'arrives\s*=\s*Season\.(\w+)', head) or [0, 'Winter'])[1]),
         'intro': one('intro', head), 'gray': many('grayIdle', head), 'color': many('colorIdle', head),
         'season': many('seasonLines', head), 'restored': one('restored', head), 'masil': many('masilLines', head),
         'chapters': [],

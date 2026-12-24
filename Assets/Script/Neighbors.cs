@@ -58,6 +58,36 @@ public static class Neighbors
     // 지금 이 장을 할 수 있는 시간인지 (마실은 저녁, 나머지는 낮)
     public static bool RightTime(ChapterDef c, int hour) => c != null && (c.kind == ChapterKind.Masil ? IsEvening(hour) : IsDay(hour) || c.kind == ChapterKind.Fish);
 
+    // F-2b: 나중에 마을에 오는 이웃 (집배원 한결은 여름부터). 오기 전에는 자리에도, 일지에도, 지도에도 없음
+    public static bool Here(VillagerDef d, StoryState s) => s.Get(d.id).met || System.Math.Max(s.season, s.highestSeason) >= (int)d.arrives;
+
+    // F-2b: 저녁 자리가 다른 장면에 있는 이웃이 지금 이 장면에 있는지 (밤 10시~아침 6시엔 읍내 집)
+    public static bool InScene(VillagerDef d, string scene, int hour)
+    {
+        if (string.IsNullOrEmpty(d.eveningScene)) return d.scene == scene;
+        return IsEvening(hour) ? d.eveningScene == scene : IsDay(hour) && d.scene == scene;
+    }
+
+    // 말을 걸어 부탁을 들어야 시작되는 장
+    public static bool NeedsInvite(ChapterKind k) => k == ChapterKind.Pumasi || k == ChapterKind.Release;
+
+    // F-2b: 부탁을 들은 뒤, 이웃이 일할 자리에 먼저 나가 기다리는지 (수문, 냉동고, 풀베기)
+    public static readonly string[] MeetThere = { "sluice", "freezer", "weeds" };
+    public static bool WaitingAt(VillagerDef d, VillagerProgress p, int today, int hour, string spot) =>
+        System.Array.IndexOf(MeetThere, spot) >= 0 && CanChoreAt(d, p, today, hour, spot);
+    public static bool WaitingSomewhere(VillagerDef d, VillagerProgress p, int today, int hour)
+    {
+        ChapterDef c = Next(d, p);
+        return c != null && c.kind == ChapterKind.Pumasi && WaitingAt(d, p, today, hour, c.spot);
+    }
+
+    // F-2b: 미나와 저수지에서 물고기 놓아주기
+    public static bool CanReleaseWith(VillagerDef d, VillagerProgress p, int today, int hour)
+    {
+        ChapterDef c = Next(d, p);
+        return c != null && c.kind == ChapterKind.Release && p.invited && Ready(d, p, today) && IsDay(hour);
+    }
+
     public static void Meet(VillagerProgress p) { p.met = true; p.lastDay = NeverDay; }
 
     // 장을 넘김. 돌려받을 품(favor)과 해금은 부르는 쪽에서 story.Unlock
@@ -115,14 +145,14 @@ public static class Neighbors
         return Ready(d, p, today) ? next : next + Loc.T(" (give it a day or two)", " (하루이틀 뒤에)");
     }
 
-    // ---- 아침 방송: 일손이 필요한 이웃 (품앗이 장이 열린 사람), 없으면 null
+    // ---- 아침 방송: 일손이 필요한 자리 (열린 품앗이 장의 spot), 없으면 null
     public static string HelpWanted(StoryState s, IList<VillagerDef> all, int today)
     {
         foreach (VillagerDef d in all)
         {
             VillagerProgress p = s.Get(d.id);
             ChapterDef c = Next(d, p);
-            if (c != null && c.kind == ChapterKind.Pumasi && Ready(d, p, today)) return d.id;
+            if (c != null && c.kind == ChapterKind.Pumasi && Ready(d, p, today)) return c.spot;
         }
         return null;
     }

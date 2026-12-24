@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // K-3: 이야기 한 장(章). 심부름 대신 "같이 하는 일" 하나 (품앗이, 새참, 마실, 그리고 그 사람만의 일)
-public enum ChapterKind { Pumasi, Saecham, Masil, Fish, Letter, Acorn }   // F-1 Acorn: 미나와 뒷산에 도토리 심기
+public enum ChapterKind { Pumasi, Saecham, Masil, Fish, Letter, Acorn, Release }   // F-1 Acorn: 미나와 뒷산에 도토리 심기, F-2b Release: 저수지에서 같이 놓아주기
 
 public class ChapterDef
 {
@@ -31,6 +31,8 @@ public class VillagerDef
     public string scene;
     public Vector2 position;
     public Vector2 eveningPosition;       // 저녁(18~22시)에 앉아 있는 자리 (마실 가는 곳)
+    public Season arrives = Season.Winter;   // F-2b: 마을에 오는 계절 (집배원 한결은 여름)
+    public string eveningScene;           // F-2b: 저녁 자리가 다른 장면이면 그 이름 (한결: 저수지 = Farm)
     public string eveningPlace;           // "방앗간 평상" 같은 이름 (안내용)
     public string intro;
     public string[] grayIdle;
@@ -176,6 +178,33 @@ public static class VillagerDB
                     },
                     rewardItems = Items("Rice Flour", 2), heart = 5f,
                 },
+                // ---- 여름 (F-2b) ----
+                new ChapterDef
+                {
+                    season = Season.Summer, kind = ChapterKind.Saecham, needItem = "Steamed Corn",
+                    invite = L("Corn's in season, isn't it? Summers, he and I steamed a whole pot and called it dinner. A whole pot scares me now. I can't finish one alone.", "옥수수가 한창이지? 여름이면 영감이랑 한 솥 쪄서 저녁 대신 먹었어. 요즘은 한 솥이 겁나. 혼자 다 못 먹으니께."),
+                    hint = L("Bring her Steamed Corn for a work-break meal (saecham)", "찐 옥수수를 새참으로 가져가기"),
+                    scene = new[]
+                    {
+                        L("He ate it row by row, neat as a typewriter. I just bit in anywhere. He teased me about it our whole lives.", "영감은 한 줄씩 가지런히 먹었어. 나는 아무 데나 베어 먹고. 그걸로 평생을 놀렸지."),
+                        L("(She tries one row, very neatly, all the way to the end.)", "(할머니가 한 줄을 아주 가지런히, 끝까지 먹어 봐요.)"),
+                        L("...No. I can't eat like this. Too fussy. (She laughs, and bites in anywhere.)", "...에이, 이렇게는 못 먹겠다. 답답해서. (웃으면서 아무 데나 베어 물어요.)"),
+                    },
+                    heart = 3f,
+                },
+                new ChapterDef
+                {
+                    season = Season.Summer, kind = ChapterKind.Masil,
+                    invite = L("It's too hot to stay in the room at night. I'll be out on the bench. I put out a second fan.", "밤에도 더워서 방에 못 있겠어. 평상에 나와 있을게. 부채 하나 더 갖다 놨어."),
+                    hint = L("In the evening, visit her on the bench in front of the mill (masil)", "저녁에 방앗간 앞 평상으로 마실 가기"),
+                    scene = new[]
+                    {
+                        L("To tell you the truth, I thought about putting the mill up for sale. How would I run those machines without him?", "실은 방앗간을 내놓을까 했어. 영감 없이 저 기계를 어떻게 돌리나 싶어서."),
+                        L("But when it rains, everybody ducks in here and sits down. They're not even buying rice cakes.", "근데 비만 오면 다들 여기로 들어와 앉아. 떡 사러 오는 것도 아니면서."),
+                        L("A village needs one place to come in out of the rain. ...I won't sell. Not this year, anyway.", "비 그을 데가 하나는 있어야지. ...안 내놓을란다. 올해는."),
+                    },
+                    rewardItems = Items("Rice Cake", 2), heart = 5f,
+                },
             },
         });
 
@@ -279,6 +308,34 @@ public static class VillagerDB
                         L("Here. Grocery money from the village. Half's yours.", "자, 동네에서 걷은 품삯. 반은 자네 몫이야."),
                     },
                     gold = 120, heart = 4f,
+                },
+                // ---- 여름 (F-2b) ----
+                new ChapterDef
+                {
+                    season = Season.Summer, kind = ChapterKind.Pumasi, spot = "sluice",
+                    invite = L("The reservoir's sluice is rusted shut. Water can't leave, so it sits, and it goes cloudy. Come down to the dam by day. One man can't turn that wheel.", "저수지 수문이 녹슬어서 안 돌아가. 물이 못 나가니 고이고, 고이니까 흐려지지. 낮에 둑으로 와. 혼자선 그 바퀴 못 돌려."),
+                    hint = L("By day, help him turn the sluice wheel on the reservoir dam", "낮에 저수지 둑에서 수문 바퀴 돌리기 거들기"),
+                    steps = new[] { L("You scrape off the rust and he works in the oil.", "녹을 긁어내면 아저씨가 기름을 먹여요."), L("You both hang off the wheel. It doesn't budge.", "둘이 바퀴에 매달려요. 꿈쩍도 안 해요."), L("Screeeech. Half a turn. Somewhere below, water starts to run.", "끼이이익. 반 바퀴. 저 아래에서 물 내려가는 소리가 나요.") },
+                    scene = new[]
+                    {
+                        L("Hear that? The water's moving again.", "들리지. 물이 다시 간다."),
+                        L("Nothing wrong with the water. It just had no way out.", "물이 나쁜 게 아니야. 나갈 데가 없었던 거지."),
+                        L("...I'm talking about the sluice. Not people. The sluice.", "...수문 얘기다. 사람 얘기 아니고. 수문."),
+                    },
+                    heart = 4f,
+                },
+                new ChapterDef
+                {
+                    season = Season.Summer, kind = ChapterKind.Masil,
+                    invite = L("...My daughter phoned. Come by tonight. Not because I need someone to talk to.", "...딸이 전화했어. 저녁에 와. 말할 사람이 없어서 그런 건 아니고."),
+                    hint = L("In the evening, sit with him outside the corner store (masil)", "저녁에 행복슈퍼 앞 평상으로 마실 가기"),
+                    scene = new[]
+                    {
+                        L("Three minutes. Two of them were about the weather.", "삼 분 했어. 그중에 이 분은 날씨 얘기."),
+                        L("She said she's \"thinking of coming\" for Chuseok. Thinking of. Is that a yes or a no?", "추석에 \"내려갈까 해\" 그러더라고. 간다는 거야, 안 간다는 거야?"),
+                        L("...I'll clear out her room. Either way, it needed doing.", "...방은 치워 놔야지. 어느 쪽이든 치울 때 됐어."),
+                    },
+                    heart = 5f,
                 },
             },
         });
@@ -386,6 +443,33 @@ public static class VillagerDB
                     },
                     rewardItems = Items("Acorn", 2), heart = 5f,
                 },
+                // ---- 여름 (F-2b) ----
+                new ChapterDef
+                {
+                    season = Season.Summer, kind = ChapterKind.Release,
+                    invite = L("Grandpa says you used to see the bottom of the reservoir! If lots of fish live there it gets clear again. Let's catch one and let it go together, okay?", "할아버지가 그러는데 옛날엔 저수지 바닥이 다 보였대! 물고기가 많이 살면 다시 맑아진대. 한 마리 잡아서 같이 놓아주자, 응?"),
+                    hint = L("Catch a fish, then by day let it go with Mina at the stone steps on the reservoir's west side", "물고기를 낚아, 낮에 저수지 서쪽 돌계단에서 미나와 놓아주기"),
+                    scene = new[]
+                    {
+                        L("Bye! Don't pretend you don't know me next time!", "잘 가! 다음에 나 만나면 모른 척하기 없기!"),
+                        L("(Mina squats at the edge and watches until the last ripple is gone.)", "(미나가 물가에 쪼그려 앉아, 물결이 다 없어질 때까지 봐요.)"),
+                        L("Letting go is more fun than catching. Weird, right? Don't tell Grandpa.", "잡는 것보다 놓아주는 게 더 재밌어. 이상하지? 할아버지한테는 비밀이야."),
+                    },
+                    heart = 4f,
+                },
+                new ChapterDef
+                {
+                    season = Season.Summer, kind = ChapterKind.Masil,
+                    invite = L("Mom and Dad came. And went. ...I'll be on your bench tonight.", "엄마 아빠 왔다 갔어. ...저녁에 평상에 가 있을게."),
+                    hint = L("In the evening, sit with Mina on the bench in your yard (masil)", "저녁에 마당 평상에서 미나와 마실"),
+                    scene = new[]
+                    {
+                        L("It was their summer holiday. They stayed two nights. Mom measured how tall I am and marked it on the door.", "여름휴가래. 두 밤 자고 갔어. 엄마가 내 키 재 줬어. 문에다 표시도 하고."),
+                        L("I waved until I couldn't see the car. I didn't cry.", "차가 안 보일 때까지 손 흔들었어. 안 울었어."),
+                        L("...I cried a little. But I've got someone I can tell now, so it's fine.", "...조금 울었어. 근데 이제 말할 사람 있으니까 괜찮아."),
+                    },
+                    heart = 5f,
+                },
             },
         });
 
@@ -485,6 +569,33 @@ public static class VillagerDB
                     },
                     heart = 5f,
                 },
+                // ---- 여름 (F-2b) ----
+                new ChapterDef
+                {
+                    season = Season.Summer, kind = ChapterKind.Pumasi, spot = "weeds",
+                    invite = L("The weeds on the old school road are up to my waist. Nobody goes there, but I can't stand to watch a road disappear. Lend me a sickle arm?", "분교 가는 길에 풀이 허리까지 왔어. 갈 사람도 없는디, 길이 없어지는 건 또 못 보겠어. 낫질 좀 거들어 줄 텨?"),
+                    hint = L("By day, help him cut the weeds on the old school road (east end of the village)", "낮에 마을 동쪽 끝 분교 길에서 풀베기 거들기"),
+                    steps = new[] { L("You cut into the weeds. Grasshoppers go everywhere.", "낫으로 풀을 베어요. 메뚜기가 사방으로 튀어요."), L("He gathers what you cut into neat bundles.", "이장님이 벤 풀을 가지런히 묶어요."), L("The road comes out from under the grass, chalk lines and all.", "풀 밑에서 길이 나와요. 바닥에 그린 금까지 그대로.") },
+                    scene = new[]
+                    {
+                        L("Well, look at that. Hopscotch. Who drew this... My youngest was the last one to graduate, you know.", "허허, 사방치기네. 이걸 누가 그렸더라... 우리 막내가 마지막 졸업생이여."),
+                        L("A road disappears when nobody walks it. So come and walk it sometimes. Even with no errand.", "길은 안 다니면 없어져. 그러니께 가끔 와서 걸어 줘. 볼일 없어도."),
+                    },
+                    heart = 3f, unlock = "school_path",
+                },
+                new ChapterDef
+                {
+                    season = Season.Summer, kind = ChapterKind.Masil,
+                    invite = L("Found something in the hall's storeroom. Come by this evening and I'll show you.", "회관 창고에서 뭘 하나 찾았어. 저녁에 와 봐. 보여 줄게."),
+                    hint = L("In the evening, visit him inside the village hall (masil)", "저녁에 마을회관으로 마실 가기"),
+                    scene = new[]
+                    {
+                        L("The school bell. I took it down the day they closed. Couldn't let the scrap man have it.", "분교 종이여. 문 닫던 날 내가 떼어다 놨어. 고물상에 못 넘기겠더라고."),
+                        L("Ever seen a graduation with one graduate? The whole village came. We clapped so hard the boy cried.", "졸업생이 한 명인 졸업식 본 적 있나? 온 동네가 다 왔어. 박수를 어찌나 쳤는지 애가 울었지."),
+                        L("(He rings it, very softly. Every head in the hall turns.)", "(이장님이 종을 아주 살짝 울려요. 회관에 있던 어르신들이 다 돌아봐요.)"),
+                    },
+                    heart = 5f,
+                },
             },
         });
 
@@ -543,6 +654,107 @@ public static class VillagerDB
                         L("...I'll text him instead. \"Eat well.\" That's what moms say when they mean everything else.", "...문자나 보내야지. \"밥 잘 챙겨 먹어.\" 엄마들은 다른 말 대신 그렇게 해."),
                     },
                     rewardItems = Items("Barley Tea", 3), heart = 5f,
+                },
+                // ---- 여름 (F-2b) ----
+                new ChapterDef
+                {
+                    season = Season.Summer, kind = ChapterKind.Pumasi, spot = "freezer",
+                    invite = L("See that freezer outside the stationery shop? Its owner asked me to look after it when she went to the hospital. That was two years ago. Help me clean it? Let's see if it runs.", "문구점 앞에 냉동고 있잖아요. 문구점 언니가 병원 가면서 나한테 봐 달라고 했는데, 벌써 이태째 못 봤네. 같이 닦아 볼래요? 한번 돌려 보게."),
+                    hint = L("By day, help her clean the old freezer outside the stationery shop", "낮에 문구점 앞 냉동고 닦기 거들기"),
+                    steps = new[] { L("You wipe off the dust. The rag goes black.", "먼지를 닦아 내요. 걸레가 새까매져요."), L("You plug it in. ...Nothing.", "코드를 꽂아요. ...조용해요."), L("Mrs. Myeongsuk gives its side a slap. Hmmmmm.", "명숙 아주머니가 옆구리를 탁 쳐요. 우웅.") },
+                    scene = new[]
+                    {
+                        L("It runs! Kids used to come running from everywhere when they heard that sound.", "돌아간다! 옛날엔 이 소리만 나면 온 동네 애들이 뛰어왔는데."),
+                        L("I'll fill it with ice pops. So what if Mina's the only kid? One is still \"the kids\".", "하드 채워 놔야지. 애가 미나 하나면 어때. 하나도 애들이지."),
+                        L("...I should call her at the hospital. Tell her it's humming.", "...병원에 전화해야겠다. 언니, 이거 돌아간다고."),
+                    },
+                    heart = 4f, unlock = "freezer_on",
+                },
+                new ChapterDef
+                {
+                    season = Season.Summer, kind = ChapterKind.Masil,
+                    invite = L("I'm closing at eight sharp tonight. Come sit out front and fan yourself with me.", "오늘은 여덟 시 땡 하면 닫을 거예요. 앞에 앉아서 부채질이나 해요."),
+                    hint = L("In the evening, sit with her on the plastic chairs in front of Happy Mart (masil)", "저녁에 행복슈퍼 앞 플라스틱 의자로 마실 가기"),
+                    scene = new[]
+                    {
+                        L("Twenty-three years without a summer holiday. In case a customer came. Three a day, they come.", "이십삼 년 동안 여름휴가를 안 갔어. 손님 올까 봐. 하루에 세 명 오는데."),
+                        L("The sea's two hours by bus. Two hours!", "바다가 버스로 두 시간이야. 두 시간!"),
+                        L("One day before autumn I'm putting up a sign: \"Closed today.\" ...I already bought the paper.", "가을 되기 전에 하루 닫을 거야. '오늘 쉽니다' 써 붙이고. ...종이는 벌써 사 놨어."),
+                    },
+                    rewardItems = Items("Barley Tea", 2), heart = 5f,
+                },
+            },
+        });
+        // ---------------- Hangyeol: the young mail carrier, new this summer (Market by day, the reservoir bench in the evening) (F-2b) ----------------
+        All.Add(new VillagerDef
+        {
+            id = "hangyeol",
+            name = L("Hangyeol", "한결"),
+            scene = "Market",
+            arrives = Season.Summer,
+            position = new Vector2(3.05f, -6.35f),              // beside the red motorbike, by the bus stop
+            eveningScene = "Farm",
+            eveningPosition = new Vector2(262.15f, 6.6f),       // the bench under the willow (LakeArea)
+            eveningPlace = L("the bench by the reservoir", "저수지 버드나무 벤치"),
+            intro = L("Hello! I'm Hangyeol, the new mail carrier. Started today. I've been lost three times already.", "안녕하세요! 새로 온 집배원 한결이에요. 오늘부터 이 동네 맡았어요. ...벌써 길을 세 번 잃었고요."),
+            grayIdle = new[] { L("Mostly bills. And seed catalogs. Nobody writes letters.", "거의 고지서예요. 아니면 씨앗 책자. 편지는 없어요."),
+                               L("It's fine. I'm used to it. ...Being lost, I mean.", "괜찮아요. 익숙해요. ...길 잃는 거요.") },
+            colorIdle = new[] { L("Somebody wrote an actual letter today! By hand! I drove extra slow.", "오늘 진짜 편지가 있었어요! 손으로 쓴 거! 일부러 천천히 몰았어요."),
+                                L("Grandma Boksun waves from the mill now. Every morning.", "복순 할머니가 이제 방앗간에서 손 흔들어 주세요. 아침마다.") },
+            restored = L("My bag feels light today. ...I checked twice. I delivered everything.", "가방이 가벼워요. ...두 번 확인했는데, 다 전한 거 맞아요."),
+            seasonLines = new[]
+            {
+                L("In winter the letters arrive cold. I warm them in my jacket first.", "겨울엔 편지도 차가워요. 품에 좀 넣었다가 드려요."),
+                L("Seed parcels, all day long. The whole bag rattles.", "하루 종일 씨앗 소포예요. 가방에서 자그락자그락 소리가 나요."),
+                L("I wrap everything in plastic when it rains. The mail stays dry. I don't.", "비 오면 우편물은 비닐로 다 싸요. 편지는 안 젖어요. 저는 젖고요."),
+                L("Chuseok parcels! I can't see over the back of the bike.", "추석 소포요! 짐칸이 제 키보다 높아요."),
+            },
+            masilLines = new[]
+            {
+                L("(The light on the water goes out bit by bit. Neither of you is in a hurry.)", "(물 위의 빛이 조금씩 꺼져요. 둘 다 서두르지 않아요.)"),
+                L("The bike makes a ticking sound when it cools. Listen. ...There.", "오토바이가 식으면서 딱딱 소리를 내요. 들어 봐요. ...지금."),
+            },
+            chapters = new[]
+            {
+                new ChapterDef
+                {
+                    season = Season.Summer, kind = ChapterKind.Pumasi, spot = "postbike",
+                    invite = L("These addresses! \"The persimmon-tree house.\" \"The old man's mill.\" None of it's on my map. Could you... look at them with me?", "주소가 '감나무 집', '영감네 방앗간' 이래요. 지도에 안 나와요. 혹시... 같이 좀 봐 주실 수 있어요?"),
+                    hint = L("By day, help sort the mail at the red motorbike by the bus stop", "낮에 버스 정류장 옆 빨간 오토바이에서 우편물 가르기 거들기"),
+                    steps = new[] { L("\"The persimmon-tree house.\" Nobody lives there now. You set it aside.", "'감나무 집'. 지금은 아무도 안 살아요. 따로 빼 둬요."), L("\"The old man's mill.\" That's Grandma Boksun's.", "'영감네 방앗간'. 복순 할머니 댁이에요."), L("\"The empty house on the lower lane.\" ...That's your house.", "'아랫길 빈집'. ...우리 집이에요.") },
+                    scene = new[]
+                    {
+                        L("\"The empty house on the lower lane\"... that's you? I'm so sorry. It isn't empty anymore, is it.", "'아랫길 빈집'이... 여기 계신 분이셨어요? 죄송해요. 이제 빈집이 아닌데."),
+                        L("I'll write it properly on my list. What should I put? ...Just your name? I like that. A name.", "제 수첩에 고쳐 적을게요. 뭐라고 적을까요? ...그냥 이름이요? 좋네요. 이름."),
+                    },
+                    heart = 3f,
+                },
+                new ChapterDef
+                {
+                    season = Season.Summer, kind = ChapterKind.Saecham,
+                    invite = L("Lunch? Oh, I ate. On the bike. A triangle kimbap. ...I got used to eating standing up.", "점심이요? 아, 먹었어요. 오토바이 위에서, 삼각김밥. ...서서 먹는 게 버릇이 돼서요."),
+                    hint = L("Bring Hangyeol something to eat (any food)", "한결에게 새참 가져다주기 (아무 음식)"),
+                    scene = new[]
+                    {
+                        L("Food has a taste when you sit down for it. Who knew.", "앉아서 먹으니까 맛이 나네요. 신기하다."),
+                        L("I failed the same exam four times, in Seoul. The fourth time I packed before the results came out.", "서울에서 같은 시험을 네 번 떨어졌어요. 네 번째엔 결과 나오기도 전에 짐을 쌌고요."),
+                        L("Here it's twenty letters a day. I like twenty. Twenty ends.", "여기선 하루에 편지 스무 통이에요. 스무 통이 좋아요. 끝이 있어서."),
+                    },
+                    heart = 4f,
+                },
+                new ChapterDef
+                {
+                    season = Season.Summer, kind = ChapterKind.Masil,
+                    invite = L("After work I park by the reservoir and look at the water. The bench under the willow. If you're bored... come by.", "일 끝나면 저수지에 오토바이 세워 놓고 물 봐요. 버드나무 밑 벤치요. 심심하시면... 저녁에 오세요."),
+                    hint = L("In the evening, sit with Hangyeol on the bench by the reservoir (masil)", "저녁에 저수지 버드나무 벤치로 마실 가기"),
+                    scene = new[]
+                    {
+                        L("(An envelope comes out of the bag. The returned letter from the persimmon-tree house.)", "(한결이 가방에서 봉투를 하나 꺼내요. 감나무 집으로 돌아온 그 편지예요.)"),
+                        L("\"Addressee unknown.\" Stamped three times. A mother to her son. And now the sender's gone too.", "'수취인 불명' 도장이 세 번 찍혔어요. 어머니가 아들한테 보낸 거예요. 이젠 보낸 분도 안 계시고요."),
+                        L("The rules say I should destroy it. I can't. If somebody visits that house, at Chuseok maybe, I'll hand it over.", "규정대로면 없애야 하는데 못 하겠어요. 추석에라도 누가 그 집에 들르면, 그때 전하려고요."),
+                        L("I'll keep it until then. Not losing things is... the one thing I'm good at.", "그때까지 제가 가지고 있을게요. 잃어버리지 않는 거 하나는, 제가 잘해요."),
+                    },
+                    heart = 6f, unlock = "letter_kept",
                 },
             },
         });

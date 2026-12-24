@@ -22,6 +22,8 @@ public static class SummerScenes
     public static Vector2 CreekAt => MarketMap.Anchor("laundry", new Vector2(9.2f, -8.7f));
     public static readonly Vector2 ChangpoAt = new Vector2(259.0f, -0.7f);      // 저수지 서쪽 모래톱 (lake.json)
 
+    public static readonly string[] Crowd = { "rosa", "theo", "mina", "myeong", "mayor", "hangyeol" };   // F-2b: 여름부터 한결도
+
     static string Name(string id) => VillagerDB.Get(id)?.name ?? id;
 
     // 이웃이 절기 자리에 가 있는 동안 평소 자리에서는 숨김 (Villager)
@@ -253,10 +255,10 @@ public class SummerSpot : MonoBehaviour
     static int Today => SummerScenes.Today;
     static int Hour => SummerScenes.Hour;
 
-    // SpringScenes.Crowd 순서: 할머니, 동수, 미나, 명숙, 이장님
-    static readonly Vector2[] DanoAt = { new Vector2(1.6f, -0.1f), new Vector2(-1.9f, 0f), new Vector2(-1.0f, -0.2f), new Vector2(-2.8f, 0f), new Vector2(3.1f, 0.45f) };
-    static readonly Vector2[] RiceAt = { new Vector2(-3.4f, 0.1f), new Vector2(-2.2f, 0.2f), new Vector2(2.2f, 0.15f), new Vector2(3.3f, 0.05f), new Vector2(4.4f, 0.1f) };
-    static readonly Vector2[] CreekSeats = { new Vector2(1.8f, -0.5f), new Vector2(-2.5f, -0.5f), new Vector2(-1.7f, -0.5f), new Vector2(2.6f, -0.5f), new Vector2(3.5f, -0.5f) };
+    // Crowd 순서: 할머니, 동수, 미나, 명숙, 이장님, 한결
+    static readonly Vector2[] DanoAt = { new Vector2(1.6f, -0.1f), new Vector2(-1.9f, 0f), new Vector2(-1.0f, -0.2f), new Vector2(-2.8f, 0f), new Vector2(3.1f, 0.45f), new Vector2(-3.7f, 0.05f) };
+    static readonly Vector2[] RiceAt = { new Vector2(-3.4f, 0.1f), new Vector2(-2.2f, 0.2f), new Vector2(2.2f, 0.15f), new Vector2(3.3f, 0.05f), new Vector2(4.4f, 0.1f), new Vector2(-4.5f, 0f) };
+    static readonly Vector2[] CreekSeats = { new Vector2(1.8f, -0.5f), new Vector2(-2.5f, -0.5f), new Vector2(-1.7f, -0.5f), new Vector2(2.6f, -0.5f), new Vector2(3.5f, -0.5f), new Vector2(4.4f, -0.5f) };
 
     public void Setup(Kind k, Vector2 pos, Material material)
     {
@@ -268,7 +270,7 @@ public class SummerSpot : MonoBehaviour
             feet.size = new Vector2(1.3f, 0.3f);
             feet.offset = new Vector2(0f, 0.15f);
         }
-        int n = kind == Kind.Dano || kind == Kind.Rice || kind == Kind.Boknal ? SpringScenes.Crowd.Length : kind == Kind.Griddle ? 1 : 0;
+        int n = kind == Kind.Dano || kind == Kind.Rice || kind == Kind.Boknal ? SummerScenes.Crowd.Length : kind == Kind.Griddle ? 1 : 0;
         for (int i = 0; i < n; i++)
         {
             var go = new GameObject("Crowd_" + i);
@@ -311,7 +313,7 @@ public class SummerSpot : MonoBehaviour
 
         for (int i = 0; i < crowd.Count; i++)
         {
-            string id = kind == Kind.Griddle ? Summer.Guest(s, Today) : SpringScenes.Crowd[i];
+            string id = kind == Kind.Griddle ? Summer.Guest(s, Today) : SummerScenes.Crowd[i];
             bool on = now && id != null && s.Get(id).met;
             crowd[i].enabled = on;
             if (!on) continue;

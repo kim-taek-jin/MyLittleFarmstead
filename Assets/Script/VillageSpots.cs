@@ -46,7 +46,7 @@ public class VillageSpots : MonoBehaviour
         PlayerAction p = PlayerAction.instance;
         if (data == null || p == null || data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen) return;
         if (InteriorRooms.Inside || HUD.DialogueOpen || Villager.InRange != null) return;
-        if (Vector2.Distance(p.transform.position, at) > reach) return;
+        if (Vector2.Distance(p.transform.position, at) > reach || NeighborScenes.ChoreHere(p.transform.position)) return;   // F-2b: 품앗이가 먼저
 
         if (!hinted)
         {
@@ -80,7 +80,7 @@ public class VillageSpots : MonoBehaviour
 
     void Look(DataManager data)
     {
-        VillageRumor.Line[] lines = VillageRumor.Look(id, SeasonIndex(data));
+        VillageRumor.Line[] lines = VillageRumor.Look(id, SeasonIndex(data), data.story.unlocks);
         if (lines.Length == 0) return;
         if (id == "laundry" && data.CurrentSeason != Season.Winter) Sfx.Play("water", 0.4f);
         HUD.Say("", System.Array.ConvertAll(lines, l => Loc.T(l.en, l.ko)));

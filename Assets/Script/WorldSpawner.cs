@@ -20,7 +20,7 @@ public static class WorldSpawner
 
         foreach (VillagerDef def in VillagerDB.All)
         {
-            if (def.scene != scene.name) continue;
+            if (def.scene != scene.name && def.eveningScene != scene.name) continue;   // F-2b: 저녁엔 다른 장면에 있는 이웃
             Villager v = Villager.Create(def, mat, PixelArt.CharacterScale);
             SceneManager.MoveGameObjectToScene(v.gameObject, scene);
         }

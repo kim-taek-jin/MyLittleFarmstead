@@ -26,6 +26,8 @@ public class Villager : MonoBehaviour
     private float baseScale = 1f;
     private Vector2 dayPos;
     private bool sittingOut;        // 저녁 자리에 나와 앉아 있음
+    private bool atSpot;            // F-2b: 부탁한 일자리에 먼저 나가 있음 (ChoreSpot이 그림)
+    private bool placed;
 
     public static Villager Create(VillagerDef def, Material material, float characterScale)
     {
@@ -111,7 +113,24 @@ public class Villager : MonoBehaviour
         if (!p.met) return true;
         if (sittingOut) return Neighbors.CanMasil(Data.story, p, Today, Hour) && Neighbors.MasilChapter(def, p, Today);
         ChapterDef c = Neighbors.Next(def, p);
-        return c != null && c.kind != ChapterKind.Masil && Neighbors.Ready(def, p, Today) && !(c.kind == ChapterKind.Pumasi && p.invited);
+        return c != null && c.kind != ChapterKind.Masil && Neighbors.Ready(def, p, Today) && !(Neighbors.NeedsInvite(c.kind) && p.invited);
+    }
+
+    // F-2b: 눈앞에서 사라지지 않게, 화면 밖에 있을 때만 일자리로 옮겨 감
+    bool AtSpot()
+    {
+        bool want = Neighbors.WaitingSomewhere(def, Progress, Today, Hour);
+        PlayerAction pl = PlayerAction.instance;
+        if (want == atSpot) return atSpot;
+        if (!placed || pl == null || Vector2.Distance(pl.transform.position, transform.position) > 12f) atSpot = want;
+        return atSpot;
+    }
+
+    bool Gone()
+    {
+        bool spot = AtSpot();
+        placed = true;
+        return spot || !Neighbors.Here(def, Data.story) || !Neighbors.InScene(def, gameObject.scene.name, Hour);
     }
 
     void Update()
@@ -122,7 +141,7 @@ public class Villager : MonoBehaviour
 
         // 대보름 밤: 미나는 논의 달집 둘레에 가 있음 (RiteSpot이 그림)
         // F-2a: 단오·모 세우기·복날·장마 부침개 때는 그 자리에 가 있음 (SummerSpot이 그림)
-        bool away = (villagerId == "mina" && RiteScenes.MinaAtDaljip) || SummerScenes.Away(villagerId);
+        bool away = (villagerId == "mina" && RiteScenes.MinaAtDaljip) || SummerScenes.Away(villagerId) || Gone();
         body.enabled = !away;
         if (feet != null) feet.enabled = !away && !sittingOut;
         if (away)
@@ -238,7 +257,7 @@ public class Villager : MonoBehaviour
                 HUD.Say(def.name, new[] { c.invite }, Portrait, () => NeighborScenes.Letter(def, p));
                 return;
             }
-            if (!(c.kind == ChapterKind.Pumasi && p.invited) || idleLine % 2 == 0)
+            if (!(Neighbors.NeedsInvite(c.kind) && p.invited) || idleLine % 2 == 0)
             {
                 idleLine++;
                 HUD.Say(def.name, Invite(c, p), Portrait);
@@ -269,6 +288,7 @@ public class Villager : MonoBehaviour
         switch (c.kind)
         {
             case ChapterKind.Pumasi:
+            case ChapterKind.Release:                         // F-2b
                 p.invited = true;
                 break;
             case ChapterKind.Fish:

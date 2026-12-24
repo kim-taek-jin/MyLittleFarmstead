@@ -11,7 +11,7 @@ public class MorningNews
     public bool forestOpened, lakeOpened, hillOpened;
     public bool mejuSeason;        // 겨울인데 아직 장을 안 담갔음 (K-2)
     public bool lidsOpen;          // 장독 뚜껑이 열려 있음
-    public string helpWanted;      // 일손이 필요한 이웃 id (K-3 품앗이)
+    public string helpWanted;      // 일손이 필요한 품앗이 자리 (Neighbors.HelpWanted)
     public string rite;            // 절기 의식 소식 (K-4, Rites.Broadcast)
 }
 
@@ -50,10 +50,14 @@ public static class VillageBroadcast
         {
             switch (n.helpWanted)
             {
-                case "rosa": body.Add(Loc.T("Grandma Boksun at the mill could use a hand with her rice-cake steamer.", "방앗간 복순 할매가 떡 시루 올릴 일손이 필요하답니다.")); break;
-                case "theo": body.Add(Loc.T("Dongsu's forge needs someone to work the bellows. Lend him a hand, eh?", "동수네 대장간에 풀무질할 사람이 없답니다. 좀 거들어 주쇼.")); break;
-                case "mina": body.Add(Loc.T("Little Mina's looking for someone to push her sled on the stream.", "미나가 개울에서 썰매 밀어 줄 사람을 찾는답니다.")); break;
-                case "mayor": body.Add(Loc.T("The village hall needs its coal briquettes carried in. ...Yes, it's me asking.", "마을회관 연탄 들일 일손 좀 부탁합니다. ...네, 저요.")); break;
+                case "steamer": body.Add(Loc.T("Grandma Boksun at the mill could use a hand with her rice-cake steamer.", "방앗간 복순 할매가 떡 시루 올릴 일손이 필요하답니다.")); break;
+                case "forge": body.Add(Loc.T("Dongsu's forge needs someone to work the bellows. Lend him a hand, eh?", "동수네 대장간에 풀무질할 사람이 없답니다. 좀 거들어 주쇼.")); break;
+                case "sled": body.Add(Loc.T("Little Mina's looking for someone to push her sled on the stream.", "미나가 개울에서 썰매 밀어 줄 사람을 찾는답니다.")); break;
+                case "briquettes": body.Add(Loc.T("The village hall needs its coal briquettes carried in. ...Yes, it's me asking.", "마을회관 연탄 들일 일손 좀 부탁합니다. ...네, 저요.")); break;
+                case "sluice": body.Add(Loc.T("The sluice wheel at the reservoir is rusted shut. Dongsu says it takes two.", "저수지 수문이 녹슬어 안 돌아간답니다. 동수 말이, 둘은 붙어야 한답니다.")); break;
+                case "freezer": body.Add(Loc.T("Myeongsuk at Happy Mart is looking for someone handy with a rag.", "행복슈퍼에서 걸레질 거들어 줄 사람을 찾는답니다.")); break;
+                case "weeds": body.Add(Loc.T("The road to the old branch school is all weeds. I'd be glad of a second sickle.", "분교 가는 길에 풀이 우거졌습니다. 낫 하나 더 있으면 좋겠습니다.")); break;
+                case "postbike": body.Add(Loc.T("Our new mail carrier can't make sense of the addresses. If you see a red motorbike, do help.", "새 집배원이 주소를 못 찾아 애를 먹고 있답니다. 빨간 오토바이 보시면 좀 도와주십시오.")); break;
             }
         }
 

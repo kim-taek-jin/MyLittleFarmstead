@@ -64,6 +64,9 @@ public class LakeState
         return zones;
     }
 
+    // F-2b: 동수 아저씨와 수문을 열면 고인 물이 빠지며 한 구역만큼 맑아짐
+    public const int SluiceFlow = 10;
+
     // 다음 구역까지 남은 점수 (다 맑으면 0)
     public int ToNextZone()
     {

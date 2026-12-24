@@ -126,6 +126,7 @@ public static class Summer
         if (!IsSummer(s)) return null;
         SummerState su = s.summer;
         int d = Day(s, day);
+        if (d == 1) return Loc.T("We have a new mail carrier from today. Look for the red motorbike by the bus stop, and do say hello.", "오늘부터 새 집배원이 우리 마을을 맡았습니다. 버스 정류장 옆 빨간 오토바이 보이면 인사들 해 주이소.");   // F-2b
         if (d == NoticeDay)
             return Loc.T("Dano is the day after tomorrow. The sweet flag is tall by the reservoir. If you're down that way, cut an armful for the hair-washing water.",
                          "모레가 단오입니다. 저수지 물가에 창포가 많이 자랐습니다. 가시는 분은 머리 감을 물에 넣게 한 아름 베어 오이소.");

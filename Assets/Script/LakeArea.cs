@@ -30,6 +30,7 @@ public class LakeArea : MonoBehaviour
     private readonly List<GameObject> masks = new List<GameObject>();
     private readonly List<Transform> fireflies = new List<Transform>();
     private Vector2 steps, bench;
+    private SpriteRenderer mina, bike;      // F-2b: 돌계단에서 기다리는 미나, 저녁의 우편 오토바이
 
     static DataManager Data => DataManager.instance;
 
@@ -127,6 +128,12 @@ public class LakeArea : MonoBehaviour
         }
         foreach (string f in state.forage) AreaKit.SpawnForage(transform, f, material, "lake");
 
+        mina = AreaKit.SpriteAt(transform, "Mina", null, steps, 10, material);
+        mina.transform.localScale = Vector3.one * PixelArt.CharacterScale;
+        mina.transform.position = new Vector3(steps.x + 0.9f, steps.y + 0.75f, 0f);
+        bike = AreaKit.SpriteAt(transform, "PostBike", null, bench, 6, material);
+        RefreshCompany();
+
         SummerScenes.CreateChangpo(transform, material);   // F-2a: 단오 전 물가의 창포
 
         if (map.exits != null)
@@ -167,7 +174,8 @@ public class LakeArea : MonoBehaviour
     void Update()
     {
         UpdateFireflies();
-        if (!AreaKit.PressedE()) return;
+        if (Time.frameCount % 30 == 0) RefreshCompany();
+        if (Villager.InRange != null || !AreaKit.PressedE()) return;
         DataManager data = Data;
         PlayerAction player = PlayerAction.instance;
         if (data == null || player == null || data.IsGameOver) return;
@@ -208,6 +216,22 @@ public class LakeArea : MonoBehaviour
 
     static string ZoneLabel(int z) => Loc.Ko ? (z == 0 ? "서쪽 물굽이" : z == 1 ? "저수지 한가운데" : "동쪽 물굽이") : LakeState.ZoneNames[z];
 
+    // F-2b: 돌계단의 미나, 저녁 벤치 옆 오토바이
+    void RefreshCompany()
+    {
+        mina.enabled = NeighborScenes.MinaAtSteps;
+        if (mina.enabled) mina.sprite = PixelArt.Load($"Villagers/mina_{Neighbors.Stage(VillagerDB.Get("mina"), Data.story.Get("mina"))}");
+        VillagerDef post = VillagerDB.Get("hangyeol");
+        bool on = post != null && Neighbors.Here(post, Data.story) && Neighbors.InScene(post, "Farm", SummerScenes.Hour);
+        if (on) AreaKit.SetSprite(bike, "chore_postbike", bench + new Vector2(2.0f, -0.5f)); else bike.sprite = null;
+    }
+
+    // F-2b: 수문이 열림. 물고기를 놓아줄 때와 같은 맑기 규칙
+    public static void Flow()
+    {
+        if (Instance != null) Instance.Clear(Data, 0, LakeState.SluiceFlow);
+    }
+
     void DoRelease(DataManager data, int count, int points)
     {
         foreach (string fish in LakeState.Releasable)
@@ -215,8 +239,14 @@ public class LakeArea : MonoBehaviour
             int n = data.GetCount(fish);
             if (n > 0) data.RemoveItem(fish, n);
         }
-        List<int> zones = state.Release(count, points, out bool clear);
         HUD.Toast(Loc.T($"The fish slip back into the water. The lake feels a little lighter. (+{points})", $"물고기들이 물속으로 미끄러져 들어가요. 저수지가 조금 가벼워졌어요. (+{points})"), 3f);
+        Clear(data, count, points);
+        NeighborScenes.OnFishReleased();
+    }
+
+    void Clear(DataManager data, int count, int points)
+    {
+        List<int> zones = state.Release(count, points, out bool clear);
         foreach (int z in zones)
             data.ChangeHeart(ZoneHeart, Loc.T($"The {LakeState.ZoneNames[z]} runs clear and blue again.", $"{ZoneLabel(z)} 물이 다시 맑고 파래졌어요."));
         if (clear)

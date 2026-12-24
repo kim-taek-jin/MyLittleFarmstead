@@ -268,6 +268,12 @@ def main():
     import summer as SU
     for name, canvas in SU.world_sprites().items():
         exported['World'].append(export('World', name, canvas))
+    # ---- F-2b: summer neighbours (Hangyeol the mail carrier, the red motorbike, sluice, freezer, weeds) ----
+    import summerfolk as SF
+    for name, canvas in SF.folk_sprites().items():
+        exported['Villagers'].append(export('Villagers', name, canvas))
+    for name, canvas in SF.world_sprites().items():
+        exported['World'].append(export('World', name, canvas))
     exported['Player'].append(export('Player', 'player_sit', k3.player_sit()))
     for name, canvas in k3.world_sprites().items():
         exported['World'].append(export('World', name, canvas))

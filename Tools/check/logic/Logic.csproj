@@ -27,6 +27,7 @@
     <Compile Include="../.build/src/RiteState.cs" />
     <Compile Include="../.build/src/SoundRules.cs" />
     <Compile Include="../.build/src/VillageRumor.cs" />
+    <Compile Include="../.build/src/VillageBroadcast.cs" />
     <Compile Include="../.build/src/DayDiary.cs" />
     <Compile Include="../.build/src/ForestState.cs" />
     <Compile Include="../.build/src/LakeState.cs" />

@@ -87,12 +87,12 @@ public static class VillageMap
     public const int KindnessToOpen = 60;
 
     // 그곳에 사는 주민 이름 (지도 글자 아래 한 줄)
-    public static string Who(string id)
+    public static string Who(string id, StoryState s)
     {
         string scene = id == "market" ? "Market" : id == "farm" ? "Farm" : null;
         if (scene == null) return "";
         var names = new List<string>();
-        foreach (VillagerDef v in VillagerDB.All) if (v.scene == scene) names.Add(v.name);
+        foreach (VillagerDef v in VillagerDB.All) if (v.scene == scene && Neighbors.Here(v, s)) names.Add(v.name);
         return string.Join(" · ", names);
     }
 
@@ -106,7 +106,7 @@ public static class VillageMap
             {
                 id = id, name = Name(id), open = open,
                 status = Status(id, s, day, plotsOpen, plotsTotal),
-                who = open ? Who(id) : "",
+                who = open ? Who(id, s) : "",
             });
         }
         return list;

@@ -134,6 +134,7 @@ public static class StoryEvents
         sb.Append("<color=#ffd84a>" + Loc.T("Neighbors", "이웃") + "</color>\n");
         foreach (VillagerDef def in VillagerDB.All)
         {
+            if (!Neighbors.Here(def, story)) continue;   // F-2b: 아직 마을에 오지 않은 이웃
             VillagerProgress p = story.Get(def.id);
             int n = Neighbors.InScope(def), done = System.Math.Min(p.wishIndex, n);
             string dots = new string('#', done) + new string('-', n - done);

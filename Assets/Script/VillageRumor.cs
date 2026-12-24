@@ -121,6 +121,20 @@ public static class VillageRumor
     }
 
     // ---------------------------------------------------------------- 그 밖의 자리 (계절마다)
+    // F-2b: 이웃과 함께 한 일은 그 자리에 남음 (done = story.unlocks)
+    public static Line[] Look(string spot, int season, System.Collections.Generic.ICollection<string> done)
+    {
+        Line[] l = Look(spot, season);
+        if (done == null || l.Length == 0) return l;
+        if (spot == "stationery" && done.Contains("freezer_on"))
+            return new[] { l[0], new Line("The old freezer out front is humming again. Someone taped up a note: \"Ice pops. Myeongsuk.\"", "앞에 놓인 냉동고가 다시 웅웅 돌아가요. 쪽지 한 장. \"하드 있음. 명숙.\"") };
+        if (spot == "schoolsign" && done.Contains("school_path"))
+            return new[] { new Line("\"Branch School →\". The road beyond has been cleared, and you can see hopscotch lines on it.", "'○○분교 →'. 그 너머 길은 풀을 베어 훤해요. 사방치기 선이 보여요.") };
+        if (spot == "houseA" && done.Contains("letter_kept") && season != 3)
+            return new[] { l[0], new Line("The mailbox is empty. Hangyeol is keeping the letter until someone comes.", "우편함은 비어 있어요. 편지는 누가 올 때까지 한결이 맡아 두고 있어요.") };
+        return l;
+    }
+
     public static Line[] Look(string spot, int season)
     {
         bool winter = season == 0, spring = season == 1, summer = season == 2, autumn = season == 3;
