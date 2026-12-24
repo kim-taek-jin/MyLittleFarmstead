@@ -264,6 +264,10 @@ def main():
         exported['Villagers'].append(export('Villagers', name, canvas))
     for style in ('flooded', 'planted'):
         export_image('World', f'paddy_{style}', SP.paddy_overlay(style))
+    # ---- F-2a: summer (sweet flag, the Dano basin, monsoon pancakes, fallen rice, Boknal) ----
+    import summer as SU
+    for name, canvas in SU.world_sprites().items():
+        exported['World'].append(export('World', name, canvas))
     exported['Player'].append(export('Player', 'player_sit', k3.player_sit()))
     for name, canvas in k3.world_sprites().items():
         exported['World'].append(export('World', name, canvas))

@@ -13,6 +13,7 @@ public static class VillageRumor
         public int boreumIn;        // 대보름까지 며칠 (-1 = 정해지지 않음/지남)
         public int samjitIn;        // 삼짇날까지 며칠 (-1 = 없음)
         public int monaegiIn;       // 모내기까지 며칠 (-1 = 없음)
+        public int danoIn, monsoonIn, boknalIn;   // F-2a: 단오, 장마, 복날까지 며칠 (-1 = 없음)
         public int hour;
     }
 
@@ -40,6 +41,12 @@ public static class VillageRumor
             urgent.Add(f.monaegiIn == 0
                 ? new Line("\"Rice planting today! Even the dogs are out in the paddies.\"", "\"오늘 모내기여! 강아지까지 논에 나갔어.\"")
                 : new Line($"\"Rice planting in {f.monaegiIn} day(s). Better rest your back while you can.\"", $"\"모내기가 {f.monaegiIn}일 남았네. 허리 아껴 둬.\""));
+        if (f.danoIn >= 0 && f.danoIn <= 2)
+            urgent.Add(new Line("\"Dano already. My mother cut sweet flag before sunrise, every year.\"", "\"벌써 단오네. 우리 어매는 해마다 해 뜨기 전에 창포를 베어 왔어.\""));
+        if (f.monsoonIn >= 1 && f.monsoonIn <= 2)
+            urgent.Add(new Line("\"My knees say rain. A lot of it. Knees don't lie.\"", "\"무릎이 비 온다 그러네. 많이 온대. 무릎은 거짓말 안 혀.\""));
+        if (f.boknalIn >= 0 && f.boknalIn <= 2)
+            urgent.Add(new Line("\"Too hot to argue, too hot to hurry. That's what Boknal is for.\"", "\"싸우기도 덥고 서두르기도 더워. 복날이 그래서 있는 거여.\""));
         if (urgent.Count > 0) return urgent[Mod(f.day, urgent.Count)];
 
         Line[] pool = Season(f.season);

@@ -40,6 +40,7 @@ public class DevKeys : MonoBehaviour
                 Rites.Finish(r);
             }
             else if (data.CurrentSeason == Season.Spring) Spring.FinishMonaegi(data.story.spring, data.story.spring.hope ?? "slow");   // F-1
+            else if (data.CurrentSeason == Season.Summer) Summer.FinishBoknal(data.story.summer, true);   // F-2a
             else data.story.seasonStartDay = data.Today - SeasonPacing.TargetDays[(int)data.CurrentSeason];
             data.DevEndDay();
             Reload();

@@ -51,11 +51,12 @@ public class VillageSpots : MonoBehaviour
         if (!hinted)
         {
             hinted = true;
-            string hint = Hint(SeasonIndex(data));
+            string hint = SummerScenes.VillageHint(id) ?? Hint(SeasonIndex(data));   // F-2a: 단오, 복날
             if (hint != null) HUD.Toast(hint, 2.6f);
         }
         if (id == "bridge" || !AreaKit.PressedE()) return;
 
+        if (SummerScenes.TryVillage(id)) return;
         switch (id)
         {
             case "jeongja": Sit(data); break;
@@ -109,6 +110,9 @@ public class VillageSpots : MonoBehaviour
             boreumIn = data.CurrentSeason == Season.Winter && Rites.Scheduled(data.story.rites) ? Mathf.Max(-1, data.story.rites.boreumDay - day) : -1,
             samjitIn = Spring.IsSpring(data.story) && !data.story.spring.samjitDone ? Spring.SamjitDay - Spring.Day(data.story, day) : -1,
             monaegiIn = Spring.IsSpring(data.story) && !data.story.spring.monaegiDone ? Mathf.Max(0, Spring.MonaegiDay - Spring.Day(data.story, day)) : -1,
+            danoIn = Summer.IsSummer(data.story) && !data.story.summer.danoDone ? Mathf.Max(-1, Summer.DanoDay - Summer.Day(data.story, day)) : -1,
+            monsoonIn = Summer.IsSummer(data.story) ? Mathf.Max(-1, Summer.RainFrom - Summer.Day(data.story, day)) : -1,
+            boknalIn = Summer.IsSummer(data.story) && !data.story.summer.boknalDone ? Mathf.Max(-1, Summer.BoknalDay - Summer.Day(data.story, day)) : -1,
             hour = t != null ? t.hour : 12,
         };
         VillageRumor.Line said = VillageRumor.Pick(f);

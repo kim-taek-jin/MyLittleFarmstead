@@ -127,6 +127,8 @@ public class LakeArea : MonoBehaviour
         }
         foreach (string f in state.forage) AreaKit.SpawnForage(transform, f, material, "lake");
 
+        SummerScenes.CreateChangpo(transform, material);   // F-2a: 단오 전 물가의 창포
+
         if (map.exits != null)
             foreach (MapExit exit in map.exits)
                 Portal(exit);

@@ -261,7 +261,56 @@ def creek(d, seed):
     return normalize(y[: n - k], 0.5)
 
 
+def rain(d, seed):
+    """F-2a: steady monsoon rain: a soft wide hiss, a low patter on earth, and single drops off the eaves. Loops."""
+    r = np.random.default_rng(seed)
+    n = int(SR * d)
+    x = np.arange(n) / SR
+    y = bandpass(r.uniform(-1, 1, n), 2600, 0.4) * 0.5 + bandpass(r.uniform(-1, 1, n), 700, 0.5) * 0.3
+    y *= 0.8 + 0.1 * np.sin(2 * np.pi * 2 / d * x) + 0.06 * np.sin(2 * np.pi * 5 / d * x + 1.3)
+    for i in range(int(d * 60)):                                  # patter
+        y = place(y, burst(0.012, r.uniform(1200, 5000), 1.5, 320, seed=int(r.integers(1e6))) * r.uniform(0.05, 0.3), r.uniform(0, d - 0.05))
+    for i in range(int(d * 2.2)):                                 # eaves: rounder drips
+        nb = int(SR * 0.05)
+        f0 = r.uniform(420, 900)
+        y = place(y, np.sin(phase(np.linspace(f0, f0 * 1.5, nb), nb)) * env_ad(nb, 0.002, 70) * r.uniform(0.1, 0.25), r.uniform(0, d - 0.1))
+    y = lowpass(y[:n], 6500)
+    k = int(SR * 0.4)
+    y[:k] = y[:k] * np.linspace(0, 1, k) + y[n - k:] * np.linspace(1, 0, k)
+    return normalize(y[: n - k], 0.45)
+
+
+def cicada(d, seed):
+    """F-2a: maemi after the monsoon: each one calls 'maem, maem, maem, maeeem' and rests; a few overlap, far and near."""
+    r = np.random.default_rng(seed)
+    n = int(SR * d)
+    y = np.zeros(n)
+    for c in range(4):
+        fc, vol = r.uniform(3600, 4700), [0.5, 0.3, 0.2, 0.14][c]
+        at = r.uniform(0, 4.0)
+        while at < d - 5.2:
+            for s in range(int(r.integers(6, 9)) + 1):
+                last = s == 0
+                ln = 0.42 if not last else 0.6
+                nb = int(SR * ln)
+                tt = np.arange(nb) / SR
+                buzz = 0.5 + 0.5 * np.sin(2 * np.pi * 95 * tt)    # the tymbal's fast click train
+                v = bandpass(r.uniform(-1, 1, nb), fc, 5.0) * buzz * np.sin(np.pi * np.linspace(0, 1, nb)) ** 0.7
+                y = place(y, v * vol, at)
+                at += ln * 0.95
+            nb = int(SR * 1.2)                                    # the long falling end
+            tt = np.arange(nb) / SR
+            y = place(y, bandpass(r.uniform(-1, 1, nb), fc * 0.92, 5.0) * (0.5 + 0.5 * np.sin(2 * np.pi * 80 * tt)) * np.linspace(1, 0, nb) ** 1.5 * vol, at)
+            at += 1.2 + r.uniform(1.5, 5.0)
+    y = lowpass(y[:n], 7500)
+    k = int(SR * 0.4)
+    y[:k] = y[:k] * np.linspace(0, 1, k) + y[n - k:] * np.linspace(1, 0, k)
+    return normalize(y[: n - k], 0.35)
+
+
 AMBS = {
+    'amb_rain': rain(18.4, 106),                                # F-2a: rainy days (the monsoon)
+    'amb_cicada': cicada(26.4, 107),                            # F-2a: summer days after the monsoon
     'amb_creek': creek(17.3, 105),                              # V-1: the village creek (louder near the water)
     'amb_frogs': frogs(20.3, 104),                              # F-1: spring nights by the flooded paddies
     'amb_wind_winter': wind(24.4, 101, 650, strength=1.0),     # day outdoors in winter (stronger when it snows)

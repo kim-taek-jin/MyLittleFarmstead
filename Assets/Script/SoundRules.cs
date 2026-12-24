@@ -73,6 +73,17 @@ public static class SoundRules
         return outdoors ? 0.5f : indoors ? 0.12f : 0f;
     }
 
+    // F-2a: 비 오는 소리. 방 안에서는 지붕 너머로 작게
+    public static float RainVolume(bool outdoors, bool indoors, bool raining) => !raining ? 0f : outdoors ? 0.5f : indoors ? 0.2f : 0f;
+
+    // F-2a: 매미. 장마가 끝난 여름 한낮, 비가 안 올 때 (방 안에서도 창 너머로 작게)
+    public static float CicadaVolume(bool outdoors, bool indoors, bool afterMonsoon, bool raining, float hour)
+    {
+        float h = hour % 24f;
+        if (!afterMonsoon || raining || h < 8f || h >= 18.5f) return 0f;
+        return outdoors ? 0.32f : indoors ? 0.08f : 0f;
+    }
+
     // V-1: 마을 개울. 가까울수록 크게 (6칸 밖이면 안 들림), 얼어 있으면 얼음 밑으로 아주 작게. 방 안에선 안 들림
     public const float CreekY = -9.5f, CreekHalf = 0.5f, CreekReach = 6f;
     public static float CreekVolume(bool outdoors, float distance, bool frozen)

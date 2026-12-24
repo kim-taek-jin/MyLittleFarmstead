@@ -127,7 +127,7 @@ public class MusicManager : MonoBehaviour
 // S-1: 바깥 소리. 겨울바람(낮), 밤바람, 불 타는 소리(가까울수록), 가끔 까치·먼 개·새벽 닭. V-1: 마을 개울 (가까울수록)
 public class Ambience : MonoBehaviour
 {
-    AudioSource wind, night, fire, frogs, creek;
+    AudioSource wind, night, fire, frogs, creek, rain, cicada;
     float nextOccasional = 20f;
     int roosterDay = -1;
 
@@ -138,6 +138,8 @@ public class Ambience : MonoBehaviour
         fire = Loop("amb_fire");
         frogs = Loop("amb_frogs");
         creek = Loop("amb_creek");
+        rain = Loop("amb_rain");
+        cicada = Loop("amb_cicada");
     }
 
     AudioSource Loop(string name)
@@ -167,11 +169,15 @@ public class Ambience : MonoBehaviour
         Ease(wind, SoundRules.WindVolume(outdoors, indoors, winter, d != null && d.snowing, hour) * k, dt);
         Ease(night, SoundRules.NightVolume(outdoors, indoors, hour) * k, dt);
         Ease(fire, (outdoors ? SoundRules.FireVolume(NearestFire(out float reach), reach) : 0f) * k, dt * 2f);
-        bool flooded = d != null && Spring.IsSpring(d.story) && d.story.spring.watered;
+        bool flooded = d != null && ((Spring.IsSpring(d.story) && d.story.spring.watered) || Summer.IsSummer(d.story));   // 여름 논에도 개구리
         Ease(frogs, SoundRules.FrogsVolume(outdoors, indoors, flooded, hour) * k, dt);
         bool village = scene == MarketMap.SceneName && MarketMap.Active && PlayerAction.instance != null;   // V-1: 마을 개울
         float creekDist = village ? SoundRules.CreekDistance(PlayerAction.instance.transform.position.y) : float.MaxValue;
         Ease(creek, SoundRules.CreekVolume(outdoors && village, creekDist, winter) * k, dt);
+
+        bool wet = d != null && d.raining;                                                                               // F-2a: 비, 매미
+        Ease(rain, SoundRules.RainVolume(outdoors, indoors, wet) * k, dt);
+        Ease(cicada, SoundRules.CicadaVolume(outdoors, indoors, d != null && time != null && Summer.AfterMonsoon(d.story, time.day), wet, hour) * k, dt);
 
         if (quiet) return;
         if (SoundRules.RoosterNow(hour, time.day, roosterDay))

@@ -88,6 +88,7 @@ static class Program
         Section("계절", Seasons);
         Section("장날", Market);
         Section("봄", SpringTests);
+        Section("여름", SummerTests);
         Section("절기", RiteTests);
         Section("소리 규칙", Sounds);
         Section("맵 파일", Maps);
@@ -240,6 +241,71 @@ static class Program
     }
 
     // ---------------------------------------------------------------- 봄 (F-1): 논물, 모판, 삼짇날, 모내기
+    static void SummerTests()
+    {
+        var st = new StoryState { season = Summer.Season, seasonStartDay = 40 };
+        SummerState su = st.summer;
+        int D(int d) => Summer.DateOf(st, d);
+        string[] ids = { "rosa", "theo", "mina", "myeong", "mayor" };
+        Check(Summer.IsSummer(st) && Summer.Day(st, 40) == 1 && D(1) == 40, "여름 첫날");
+        // 날씨
+        for (int d = 1; d <= 20; d++)
+        {
+            bool? r = Summer.ForcedRain(st, D(d));
+            bool monsoon = d >= 8 && d <= 12, rite = d == 5 || d == 13 || d == 18;
+            Check(r == (monsoon ? true : rite ? false : (bool?)null), $"여름 {d}일째 날씨");
+        }
+        Check(Summer.ForcedRain(new StoryState { season = 1, seasonStartDay = 40 }, D(9)) == null, "봄에는 장마가 없음");
+        // 이웃을 만나기 전엔 자리를 비우지 않음
+        Check(!Summer.Away(st, "theo", D(5), 12) && Summer.Guest(st, D(8)) == null, "못 만난 이웃은 절기 자리에 없음");
+        foreach (string id in ids) st.Get(id).met = true;
+        // 창포, 단오
+        Check(!Summer.CanCutChangpo(st, D(2)) && Summer.CanCutChangpo(st, D(3)) && Summer.CanCutChangpo(st, D(5)) && !Summer.CanCutChangpo(st, D(6)), "창포는 3~5일째");
+        Check(Summer.DanoNow(st, D(5), 10) && !Summer.DanoNow(st, D(5), 16) && !Summer.DanoNow(st, D(4), 12), "단오 시간");
+        Check(Summer.Away(st, "rosa", D(5), 12) && !Summer.Away(st, "rosa", D(5), 17), "단오 때 이웃은 정자나무 아래");
+        Summer.FinishDano(su, "hurry");
+        Check(!Summer.DanoNow(st, D(5), 12) && su.washed == "hurry" && !Summer.Away(st, "rosa", D(5), 12), "단오는 한 번, 끝나면 이웃은 제자리로");
+        // 장마
+        Check(!Summer.CanSitEaves(st, D(9), false) && Summer.CanSitEaves(st, D(9), true), "처마 밑은 비 오는 날만");
+        su.eavesDay = D(9); Check(!Summer.CanSitEaves(st, D(9), true) && Summer.CanSitEaves(st, D(10), true), "처마 밑은 하루 한 번");
+        var guests = new HashSet<string>();
+        for (int d = 8; d <= 12; d++)
+        {
+            string g = Summer.Guest(st, D(d));
+            if (g != null) { guests.Add(g); Check(Summer.Away(st, g, D(d), 13) && !Summer.Away(st, g, D(d), 19), "부침개 먹는 이웃은 방앗간에: " + g); }
+            InLang(Summer.PancakeLine(g), "부침개 " + d); InLang(Summer.EavesLine(D(d)), "처마 밑 " + d);
+            Check(Summer.CanEatPancake(st, D(d), 12) && !Summer.CanEatPancake(st, D(d), 18), "부침개 시간 " + d);
+            Summer.EatPancake(su, D(d)); Check(!Summer.CanEatPancake(st, D(d), 13) && Summer.PancakeOpen(st, D(d), 13), "부침개는 하루 한 번 " + d);
+        }
+        Check(guests.Count == 4 && !guests.Contains("rosa") && su.pancakes == 5, "장마 동안 이웃 넷이 한 번씩");
+        // 모 세우기
+        Check(!Summer.RiceNow(st, D(12), 9) && Summer.RiceNow(st, D(13), 9) && !Summer.RiceNow(st, D(14), 9), "모 세우기는 갠 날 하루");
+        int n = 1; while (!Summer.Raise(su) && n < 50) n++;
+        Check(n == Summer.RiceSteps && !Summer.RiceNow(st, D(13), 9) && !Summer.Raise(su), "모 세우기 횟수");
+        Check(Summer.Morning(st, D(14)) == null, "다 세웠으면 쪽지 없음");
+        // 복날과 계절
+        Check(Summer.BoknalNow(st, D(18), 11) && !Summer.BoknalNow(st, D(18), 17) && !Summer.BoknalNow(st, D(17), 12), "복날 시간");
+        Check(SeasonPacing.Next(Season.Summer, st, D(18), Season.Autumn) == Season.Summer, "복날 전에는 여름");
+        InLang(SeasonPacing.NextText(Season.Summer, st, D(3)), "일지: 다음 계절");
+        Summer.FinishBoknal(su, true);
+        Check(SeasonPacing.Next(Season.Summer, st, D(19), Season.Autumn) == Season.Autumn, "복날이 지나면 가을");
+        // 아무것도 안 해도 가을은 옴
+        var idle = new StoryState { season = Summer.Season, seasonStartDay = 40 };
+        for (int d = 2; d <= 18; d++) { string line = Summer.Morning(idle, D(d)); Check((line != null) == (d == 14), "놓친 일의 쪽지 " + d); if (line != null) InLang(line, "쪽지"); Check(SeasonPacing.Next(Season.Summer, idle, D(d), Season.Autumn) == Season.Summer, "아직 여름 " + d); }
+        InLang(Summer.Morning(idle, D(19)), "복날 쪽지");
+        Check(idle.summer.boknalMissed && idle.summer.riceMissed && SeasonPacing.Next(Season.Summer, idle, D(19), Season.Autumn) == Season.Autumn, "복날을 놓쳐도 가을이 옴");
+        // 방송과 글
+        var fresh = new StoryState { season = Summer.Season, seasonStartDay = 40 };
+        foreach (int d in new[] { 3, 4, 5, 7, 8, 13, 16, 17, 18 }) InLang(Summer.Broadcast(fresh, D(d)), "여름 방송 " + d);
+        Check(Summer.Broadcast(fresh, D(10)) == null, "할 말 없는 날");
+        foreach (string w in Summer.WashIds) { InLang(Summer.WashText(w), "씻어 보낼 것 " + w); InLang(Summer.RestLine(w), "복날 말 " + w); }
+        InLang(Summer.RestLine(null), "복날 말 (단오를 놓침)");
+        // 소리
+        Check(SoundRules.RainVolume(true, false, true) > SoundRules.RainVolume(false, true, true) && SoundRules.RainVolume(true, false, false) == 0f, "빗소리");
+        Check(SoundRules.CicadaVolume(true, false, true, false, 13f) > 0f && SoundRules.CicadaVolume(true, false, true, true, 13f) == 0f && SoundRules.CicadaVolume(true, false, false, false, 13f) == 0f && SoundRules.CicadaVolume(true, false, true, false, 21f) == 0f, "매미: 장마 뒤 맑은 낮에만");
+        foreach (string a in new[] { "amb_rain", "amb_cicada" }) Check(File.Exists($"{root}/Resources/Audio/Ambience/{a}.ogg"), "소리 파일 " + a);
+    }
+
     static void SpringTests()
     {
         var st = new StoryState { season = Spring.Season, seasonStartDay = 20 };
@@ -372,7 +438,7 @@ static class Program
             Check(w == 1184 && h == 512, "village art is 1184 x 512 (37 x 16 units)");
         }
         // what the pyeong-sang hears
-        var f = new VillageRumor.Facts { season = 0, day = 5, boreumIn = -1, samjitIn = -1, monaegiIn = -1 };
+        var f = new VillageRumor.Facts { season = 0, day = 5, boreumIn = -1, samjitIn = -1, monaegiIn = -1, danoIn = -1, monsoonIn = -1, boknalIn = -1 };
         for (int sea = 0; sea < 4; sea++) for (int dd = 0; dd < 9; dd++)
         {
             f.season = sea; f.day = dd; var l = VillageRumor.Pick(f);
@@ -383,6 +449,9 @@ static class Program
         f.boreumIn = 2; Check(VillageRumor.Pick(f).ko.Contains("2일"), "daeboreum in 2 days");
         f.boreumIn = -1; f.season = 1; f.monaegiIn = 1; Check(VillageRumor.Pick(f).ko.Contains("모내기"), "rice planting soon");
         f.monaegiIn = -1; f.marketTomorrow = true; Check(VillageRumor.Pick(f).ko.Contains("장"), "market tomorrow");
+        f.marketTomorrow = false; f.season = 2; f.danoIn = 1; Check(VillageRumor.Pick(f).ko.Contains("단오"), "dano soon"); f.danoIn = -1;
+        f.monsoonIn = 1; Check(VillageRumor.Pick(f).ko.Contains("무릎"), "monsoon soon"); f.monsoonIn = -1;
+        f.boknalIn = 0; Check(VillageRumor.Pick(f).ko.Contains("복날"), "boknal"); f.boknalIn = -1;
         Check(VillageRumor.BusState(6, 55, false) == 0 && VillageRumor.BusState(7, 15, false) == 1 && VillageRumor.BusState(9, 0, false) == -1 && VillageRumor.BusState(7, 0, true) == -1, "bus: due, just gone, none, none in snow");
         Check(VillageRumor.Timetable(7, 15, false).ko.Contains("지나갔") && VillageRumor.Timetable(12, 0, true).ko.Contains("운행 안 함"), "timetable lines");
         foreach (var spot in VillageRumor.LookSpots) for (int sea = 0; sea < 4; sea++)

@@ -121,8 +121,10 @@ public class Villager : MonoBehaviour
         RefreshVisual();
 
         // 대보름 밤: 미나는 논의 달집 둘레에 가 있음 (RiteSpot이 그림)
-        bool away = villagerId == "mina" && RiteScenes.MinaAtDaljip;
+        // F-2a: 단오·모 세우기·복날·장마 부침개 때는 그 자리에 가 있음 (SummerSpot이 그림)
+        bool away = (villagerId == "mina" && RiteScenes.MinaAtDaljip) || SummerScenes.Away(villagerId);
         body.enabled = !away;
+        if (feet != null) feet.enabled = !away && !sittingOut;
         if (away)
         {
             if (bubble != null) bubble.enabled = false;

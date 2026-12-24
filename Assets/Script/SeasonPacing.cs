@@ -48,7 +48,8 @@ public static class SeasonPacing
     {
         if (s == Season.Winter) return st.rites.boreumDone;
         if (s == Season.Spring) return st.spring != null && st.spring.monaegiDone;   // F-1: 모내기
-        return DaysIn(st, day) >= TargetDays[(int)s];       // F-2, F-3에서 각 계절의 절기로 바꿈
+        if (s == Season.Summer) return st.summer != null && st.summer.boknalDone;    // F-2a: 복날
+        return DaysIn(st, day) >= TargetDays[(int)s];       // F-3에서 김장으로 바꿈
     }
 
     public static int DaysIn(StoryState st, int day) => day - st.seasonStartDay;
@@ -89,6 +90,9 @@ public static class SeasonPacing
             case Season.Spring:
                 int md = st.seasonStartDay + Spring.MonaegiDay - 1;
                 return Loc.T($"Summer comes after the rice planting (day {md})", $"모내기({md}일째)가 지나면 여름");
+            case Season.Summer:
+                int bd = Summer.DateOf(st, Summer.BoknalDay);
+                return Loc.T($"Autumn comes after Boknal (day {bd})", $"복날({bd}일째)이 지나면 가을");
             case Season.Autumn:
                 return Loc.T("The last season of the year", "한 해의 마지막 계절");
             default:
