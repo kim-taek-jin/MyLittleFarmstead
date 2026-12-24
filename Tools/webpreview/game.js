@@ -320,6 +320,57 @@ const VILLAGERS = [
     ],
     "sn": 2,
     "heart": 5.0
+   },
+   {
+    "kind": "Pumasi",
+    "invite": "Been up to Sunset Hill? He and I planted that orchard, one tree a year from the year I married in. He built a bench up there too. Help me look for it, by day? I'll take the hill slowly.",
+    "scene": [
+     "He made it exactly wide enough for two. This side's me. That side's him.",
+     "(She sits down on her side. After a while she pats the empty half with her palm.)",
+     "Sit. He didn't build it to stay empty."
+    ],
+    "hint": "By day, find the old bench with her in the orchard on Sunset Hill",
+    "spot": "orchard",
+    "steps": [
+     "You pull the vines away. There's a wooden bench under there.",
+     "One leg's gone. She wedges it with a stone, first try.",
+     "You trim the branch in front. The whole village comes into view."
+    ],
+    "reward": [
+     [
+      "Persimmon",
+      2
+     ]
+    ],
+    "unlock": "orchard_bench",
+    "sn": 3,
+    "heart": 4.0
+   },
+   {
+    "kind": "Pumasi",
+    "invite": "The new rice is in from the paddy. See that green machine? It pulls rice cake. It hasn't run once since he went. I'm going to try it today. You just stand next to me.",
+    "scene": [
+     "(The whole mill shakes. She has to shout over it.) He always cut the first piece and handed it to me! Never said a word! Never said it was hot, either! I burned my mouth EVERY TIME!",
+     "(She cuts the first piece and holds it out to you.)",
+     "It's hot. Blow on it first."
+    ],
+    "hint": "By day, run the rice-cake machine with her inside the mill",
+    "spot": "millwheel",
+    "steps": [
+     "You pour in the soaked rice. She runs her hand once along the belt.",
+     "The switch goes up. Clunk. Clunk. ...Clunkclunkclunkclunk.",
+     "Steam, and then a long white rice cake that just keeps coming."
+    ],
+    "reward": [
+     [
+      "Rice Cake",
+      4
+     ]
+    ],
+    "unlock": "mill_running",
+    "sn": 3,
+    "from": 13,
+    "heart": 6.0
    }
   ]
  },
@@ -464,6 +515,42 @@ const VILLAGERS = [
     "hint": "In the evening, sit with him outside the corner store (masil)",
     "sn": 2,
     "heart": 5.0
+   },
+   {
+    "kind": "Saecham",
+    "invite": "I was clearing out my daughter's room. Found a box. ...Let's look at it over some food. It's not a thing to open on an empty stomach.",
+    "scene": [
+     "(It's full of sketchbooks. The forge, page after page. Every flame has a little music note on it.)",
+     "She was eight. I didn't know she drew these. I was busy hammering.",
+     "\"What's design?\" I kept asking. ...This is. It started right here."
+    ],
+    "hint": "Bring him something to eat (any food)",
+    "sn": 3,
+    "heart": 4.0
+   },
+   {
+    "kind": "Pumasi",
+    "invite": "...She's here again. Says it's the weekend. Come work the bellows by day. It gets quiet with just the two of us.",
+    "scene": [
+     "(A long time later, she says it.) \"Dad. It still sings.\"",
+     "...Mm. So it does.",
+     "(That's all. They sit and watch the fire in exactly the same pose, right down to the hands on their knees.)",
+     "(There's a new sign outside the store. She painted it. He has already wiped it three times.)"
+    ],
+    "hint": "By day, sit at the forge with Mr. Dongsu and his daughter",
+    "spot": "forge",
+    "steps": [
+     "She gets to the bellows before you do. He pretends not to see.",
+     "He lays the iron in. Nobody talks. All three of you look at the fire.",
+     "Clang. Clang. Clang. Her foot keeps the time."
+    ],
+    "unlock": "forge_sign",
+    "sn": 3,
+    "from": 9,
+    "guests": [
+     "daughter"
+    ],
+    "heart": 6.0
    }
   ]
  },
@@ -610,6 +697,54 @@ const VILLAGERS = [
     "hint": "In the evening, sit with Mina on the bench in your yard (masil)",
     "sn": 2,
     "heart": 5.0
+   },
+   {
+    "kind": "Pumasi",
+    "invite": "My acorn sprouted! I planted another one in spring, all by myself. It was a secret! But it's getting cold. We have to give it a blanket! It's by the big tree on the back hill!",
+    "scene": [
+     "Will it be okay by itself all winter? ...It says yes. It says the roots don't take a break.",
+     "Mom said something like that. \"Even when you can't see us, we're busy loving you down there.\" I thought she was being weird.",
+     "...I get it now. A little."
+    ],
+    "hint": "By day, tuck in Mina's oak sprout by the big tree on the back hill",
+    "spot": "sprout",
+    "steps": [
+     "You gather leaves by the armful. Mina only takes the prettiest ones.",
+     "You heap them round the sprout, soft and deep. The two leaves stay out.",
+     "Mina puts her ear to the ground. \"It's asleep.\""
+    ],
+    "reward": [
+     [
+      "Acorn",
+      1
+     ]
+    ],
+    "unlock": "mina_sprout",
+    "sn": 3,
+    "heart": 3.0
+   },
+   {
+    "kind": "Pumasi",
+    "invite": "Mom and Dad came AGAIN! And it's not even a holiday! ...But they're going on the bus today. Will you be at the stop with me?",
+    "scene": [
+     "(The bus goes round the bend. This time Mina doesn't hold it in. She cries out loud, for a good long while.)",
+     "...Okay. Done. Last time I pretended I didn't cry. That was way harder.",
+     "They're coming next month too! I drew a circle on the calendar. Then Mom drew one. Then Dad did!"
+    ],
+    "hint": "By day, see Mina's parents off with her at the bus stop",
+    "spot": "sendoff",
+    "steps": [
+     "You take a bag. It's heavier than when they came, full of persimmons and rice cake.",
+     "Mina ties her mom's scarf again. A little crooked.",
+     "The bus pulls in. Mina waves. Then she runs back for one more hug."
+    ],
+    "sn": 3,
+    "from": 9,
+    "guests": [
+     "minamom",
+     "minadad"
+    ],
+    "heart": 6.0
    }
   ]
  },
@@ -736,6 +871,37 @@ const VILLAGERS = [
     "hint": "In the evening, visit him inside the village hall (masil)",
     "sn": 2,
     "heart": 5.0
+   },
+   {
+    "kind": "Saecham",
+    "invite": "That bell, now. I've been walking round the hall thinking where to hang it, and I've gone and missed my meal. The school's closed, and the hall's too small.",
+    "scene": [
+     "Here I was thinking about where to hang it. I never once thought about who'd hear it.",
+     "When that bell rang, folks in the paddies used to straighten their backs. It was the children's bell, but the grown-ups waited for it more.",
+     "That's it. Out by the fields, where everybody can hear."
+    ],
+    "hint": "Bring him something to eat (any food)",
+    "sn": 3,
+    "heart": 3.0
+   },
+   {
+    "kind": "Pumasi",
+    "invite": "I've put up posts by the turn to the old school. Hanging the bell, though, that I can't do alone. Come and hold it for me by day.",
+    "scene": [
+     "Go on, ring it. You first. ...Harder. It won't break.",
+     "(Daeng... daeng... It carries to the far end of the fields. One by one, people straighten up and look this way. Somebody waves.)",
+     "The day we took it down, I thought it was the bell for \"it's over\". It wasn't. It was the bell for \"take a rest\"."
+    ],
+    "hint": "By day, help him hang the school bell (east end of the village)",
+    "spot": "schoolbell",
+    "steps": [
+     "You lift it together. It's much heavier than it looks.",
+     "He hooks it on, ties the rope, and tugs it twice to be sure.",
+     "You rub off the dust. There are small letters: \"Branch School, 1958\"."
+    ],
+    "unlock": "bell_up",
+    "sn": 3,
+    "heart": 6.0
    }
   ]
  },
@@ -837,6 +1003,37 @@ const VILLAGERS = [
     ],
     "sn": 2,
     "heart": 5.0
+   },
+   {
+    "kind": "Pumasi",
+    "invite": "I bought that paper in summer, and look, summer's gone. Today I'm really writing it. Come out front and watch my lettering. My hand's shaking, would you believe it.",
+    "scene": [
+     "There. The first morning nobody needs me, I put this up and get on the first bus.",
+     "I'm picking up the stationery lady at the hospital on the way. They're letting her out for the day. I played her the freezer over the phone, you know. She cried.",
+     "If you need anything, buy it before then. That day I'm a customer too."
+    ],
+    "hint": "By day, help her write the \"Closed today\" sign in front of Happy Mart",
+    "spot": "closed",
+    "steps": [
+     "\"Closed to\"... and the brush stops. \"...But three people do come.\"",
+     "She writes the rest. The letters get bigger as they go.",
+     "You hold it against the wall and both step back. Crooked. You can read it from the bus stop."
+    ],
+    "unlock": "closed_sign",
+    "sn": 3,
+    "heart": 3.0
+   },
+   {
+    "kind": "Masil",
+    "invite": "I went. To the sea. Come by this evening, I've got something to show you.",
+    "scene": [
+     "(She pours a handful of shells onto the bench. A good deal of sand comes too.)",
+     "We sat and did nothing, the two of us. Two whole hours. The waves just keep coming. They work harder than I do.",
+     "And when I got back? The village head says the whole village was bored all day. ...So I'm someone people notice when she's gone. How about that."
+    ],
+    "hint": "In the evening, sit with her on the plastic chairs in front of Happy Mart (masil)",
+    "sn": 3,
+    "heart": 6.0
    }
   ]
  },
@@ -913,6 +1110,38 @@ const VILLAGERS = [
     "hint": "In the evening, sit with Hangyeol on the bench by the reservoir (masil)",
     "unlock": "letter_kept",
     "sn": 2,
+    "heart": 6.0
+   },
+   {
+    "kind": "Pumasi",
+    "invite": "I'm making a new notebook. All the addresses that aren't on the map. I know them now, so the next person won't get lost. Would you look it over with me?",
+    "scene": [
+     "There's one letter left in the bag. It's... mine. From Seoul. It's been at the very bottom since spring.",
+     "I looked after everyone else's letters so carefully. And I couldn't open my own.",
+     "...A little longer. Not much longer."
+    ],
+    "hint": "By day, go over the new address book at the red motorbike by the bus stop",
+    "spot": "postbike",
+    "steps": [
+     "\"The old man's mill.\" Next to it: \"Boksun. Waves every morning.\"",
+     "\"The persimmon-tree house.\" Not crossed out. \"Key with the village head.\"",
+     "The lower lane. There's a name there. Yours, just as you wrote it in summer."
+    ],
+    "sn": 3,
+    "from": 8,
+    "heart": 4.0
+   },
+   {
+    "kind": "Masil",
+    "invite": "Could you come to the bench this evening? I don't think I can open it by myself.",
+    "scene": [
+     "(Hangyeol opens the envelope. The result of the fourth exam. A long look, and then, of all things, a laugh.)",
+     "Failed. By two questions. ...I carried this around for half a year. It's one sheet of paper.",
+     "I'm not taking it again. And I'm not running away this time. I can tell the difference now. I just like it here. ...It feels good to say that out loud.",
+     "(The paper gets folded, and goes into the back of the notebook. Not the bag. The notebook.)"
+    ],
+    "hint": "In the evening, sit with Hangyeol on the bench by the reservoir (masil)",
+    "sn": 3,
     "heart": 6.0
    }
   ]
@@ -1597,13 +1826,14 @@ function feedSpirit() {
 const isEvening = h => h >= 18 && h < 22, isDay = h => h >= 6 && h < 18;
 const vRestored = v => villagerProgress(v.id).wish >= v.chapters.length;
 const vNext = v => vRestored(v) ? null : v.chapters[villagerProgress(v.id).wish];
-const vReady = v => { const p = villagerProgress(v.id); return p.met && !vRestored(v) && G.day >= p.lastDay + 2 && (vNext(v).sn || 0) <= S().season; };   // F-1: chapters open by season
+const vReady = v => { const p = villagerProgress(v.id); return p.met && !vRestored(v) && G.day >= p.lastDay + 2 && !vNotYet(vNext(v)); };
+const vNotYet = c => (c.sn || 0) > S().season || (c.sn || 0) === S().season && (c.from || 0) > G.day - (G.story.seasonStart || 1) + 1;   // F-3b: after Chuseok, after the harvest   // F-1: chapters open by season
 const vStage = v => { const n = v.chapters.length; return n ? Math.min(3, Math.round(3 * Math.min(villagerProgress(v.id).wish, n) / n)) : 0; };
 const sittingOut = v => !!v.ex && isEvening(G.hour);
 // F-2b: Hangyeol arrives in summer and spends evenings by the reservoir; whoever asked for help waits at the spot (moves only while off screen)
 const vHere = v => villagerProgress(v.id).met || Math.max(S().season, S().highest || 0) >= (v.arrives || 0);
 const vIn = v => vHere(v) && (v.es ? (isEvening(G.hour) ? v.es : isDay(G.hour) ? v.scene : null) === G.scene : v.scene === G.scene);
-const MEET_THERE = ['sluice', 'freezer', 'weeds'];
+const MEET_THERE = ['sluice', 'freezer', 'weeds', 'orchard', 'sprout', 'sendoff', 'closed', 'schoolbell'];
 const canChoreAt = (v, spot) => { const c = vNext(v), p = villagerProgress(v.id); return !!c && c.kind === 'Pumasi' && c.spot === spot && p.invited && vReady(v) && isDay(G.hour); };
 const waitingAt = (v, spot) => MEET_THERE.includes(spot) && canChoreAt(v, spot);
 const minaAtSteps = () => { const m = VILLAGERS.find(v => v.id === 'mina'); return vNext(m)?.kind === 'Release' && villagerProgress('mina').invited && vReady(m) && isDay(G.hour) && !sumAway('mina'); };
@@ -1632,7 +1862,7 @@ function invite(v, c) {
 function talk(v) {
   G.log.talked = (G.log.talked || 0) + 1;
   const p = villagerProgress(v.id), portrait = villagerSprite(v), c = vNext(v);
-  if (!p.met) { p.met = true; p.lastDay = -99; report('villager_met', v.id); say(v.name, [v.intro, ...(c && c.kind !== 'Letter' && (c.sn || 0) <= S().season ? invite(v, c) : [])], portrait); return; }
+  if (!p.met) { p.met = true; p.lastDay = -99; report('villager_met', v.id); say(v.name, [v.intro, ...(c && c.kind !== 'Letter' && !vNotYet(c) ? invite(v, c) : [])], portrait); return; }
   if (Sp().samjitDone && Sp().hwajeonTo === v.id && !Sp().hwajeonThanked) { Sp().hwajeonThanked = true; say(v.name, [THANKS_LINE[v.id]], portrait); changeHeart(1); return; }   // F-1
   if (v.id === 'rosa' && S().sikhyeDay !== G.day && G.thirst < 60) {   // W-1: Grandma's sikhye, once a day when you're thirsty
     S().sikhyeDay = G.day;
@@ -1655,13 +1885,14 @@ function talk(v) {
     if (!(needsInvite(c) && p.invited) || v.idle % 2 === 0) { say(v.name, invite(v, c), portrait); return; }
   }
   if (food && day && p.saechamDay !== G.day) { ask(v.name, `${idleLine(v)}\n[#ffd84a]Share your ${held}?[/]`, portrait, () => saecham(v, held, false), null, 'Eat together', 'Not now'); return; }
-  if (v.id === 'myeong' && day && roomAt(G.px, G.py)) { panel = { kind: 'shop', tab: 'buy' }; return; }   // F-1: nothing to say? the shop
+  if (v.id === 'myeong' && day && roomAt(G.px, G.py)) { openShop(); return; }   // F-1: nothing to say? the shop
   const lines = [idleLine(v)]; if (c && c.kind === 'Masil' && vReady(v)) lines.push(c.invite);
   say(v.name, lines, portrait);
 }
 function finishChapter(v, done, before) {
   const p = villagerProgress(v.id), c = vNext(v);
-  p.wish++; p.lastDay = G.day; p.invited = false; p.chore = 0; v.pulse = 1;
+  p.wish++; p.lastDay = G.day; if (c.unlock === 'closed_sign') p.lastDay = planClosed() - 1;   // F-3b
+  p.invited = false; p.chore = 0; v.pulse = 1;
   addKindness(3); report('wish'); const restored = vRestored(v); if (restored) report('restored');
   const rw = []; if (c.gold) { addGold(c.gold); rw.push(c.gold + 'G'); }
   (c.reward || []).forEach(([n, k]) => { add(n, k); rw.push(`${n} x${k}`); });
@@ -1700,7 +1931,27 @@ const CHORES = [{ id: 'steamer', who: 'rosa', scene: 'market', x: roomAnchor('mi
                 { id: 'briquettes', who: 'mayor', scene: 'market', x: 4.35, y: -3.35 }, { id: 'sled', who: 'mina', scene: 'farm', x: -6.0, y: -3.55 },
                 // F-2b: only there while their chapter is open; f = where the neighbour waits
                 { id: 'sluice', who: 'theo', scene: 'lake', x: 264.0, y: -6.05, summer: true, f: [1.15, -0.1] }, { id: 'freezer', who: 'myeong', scene: 'market', x: 13.65, y: 1.6, summer: true, f: [0.8, 0.05] },
-                { id: 'weeds', who: 'mayor', scene: 'market', x: 26.9, y: -0.95, summer: true, f: [-1.7, 0.3] }, { id: 'postbike', who: 'hangyeol', scene: 'market', x: 1.7, y: -6.75, summer: true }];
+                { id: 'weeds', who: 'mayor', scene: 'market', x: 26.9, y: -0.95, summer: true, f: [-1.7, 0.3] }, { id: 'postbike', who: 'hangyeol', scene: 'market', x: 1.7, y: -6.75, summer: true },
+                // F-3b: keep = what you did together stays there after this unlock; g = visitors
+                { id: 'orchard', who: 'rosa', scene: 'sunset', x: 322.5, y: 1.6, summer: true, f: [1.4, 0.1], keep: 'orchard_bench' }, { id: 'millwheel', who: 'rosa', scene: 'market', x: roomAnchor('mill', 'millwheel', [42, 1.6])[0], y: roomAnchor('mill', 'millwheel', [42, 1.6])[1], summer: true, keep: 'mill_running' },
+                { id: 'sprout', who: 'mina', scene: 'forest', x: 201.9, y: -0.9, summer: true, f: [1.15, 0.1], keep: 'mina_sprout' }, { id: 'sendoff', who: 'mina', scene: 'market', x: -4.2, y: -7.3, summer: true, f: [1.1, -0.05], g: [[-1.15, 0.05], [-1.9, 0]] },
+                { id: 'closed', who: 'myeong', scene: 'market', x: 7.4, y: 0.35, summer: true, f: [1.0, 0.1] }, { id: 'schoolbell', who: 'mayor', scene: 'market', x: 25.0, y: -4.7, summer: true, f: [-1.3, 0], keep: 'bell_up' },
+                { id: 'sign', who: 'theo', scene: 'market', x: -3.35, y: 1.75, summer: true, keep: 'forge_sign' }];
+CHORES.find(c => c.id === 'forge').g = [[-1.15, 0.05]];
+const FOLK = ['orchard', 'millwheel', 'sprout', 'sendoff', 'closed', 'schoolbell', 'sign'], SHOP_DOOR = [7.51, 2.45];
+const KEPT_LINE = { orchard: "A bench for two. There's a cushion on his side now, for whoever comes.", millwheel: 'New rice cake, laid out to dry. The machine is still a little warm.', sprout: "Two leaves above a blanket of leaves. Shh. It's asleep.",
+  schoolbell: 'Daeng... Out in the fields, somebody straightens up and waves.', sign: 'A hammer, a flame, two little notes. "Dongsu\'s Forge. Still singing."' };
+const riteOn = d => [4, 6, 7, 12, 19, 20].includes(sumDay(d));
+function planClosed() { let d = G.day + 1; while (riteOn(d)) d++; return Au().closedDay = d; }
+const shopClosed = () => Au().closedDay === G.day;
+function openShop() { if (shopClosed()) toast('"Closed today." The shelves are tidy and the fridge hums to itself. Come back tomorrow.', 3.5); else panel = { kind: 'shop', tab: 'buy' }; }
+const kept = s => !!s.keep && unlocked(s.keep);
+function folkSpot() {   // the autumn places take [E] before anything else nearby
+  const s = CHORES.find(s => FOLK.includes(s.id) && s.scene === G.scene && (choreOpen(s) || kept(s)) && near(s.x, s.y + 0.3, 1.4)); if (!s || VILLAGERS.some(v => vIn(v) && near(...vPos(v), 1.0))) return null;
+  const v = VILLAGERS.find(x => x.id === s.who);
+  if (choreOpen(s)) return [canChoreAt(v, s.id) ? `[E] Help out (${villagerProgress(v.id).chore}/3)` : '[E] Look', () => useChore(s)];
+  return [s.id === 'schoolbell' ? '[E] Ring the bell' : '[E] Look', () => { if (s.id === 'schoolbell') sfx('school_bell', 0.8); toast(KEPT_LINE[s.id], 3.5); }];
+}
 const choreOpen = s => { if (!s.summer) return true; const v = VILLAGERS.find(x => x.id === s.who); return s.id === 'postbike' ? vIn(v) && !sumAway(v.id) : vNext(v)?.spot === s.id && vReady(v); };
 const choreNear = () => CHORES.find(s => s.scene === G.scene && choreOpen(s) && near(s.x, s.y + 0.3, 1.4));
 function useChore(s) {
@@ -1708,14 +1959,16 @@ function useChore(s) {
   const mine = c && c.kind === 'Pumasi' && c.spot === s.id;
   if (!mine || !p.invited || !vReady(v) || !isDay(G.hour)) {
     toast(mine && !p.invited ? `Talk to ${v.name} first.` : mine && !isDay(G.hour) ? "It's too late for that today." : { steamer: `${v.name}'s rice-cake steamer.`, forge: `${v.name}'s forge and bellows.`, briquettes: 'Coal briquettes for the village hall.', sled: "Mina's wooden ice sled.",
-      sluice: "The reservoir's sluice wheel, rusted stiff.", freezer: "The stationery shop's old freezer.", weeds: "Weeds up to your waist. There's a road under there.", postbike: "The mail carrier's red motorbike. The helmet has a sunflower sticker." }[s.id], 2.5); return;
+      sluice: "The reservoir's sluice wheel, rusted stiff.", freezer: "The stationery shop's old freezer.", weeds: "Weeds up to your waist. There's a road under there.", postbike: "The mail carrier's red motorbike. The helmet has a sunflower sticker.",
+      orchard: 'Vines, and something wooden under them.', millwheel: 'New rice, soaking. The green machine is waiting.', sprout: 'A tiny oak in a ring of pebbles.', sendoff: 'Bags by the bus stop.', closed: 'A stool, a sheet of paper, a brush.', schoolbell: 'Two posts, and the old school bell waiting on the ground.' }[s.id], 2.5); return;
   }
+  if (sumAway(v.id)) { toast(`${v.name} is with everyone else right now. Later.`, 2.5); return; }   // F-3b
   if (!useEnergy(3)) return;
-  p.chore++; doAction(['sled', 'weeds', 'postbike'].includes(s.id) ? 'harvest' : 'hoe', s.x, s.y); burst('dust', s.x, s.y);
+  p.chore++; doAction(['sled', 'weeds', 'postbike', 'sprout', 'sendoff', 'closed'].includes(s.id) ? 'harvest' : 'hoe', s.x, s.y); burst('dust', s.x, s.y);
   toast(`${c.steps[p.chore - 1]}  (${p.chore}/${c.steps.length})`, 2.5);
-  if (p.chore >= c.steps.length) { G.log.pumasi = true; if (s.id === 'sluice') clearLake(0, 10); finishChapter(v); }
+  if (p.chore >= c.steps.length) { G.log.pumasi = true; if (s.id === 'sluice') clearLake(0, 10); if (s.id === 'schoolbell') sfx('school_bell', 0.8); finishChapter(v); }
 }
-const helpWanted = () => { const v = VILLAGERS.find(v => vNext(v)?.kind === 'Pumasi' && vReady(v)); return v ? vNext(v).spot : null; };
+const helpWanted = () => { const v = VILLAGERS.find(v => vNext(v)?.kind === 'Pumasi' && vReady(v)); return v ? vNext(v).spot + (vNext(v).sn === 3 && ['forge', 'postbike'].includes(vNext(v).spot) ? '_autumn' : '') : null; };
 
 // ------------------------------------------------------------------ K-4: the winter solstice and Jeongwol Daeboreum (RiteState.cs, RiteScenes.cs)
 function Rt() { const r = G.story.rites || (G.story.rites = {}); return Object.assign(r, Object.assign({ dongjiPrep: 0, dongjiMemory: null, dongjiPot: false, dongjiDelivered: [], dongjiDone: false,
@@ -1971,7 +2224,7 @@ function endDay(passedOut) {
                (notes.length ? `\n\n[#c8c0b0]${notes.join('\n')}[/]` : '') + todayPreview(after), 10);
   queueBroadcast(broadcastLines({ day: G.day, before: seasonBefore, after, raining: G.raining, snowing: G.snowing,
     forestOpened: !wasOpen[0] && F().open, lakeOpened: !wasOpen[1] && Lk().open, hillOpened: !wasOpen[2] && Hl().open,
-    mejuSeason: after === 0 && !Jg().jars.some(x => x.start >= 0) && !Jg().hung.length, lidsOpen: Jg().lidsOpen, helpWanted: helpWanted(), rite: riteBroadcast(G.day) || springBroadcast(G.day) || summerBroadcast(G.day) || autumnBroadcast(G.day) }));
+    mejuSeason: after === 0 && !Jg().jars.some(x => x.start >= 0) && !Jg().hung.length, lidsOpen: Jg().lidsOpen, helpWanted: helpWanted(), rite: riteBroadcast(G.day) || springBroadcast(G.day) || summerBroadcast(G.day) || autumnBroadcast(G.day) || (shopClosed() ? 'Happy Mart is closed today. The owner has gone to the sea. I repeat: to the sea!' : null) }));
   letters();
   save();
 }
@@ -2038,7 +2291,7 @@ function gather(ob) {
 // ------------------------------------------------------------------ interaction (E)
 function near(x, y, r) { return Math.hypot(G.px - x, G.py - y) <= r; }
 function interact() {
-  { const su = summerSpot() || autumnSpot(); if (su) { su[1](); return; } }   // F-2a
+  { const su = summerSpot() || autumnSpot() || folkSpot(); if (su) { su[1](); return; } }   // F-2a
   if (G.scene === 'sunset') {
     if (near(HRACK[0], HRACK[1], 1.5)) { useRack(); return; }
     if (near(HBENCH[0], HBENCH[1], 1.6)) {
@@ -2086,7 +2339,7 @@ function interact() {
     if (near(-4.2, -2.0, 1.1)) { share(); return; }
     if (!roomAt(G.px, G.py) && near(TAP[0], TAP[1] + 0.3, 1.15)) { useTap(); return; }   // W-1
     if (isMarketDay(G.day) && near(HAGGLER[0], HAGGLER[1], 1.3)) { if (G.market.haggled) toast('"We\'ve struck our deal for today. Come back next market day!"', 2.5); else go('haggle', 0, 0); return; }
-    if (near(STORE_KEEPER[0], STORE_KEEPER[1] - 0.9, 1.4)) { panel = { kind: 'shop', tab: 'buy' }; return; }   // H-2: buy inside the corner store
+    if (near(STORE_KEEPER[0], STORE_KEEPER[1] - 0.9, 1.4)) { openShop(); return; }   // H-2: buy inside the corner store
     { const r = !roomAt(G.px, G.py) && ROOMS.find(r => near(r.entranceX, r.entranceY, 1.0)); if (r) { sfx(r.id === 'store' ? 'door_bell' : 'door_slide', 0.8); [G.px, G.py] = roomAnchor(r.id, 'arrive', [r.originX, r.originY]); return; } }
     { const vs = vSpotNear(); if (vs && useVillageSpot(vs)) return; }   // V-1: look, sit, listen
     if (Math.abs(G.px - 3.92) < 2 && G.py > 0.8 && G.py < 2.6) { toast("The corner store's stall. Step inside the store to buy and sell.", 2.5); return; }
@@ -2211,7 +2464,7 @@ const guestsNow = () => autOn(AUT.chuseok, 10, 18), sonHere = () => autOn(AUT.ch
 const houseLit = () => autOn(AUT.chuseok, 17, 99), cutNow = () => autOn(AUT.rice, 9, 17) && !Au().riceDone;
 const saltNow = () => autOn(AUT.salt, 10, 18) && !Au().saltDone, gimjangNow = () => autOn(AUT.gimjang, 10, 17) && !Au().gimjangDone;
 const SONG_GUESTS = ['rosa', 'mina', 'myeong', 'hangyeol'];
-const autAway = id => isAutumn() && villagerProgress(id).met && (graveNow() || moonNow() || cutNow() || saltNow() || gimjangNow() || (songNow() && SONG_GUESTS.includes(id)) || (id === 'mina' && guestsNow()) || (id === 'hangyeol' && sonHere()));
+const autAway = id => isAutumn() && villagerProgress(id).met && ((id === 'myeong' && shopClosed()) || graveNow() || moonNow() || cutNow() || saltNow() || gimjangNow() || (songNow() && SONG_GUESTS.includes(id)) || (id === 'mina' && guestsNow()) || (id === 'hangyeol' && sonHere()));
 const GRAVE = [207.0, 1.9], PARENTS = [17.6, -6.4], DAUGHTER = [-2.45, 0.95], HOUSEA = VANCHOR('houseA', [16.6, -0.55]), HOUSE_LIT = [16.528, 1.728], GIMJANG = [4.6, -1.35], KJAR = [0.6, -2.25];
 const GRAVE_CROWD = [[1.45, 0.1], [-1.05, 0.7], [-1.5, -0.9], [-2.3, -0.6], [2.0, -0.9], [-1.7, -1.7]], SONG_CROWD = [[1.3, 0.2], null, [-1.25, -0.1], [-1.95, 0.25], null, [2.05, 0]];
 const MOON_CROWD = [[-1.1, -0.25], [1.9, -0.2], [-3.5, -0.3], [-1.9, -0.2], [3.1, 0.45], [4.2, -0.3]], MOON_GUESTS = [['minamom', -4.25, -0.2], ['minadad', -2.75, -0.2], ['daughter', 2.65, -0.35], ['houseson', 5.0, -0.2]];
@@ -2736,7 +2989,7 @@ function drawPanel() {
     L.push(`[#ffd84a]Journal[/]   Day ${G.day}   [${SEASON_COLOR[s.season]}]${SEASONS[s.season]}[/]` + (s.season === 0 ? `  (spring comes after Jeongwol Daeboreum${Rt().boreumDay > 0 ? ' (day ' + Rt().boreumDay + ')' : ''})` : s.season === 2 ? `  (autumn comes after Boknal (day ${(G.story.seasonStart || 1) + 17}))` : s.season < 3 ? `  (${SEASONS[s.season + 1]} in about ${Math.max(0, PACE.days[s.season] - seasonDays())} day(s))` : Au().gimjangDone ? "  (the year's work is done)" : `  (the year closes with kimjang (day ${(G.story.seasonStart || 1) + 19}))`));
     L.push(`[#ff8fb1]Heart[/] ${Math.round(G.heart)}/100   Gold ${G.gold}   Album ${photoTotal()}/24`);
     L.push(''); L.push('[#ffd84a]Villagers[/]');
-    VILLAGERS.filter(vHere).forEach(v => { const p = villagerProgress(v.id), n = v.chapters.length, d = Math.min(p.wish, n); L.push(`${v.name}  [${'#'.repeat(d)}${'-'.repeat(n - d)}]  ` + (!p.met ? '[#a0a0a0]not met yet[/]' : vRestored(v) ? '[#9dff9d]colors restored[/]' : ((vNext(v).sn || 0) > S().season ? `more in ${SEASONS[vNext(v).sn]}` : 'Next: ' + vNext(v).hint + (vReady(v) ? '' : ' (give it a day or two)')))); });
+    VILLAGERS.filter(vHere).forEach(v => { const p = villagerProgress(v.id), n = v.chapters.length, d = Math.min(p.wish, n); L.push(`${v.name}  [${'#'.repeat(d)}${'-'.repeat(n - d)}]  ` + (!p.met ? '[#a0a0a0]not met yet[/]' : vRestored(v) ? '[#9dff9d]colors restored[/]' : ((vNext(v).sn || 0) > S().season ? `more in ${SEASONS[vNext(v).sn]}` : vNotYet(vNext(v)) ? (vNext(v).from > 12 ? 'more after the rice harvest' : 'more after Chuseok') : 'Next: ' + vNext(v).hint + (vReady(v) ? '' : ' (give it a day or two)')))); });
     { const nt = nailText(); if (nt) L.push(`\n[#f06a80]Fingernails[/]  ${nt}`); }   // F-2c
     if (sp.found) L.push(`\n[#ff9fc4]Spirit[/]  ${FORM_NAMES[spiritForm(sp)]}   [#ffd84a]Sun ${sp.pts[0]}[/]  [#9dff9d]Earth ${sp.pts[1]}[/]  [#8fd0ff]Water ${sp.pts[2]}[/]  [#ff9fc4]Bloom ${sp.pts[3]}[/]   forms ${sp.forms.length}/10`);
     L.push(`\n[#ffb6d0]Kindness[/] ${s.kindness}/60  ` + (unlocked('starhill') ? `Star Hill open on clear nights. Stars caught: ${s.starsTotal}` : `(sharing box today ${S().shareDay === G.day ? S().sharedToday : 0}/5)`));
@@ -2857,7 +3110,7 @@ function update(dt) {
 
   // time + needs
   const hours = dt * 3 * speed / 60;   // K-5: 3 game minutes per second (a day ~6 min)
-  G.minute += dt * 3 * speed; while (G.minute >= 60) { G.minute -= 60; G.hour++; }
+  G.minute += dt * 3 * speed; while (G.minute >= 60) { G.minute -= 60; G.hour++; if (G.hour === 17 && G.scene === 'market' && unlocked('bell_up')) { sfx('school_bell', 0.5); toast("(The bell. Five o'clock. Straighten your back.)", 2.5); } }
   if (G.hour >= 24 && !G.warnedMid) { G.warnedMid = true; toast("It's midnight. You should go to bed soon."); }
   if (G.hour >= 26) { endDay(true); go('home', -2.9, 0); clearPressed(); return; }   // H-1: wake beside the bedding
   G.hunger = Math.max(0, G.hunger - 5 * hours); G.thirst = Math.max(0, G.thirst - 5 * hours);   // W-1: 7 → 5
@@ -3006,7 +3259,7 @@ function clampPlayer() {
   if (G.scene === 'market' && isMarketDay(G.day)) { FAIR_STALLS.forEach(([x, y, r]) => { for (let dx = -r + 0.25; dx <= r - 0.25; dx += 0.5) solids.push([x + dx, y + 0.3, 0.3]); }); solids.push([HAGGLER[0], HAGGLER[1] - 0.4, 0.3]); }
   if (G.scene === 'market') { solids.push([-4.2, -2.35, 0.35]); for (const dx of [-0.45, 0, 0.45]) solids.push([TAP[0] + 0.05 + dx, TAP[1] + 0.2, 0.3]);
     for (let x = 5.6; x <= 8.2; x += 0.5) for (const y of [-0.9, -1.5, -2.1, -2.55]) solids.push([x, y, 0.45]);   // the village hall (K-3)
-    for (const ch of CHORES) if (ch.scene === 'market' && !['freezer', 'weeds'].includes(ch.id) && choreOpen(ch)) solids.push([ch.x, ch.y + 0.15, 0.4]); }
+    for (const ch of CHORES) if (ch.scene === 'market' && !['freezer', 'weeds', 'sprout', 'sendoff', 'closed'].includes(ch.id) && (choreOpen(ch) || kept(ch))) solids.push([ch.x, ch.y + 0.15, 0.4]); }
   if (!G.sitting) for (const v of VILLAGERS) if (vIn(v) && !sittingOut(v) && !v.atSpot) solids.push([v.x, v.y - 0.4, 0.25]);
   const fx = G.px, fy = G.py - 0.4;
   for (const [x, y, r] of solids) { const d = Math.hypot(fx - x, fy - y); if (d < r && d > 0) { G.px += (fx - x) / d * (r - d); G.py += (fy - y) / d * (r - d); } }
@@ -3394,7 +3647,10 @@ function renderWorld() {
       if (hasBubble(v) && !dialogue) sprite(c, 'World/bubble', vx + 0.19, vy + 0.62 + Math.sin(performance.now() / 250) * 0.03);
     }]);
   }
+  if (G.scene === 'market' && shopClosed()) draws.push([SHOP_DOOR[1], () => sprite(c, 'World/closed_sign', SHOP_DOOR[0], SHOP_DOOR[1], 1, 'bottom')]);   // F-3b
+  for (const ch of CHORES) if (ch.scene === G.scene && !choreOpen(ch) && kept(ch)) draws.push([ch.y, () => sprite(c, `World/kept_${ch.id}`, ch.x, ch.y, 1, 'bottom')]);
   for (const ch of CHORES) if (ch.scene === G.scene && choreOpen(ch)) {
+    if (ch.g) { const o = VILLAGERS.find(x => x.id === ch.who), n = vNext(o); if (n?.guests && n.spot === ch.id && vReady(o) && isDay(G.hour) && !sumAway(ch.who)) n.guests.forEach((id, i) => draws.push([ch.y + ch.g[i][1], () => sprite(c, guestFace(id, true), ch.x + ch.g[i][0], ch.y + ch.g[i][1] + 0.45)])); }
     if (ch.f && !sumAway(ch.who) && waitingAt(VILLAGERS.find(x => x.id === ch.who), ch.id)) draws.push([ch.y + ch.f[1], () => sprite(c, vFace(ch.who), ch.x + ch.f[0], ch.y + ch.f[1] + 0.45)]);
     const w = VILLAGERS.find(x => x.id === ch.who), nc = vNext(w), working = villagerProgress(w.id).chore > 0 && nc?.spot === ch.id;
     if (ch.id === 'sled' && G.story.season !== 0 && !working) continue;
@@ -3517,7 +3773,7 @@ function renderUI() {
   }
 }
 function promptText() {
-  { const su = summerSpot() || autumnSpot(); if (su) return su[0]; }   // F-2a
+  { const su = summerSpot() || autumnSpot() || folkSpot(); if (su) return su[0]; }   // F-2a
   if (G.scene === 'farm') {
     { const rp = ritePrompt(); if (rp && !VILLAGERS.some(v => vIn(v) && near(...vPos(v), 1.0))) return rp;
       const v = VILLAGERS.find(v => vIn(v) && near(...vPos(v), 1.0)); if (v) return sittingOut(v) && S().masilDay !== G.day ? `[E] Sit with ${v.name} (masil)` : `[E] Talk to ${v.name}`;
@@ -3651,7 +3907,7 @@ $('t-summer').onclick = () => {   // F-2a: jump to the next summer rite and stan
 $('t-autumn').onclick = () => {   // F-3a: jump to the next autumn rite and stand beside it
   if (G.dead) return;
   if (S().season !== 3) { S().season = 3; S().highest = 3; unlock('season_autumn'); G.story.autumn = null; autumnBegin(G.day); G.heart = Math.max(G.heart, THRESH[3]);
-    VILLAGERS.forEach(v => { villagerProgress(v.id).met = true; }); }
+    VILLAGERS.forEach(v => { const p = villagerProgress(v.id); p.met = true; p.wish = Math.max(p.wish, v.chapters.filter(c => (c.sn || 0) < 3).length); }); hillCheckOpen(); }   // F-3b: autumn stories open from here
   forestCheckOpen(); lakeCheckOpen(); screen = null; panel = null;
   const d = sumDay(); let next = [4, 6, 7, 12, 19, 20].find(n => n > d) || 0, eve = false;
   if (d === AUT.chuseok && !Au().moonDone && G.hour < 18) { next = d; eve = true; }
@@ -3661,6 +3917,19 @@ $('t-autumn').onclick = () => {   // F-3a: jump to the next autumn rite and stan
   const [sc, x, y, h] = eve ? ['market', TREE_AT[0] + 0.2, TREE_AT[1] - 0.6, 18] : { 4: ['forest', GRAVE[0] + 0.4, GRAVE[1] - 1.3, 10], 6: ['market', POT_AT[0] + 0.2, POT_AT[1] - 0.5, 17], 7: ['market', HOUSEA[0] - 0.7, HOUSEA[1] - 0.5, 14],
     12: ['farm', PLANT_AT[0], PLANT_AT[1], 9], 19: ['farm', GIMJANG[0], GIMJANG[1] - 0.5, 10], 20: ['farm', GIMJANG[0], GIMJANG[1] - 0.5, 10] }[next];
   go(sc, x, y); G.hour = h; uiCanvas.focus();
+};
+$('t-folk').onclick = () => {   // F-3b: the next autumn story, whoever's opens first
+  if (G.dead) return;
+  if (S().season !== 3) $('t-autumn').onclick();
+  announce = null; dialogue = null; panel = null; screen = null;
+  const opens = v => { const c = vNext(v); return c ? Math.max(villagerProgress(v.id).lastDay + 2, c.sn === 3 ? (G.story.seasonStart || 1) + (c.from || 1) - 1 : 0, G.day) : 1e9; };
+  const v = VILLAGERS.slice().sort((a, b) => opens(a) - opens(b))[0]; if (!vNext(v)) { toast("Preview: that was everyone's last story.", 4); uiCanvas.focus(); return; }
+  while (G.day < opens(v) || riteOn(G.day)) endDay(false);
+  announce = null; dialogue = null; G.minute = 0; G.hunger = Math.max(G.hunger, 60); G.thirst = Math.max(G.thirst, 60); G.energy = maxEnergy();
+  const c = vNext(v), s = CHORES.find(s => s.id === c.spot);
+  if (c.kind === 'Pumasi') { go(s.scene, s.x + 0.3, s.y - 0.5); G.hour = 10; if (!roomAt(s.x, s.y)) v.atSpot = MEET_THERE.includes(s.id); say(v.name, invite(v, c), villagerSprite(v)); }
+  else { const eve = c.kind === 'Masil'; G.hour = eve ? 18 : 11; const sc = eve && v.es ? v.es : v.scene; go(sc, 0, 0); v.atSpot = false; const [x, y] = vPos(v); G.px = x + (eve ? 0.3 : 0); G.py = y - 0.75; if (!eve) { add('Rice Cake', 1); G.selected = 'Rice Cake'; } }
+  uiCanvas.focus();
 };
 $('t-lake').onclick = () => {
   if (G.heart < 60) changeHeart(60 - G.heart, 'Preview tool');
@@ -3840,7 +4109,10 @@ function broadcastLines(n) {
   if (n.helpWanted && n.day % 2 === 0) body.push({ steamer: 'Grandma Boksun at the mill could use a hand with her rice-cake steamer.', forge: "Dongsu's forge needs someone to work the bellows. Lend him a hand, eh?",
     sled: "Little Mina's looking for someone to push her sled on the stream.", briquettes: "The village hall needs its coal briquettes carried in. ...Yes, it's me asking.",
     sluice: 'The sluice wheel at the reservoir is rusted shut. Dongsu says it takes two.', freezer: 'Myeongsuk at Happy Mart is looking for someone handy with a rag.',
-    weeds: "The road to the old branch school is all weeds. I'd be glad of a second sickle.", postbike: "Our new mail carrier can't make sense of the addresses. If you see a red motorbike, do help." }[n.helpWanted]);
+    weeds: "The road to the old branch school is all weeds. I'd be glad of a second sickle.", postbike: "Our new mail carrier can't make sense of the addresses. If you see a red motorbike, do help.",
+    orchard: 'Boksun is off up Sunset Hill to look for a bench. Somebody walk with her, the hill is steep.', millwheel: "There may be a loud noise from the mill today. Don't be alarmed. Be glad.", forge_autumn: "Dongsu's daughter is home for the weekend. He'd like someone at the bellows. He won't say why.",
+    sprout: "Mina is collecting fallen leaves for a blanket. For a tree. She'll explain.", sendoff: "Mina's parents take the bus back today. It'd be nice to have more hands waving.", closed: 'Myeongsuk at Happy Mart wants an opinion on her handwriting. Be kind.',
+    schoolbell: "I need one more pair of arms by the school turn. It's a heavy one.", postbike_autumn: 'Our mail carrier is writing a book of addresses. If yours is hard to find, stop by the red motorbike.' }[n.helpWanted]);
   if (!body.length && n.day > 2 && n.day % 3 === 0) body.push('Nothing special today. Just make sure you all eat well.');
   return body.length ? ['Ahem, ahem. Attention, everyone in the village.', ...body, "That's all from your village head."] : [];
 }

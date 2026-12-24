@@ -1325,6 +1325,27 @@ Unity 없이 게임을 볼 수 있게, 같은 픽셀 아트와 규칙을 자바�
 - 웹 미리보기도 같은 규칙과 그림 (봄 한 철을 자동으로 돌려 확인: 13일째 봄 → 16일째 논물·모판 → 19일째 삼짇날 → 31일째 모내기 → 32일째 여름).
 - [ ] Unity: `Docs/MAC_CHECKLIST.md` H (봄)
 
+## F-3b: 이웃들의 마지막 이야기
+
+가을 장은 이웃마다 두 개씩 열두 개 (`VillagerDB.cs`, `season = Season.Autumn`). 그림 `Tools/pixelart/autumnfolk.py`, 종소리 `school_bell` (`make_sfx.py`).
+
+| 이웃 | 첫째 장 | 둘째 장 | 남는 것 |
+|---|---|---|---|
+| 복순 할머니 | 품앗이 `orchard` 영감님이 짠 걸상 (노을 언덕) | 13일째~ 품앗이 `millwheel` 햅쌀로 떡 기계 돌리기 | 걸상, 가래떡 |
+| 동수 아저씨 | 새참: 딸의 스케치북 | 9일째~ 품앗이 `forge`, 딸이 와 있음 | 새 간판 |
+| 미나 | 품앗이 `sprout` 싹에 낙엽 이불 (뒷산) | 9일째~ 품앗이 `sendoff` 부모님 배웅 | 싹 |
+| 이장님 | 새참: 종을 어디 걸지 | 품앗이 `schoolbell` | 종 (E로 침, 17시에 저절로) |
+| 명숙 아주머니 | 품앗이 `closed` '오늘 쉽니다' | 바다에 다녀온 다음 날~ 마실 | 쉬는 날 하루 |
+| 한결 | 8일째~ 품앗이 `postbike` 새 주소 수첩 | 마실: 시험 결과 | |
+
+- `ChapterDef.fromDay`: 그 계절의 며칠째부터 열리는지. `Neighbors.NotYet`이 계절과 날짜를 같이 봄 (`Neighbors.SeasonDay`는 DataManager가 맞춤). 일지에는 "추석이 지나면 / 벼를 베고 나면 이어져요"
+- `ChapterDef.guests` + `Spot.guestAt`: 그 자리에 같이 와 있는 손님. 장이 열려 있는 낮에만 보임
+- `Spot.keep`: 이 해금 뒤에는 `kept_이름` 그림이 남고 E로 다시 볼 수 있음. 자리 `sign`은 품앗이 없이 남기만 하는 자리
+- **행복슈퍼 쉬는 날**: 쪽지를 쓰면 `Autumn.PlanClosed`가 다음 날부터 절기 날을 피해 제일 먼저 비는 날을 `closedDay`로 정함. 그날은 아주머니가 없고, 가게가 안 열리고, 문에 쪽지, 아침 방송에 나옴. 마실은 그다음 날부터
+- 일손 방송은 같은 자리라도 가을이면 `forge_autumn`, `postbike_autumn`
+- 이웃의 색은 이제 가을 이야기까지 넘겨야 다 돌아옴 (엔딩 조건도 같이 미뤄짐). 가을 첫날부터 하면 18일째 전에 다 넘길 수 있음 (로직 테스트)
+- 맥 확인용 F10 (DevKeys), 미리보기 "다음 가을 이웃 이야기로"
+
 ## F-3a: 가을 — 거두고 돌아오는 계절
 
 규칙 `AutumnState.cs`, 장면 `AutumnScenes.cs`, 그림 `Tools/pixelart/autumn.py`. 날짜는 가을이 온 날을 1일째로 셈.

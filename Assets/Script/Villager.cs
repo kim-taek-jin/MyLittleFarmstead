@@ -193,7 +193,7 @@ public class Villager : MonoBehaviour
             Neighbors.Meet(p);
             Album.Report("villager_met", villagerId);
             var first = new List<string> { def.intro };
-            if (c != null && c.kind != ChapterKind.Letter && c.season <= Neighbors.SeasonNow) first.AddRange(Invite(c, p));   // F-1: 다음 계절 이야기는 그 계절에
+            if (c != null && c.kind != ChapterKind.Letter && !Neighbors.NotYet(c)) first.AddRange(Invite(c, p));   // F-1: 다음 계절 이야기는 그 계절에
             HUD.Say(def.name, first.ToArray(), Portrait);
             return;
         }

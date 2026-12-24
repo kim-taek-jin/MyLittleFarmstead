@@ -21,6 +21,7 @@ public static class NeighborScenes
     public static void Finish(VillagerDef def, VillagerProgress p, ChapterDef c, System.Action onDone = null, string[] before = null)
     {
         Neighbors.Complete(p, Today);
+        if (c.unlock == "closed_sign") p.lastDay = Autumn.PlanClosed(Data.story, Today) - 1;   // F-3b: 바다에 다녀온 다음 날부터 이어짐
         bool restored = Neighbors.Restored(def, p);
         Data.AddKindness(3);
         Album.Report("wish", def.id);
@@ -180,17 +181,25 @@ public static class NeighborScenes
 
     // ---------------------------------------------------------------- 품앗이 자리 (떡 시루, 화덕 풀무, 썰매, 연탄 / 여름: 수문, 냉동고, 풀베기, 우편 오토바이)
     //  summer: 그 장이 열려 있을 때만 보이고 [E]를 받음. friend: 일을 부탁한 이웃이 서서 기다리는 자리
-    public struct Spot { public string id, who, scene; public Vector2 at; public Vector2 size; public bool summer; public Vector2 friend; }
+    public struct Spot { public string id, who, scene; public Vector2 at; public Vector2 size; public bool summer; public Vector2 friend; public string keep; public Vector2[] guestAt; }
     public static readonly Spot[] Spots =
     {
         new Spot { id = "steamer",    who = "rosa",  scene = "Market", at = new Vector2(-7.8f, 0.95f), size = new Vector2(0.8f, 0.3f) },
-        new Spot { id = "forge",      who = "theo",  scene = "Market", at = new Vector2(1.15f, 0.85f),  size = new Vector2(1.0f, 0.3f) },
+        new Spot { id = "forge",      who = "theo",  scene = "Market", at = new Vector2(1.15f, 0.85f),  size = new Vector2(1.0f, 0.3f), guestAt = new[] { new Vector2(-1.15f, 0.05f) } },
         new Spot { id = "briquettes", who = "mayor", scene = "Market", at = new Vector2(4.35f, -3.35f), size = new Vector2(0.8f, 0.3f) },
         new Spot { id = "sled",       who = "mina",  scene = "Farm",   at = new Vector2(-6.0f, -3.55f), size = Vector2.zero },
         new Spot { id = "sluice",     who = "theo",     scene = "Farm",   at = new Vector2(264.0f, -6.05f), size = new Vector2(0.7f, 0.3f), summer = true, friend = new Vector2(1.15f, -0.1f) },
         new Spot { id = "freezer",    who = "myeong",   scene = "Market", at = new Vector2(13.65f, 1.6f),   size = Vector2.zero, summer = true, friend = new Vector2(0.8f, 0.05f) },
         new Spot { id = "weeds",      who = "mayor",    scene = "Market", at = new Vector2(26.9f, -0.95f),  size = Vector2.zero, summer = true, friend = new Vector2(-1.7f, 0.3f) },
         new Spot { id = "postbike",   who = "hangyeol", scene = "Market", at = new Vector2(1.7f, -6.75f),   size = new Vector2(1.2f, 0.3f), summer = true },
+        // F-3b: 가을. keep = 이 해금 뒤에는 함께 한 일이 그 자리에 남음 (그림 kept_이름)
+        new Spot { id = "orchard",    who = "rosa",   scene = "Farm",   at = new Vector2(322.5f, 1.6f),  size = new Vector2(1.5f, 0.3f), summer = true, friend = new Vector2(1.4f, 0.1f), keep = "orchard_bench" },
+        new Spot { id = "millwheel",  who = "rosa",   scene = "Market", at = new Vector2(42f, 1.6f),     size = new Vector2(1.3f, 0.3f), summer = true, keep = "mill_running" },
+        new Spot { id = "sprout",     who = "mina",   scene = "Farm",   at = new Vector2(201.9f, -0.9f), size = Vector2.zero, summer = true, friend = new Vector2(1.15f, 0.1f), keep = "mina_sprout" },
+        new Spot { id = "sendoff",    who = "mina",   scene = "Market", at = new Vector2(-4.2f, -7.3f),  size = Vector2.zero, summer = true, friend = new Vector2(1.1f, -0.05f), guestAt = new[] { new Vector2(-1.15f, 0.05f), new Vector2(-1.9f, 0f) } },
+        new Spot { id = "closed",     who = "myeong", scene = "Market", at = new Vector2(7.4f, 0.35f),   size = Vector2.zero, summer = true, friend = new Vector2(1.0f, 0.1f) },
+        new Spot { id = "schoolbell", who = "mayor",  scene = "Market", at = new Vector2(25.0f, -4.7f),  size = new Vector2(1.4f, 0.3f), summer = true, friend = new Vector2(-1.3f, 0f), keep = "bell_up" },
+        new Spot { id = "sign",       who = "theo",   scene = "Market", at = new Vector2(-3.35f, 1.75f), size = new Vector2(0.7f, 0.2f), summer = true, keep = "forge_sign" },
     };
 
     public static void CreateSpots(Scene scene, Material mat)
@@ -200,6 +209,7 @@ public static class NeighborScenes
             Spot s = s0;
             if (s.scene != scene.name) continue;
             if (s.id == "steamer") { s.at = InteriorRooms.Anchor("mill", "steamer", s.at); s.size = new Vector2(0.8f, 0.3f); }   // H-2: 떡 시루는 방앗간 안
+            if (s.id == "millwheel") s.at = InteriorRooms.Anchor("mill", "millwheel", s.at);
             var go = new GameObject("Chore_" + s.id);
             SceneManager.MoveGameObjectToScene(go, scene);
             go.transform.position = new Vector3(s.at.x, s.at.y, 0f);
@@ -234,6 +244,8 @@ public class ChoreSpot : MonoBehaviour
     public SpriteRenderer view;
     public const float Reach = 1.4f;
     SpriteRenderer friend;
+    readonly List<SpriteRenderer> guests = new List<SpriteRenderer>();   // F-3b: 동수 아저씨 딸, 미나 부모님
+    int lastHour = -1;
     BoxCollider2D box;
 
     static DataManager Data => DataManager.instance;
@@ -246,16 +258,28 @@ public class ChoreSpot : MonoBehaviour
     public void MakeFriend(Material mat)
     {
         box = GetComponent<BoxCollider2D>();
-        if (spot.friend == Vector2.zero) return;
-        var go = new GameObject("Friend_" + spot.who);
+        if (spot.friend != Vector2.zero) friend = Person("Friend_" + spot.who, spot.friend, mat);
+        if (spot.guestAt != null) for (int i = 0; i < spot.guestAt.Length; i++) guests.Add(Person("Guest_" + i, spot.guestAt[i], mat));
+        if (spot.id == "closed") door = AreaKit.SpriteAt(transform, "Sign", null, Door, 7, mat);
+    }
+
+    static readonly Vector2 Door = new Vector2(7.51f, 2.45f);   // 행복슈퍼 문
+    SpriteRenderer door;
+
+    SpriteRenderer Person(string name, Vector2 off, Material mat)
+    {
+        var go = new GameObject(name);
         go.transform.SetParent(transform, false);
         go.transform.localScale = Vector3.one * PixelArt.CharacterScale;
-        go.transform.position = new Vector3(spot.at.x + spot.friend.x, spot.at.y + spot.friend.y + 0.45f, 0f);
-        friend = go.AddComponent<SpriteRenderer>();
-        if (mat != null) friend.sharedMaterial = mat;
-        friend.sortingOrder = 10;
-        friend.enabled = false;
+        go.transform.position = new Vector3(spot.at.x + off.x, spot.at.y + off.y + 0.45f, 0f);
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        if (mat != null) sr.sharedMaterial = mat;
+        sr.sortingOrder = 10;
+        sr.enabled = false;
+        return sr;
     }
+
+    bool Kept => !string.IsNullOrEmpty(spot.keep) && Data.story.IsUnlocked(spot.keep);
 
     // 여름 자리는 그 장이 열려 있을 때만 있음 (오토바이는 집배원이 있는 낮이면 늘)
     bool Open()
@@ -269,13 +293,21 @@ public class ChoreSpot : MonoBehaviour
     public void Refresh()
     {
         bool open = Open();
-        if (box != null && spot.summer) box.enabled = open;
+        if (box != null && spot.summer) box.enabled = open || Kept;
         if (friend != null)
         {
             friend.enabled = open && !SummerScenes.Away(spot.who) && Neighbors.WaitingAt(Who, Progress, Today, Hour, spot.id);
             if (friend.enabled) friend.sprite = PixelArt.Load($"Villagers/{spot.who}_{Neighbors.Stage(Who, Progress)}");
         }
-        if (!open) { JangSpots.SetArt(view, null, spot.at); return; }
+        ChapterDef now = Neighbors.Next(Who, Progress);
+        bool visiting = now != null && now.spot == spot.id && Neighbors.Ready(Who, Progress, Today) && Neighbors.IsDay(Hour) && !SummerScenes.Away(spot.who);
+        for (int i = 0; i < guests.Count; i++)
+        {
+            guests[i].enabled = visiting && i < now.guests.Length;
+            if (guests[i].enabled) guests[i].sprite = AutumnScenes.Guest(now.guests[i], true);
+        }
+        if (door != null) JangSpots.SetArt(door, Autumn.ShopClosed(Data.story, Today) ? "closed_sign" : null, Door);
+        if (!open) { JangSpots.SetArt(view, Kept ? "kept_" + spot.id : null, spot.at); return; }
         bool working = Progress.chore > 0 && Neighbors.Next(Who, Progress)?.spot == spot.id;
         string key = "chore_" + spot.id + (working ? "_on" : "");
         if (spot.id == "sled" && Data.CurrentSeason != Season.Winter && !working) key = null;   // 썰매는 겨울에만
@@ -286,11 +318,29 @@ public class ChoreSpot : MonoBehaviour
     {
         if (Data == null || Data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen) return;
         if (Time.frameCount % 30 == 0) Refresh();
+        if (spot.id == "schoolbell" && lastHour != Hour)      // F-3b: 저녁 다섯 시, 허리 펴라는 종
+        {
+            if (lastHour == 16 && Hour == 17 && Kept) { Sfx.Play("school_bell", 0.5f); HUD.Toast(Loc.T("(The bell. Five o'clock. Straighten your back.)", "(종소리. 다섯 시예요. 허리 한번 펴요.)"), 2.5f); }
+            lastHour = Hour;
+        }
         PlayerAction p = PlayerAction.instance;
         if (p == null || Vector2.Distance(p.transform.position, spot.at + new Vector2(0f, 0.3f)) > Reach) return;
-        if (Villager.InRange != null || !Open() || !AreaKit.PressedE()) return;
-        Use();
+        if (Villager.InRange != null || HUD.DialogueOpen || !(Open() || Kept) || !AreaKit.PressedE()) return;
+        if (Open()) Use(); else Look();
         Refresh();
+    }
+
+    // F-3b: 함께 한 일이 남은 자리
+    void Look()
+    {
+        switch (spot.id)
+        {
+            case "orchard": HUD.Toast(Loc.T("A bench for two. There's a cushion on his side now, for whoever comes.", "둘이 앉는 걸상. 영감님 자리에 방석이 하나 놓였어요. 누구든 앉으라고요."), 3.5f); break;
+            case "millwheel": HUD.Toast(Loc.T("New rice cake, laid out to dry. The machine is still a little warm.", "햅쌀로 뽑은 가래떡이 마르고 있어요. 기계가 아직 조금 따뜻해요."), 3.5f); break;
+            case "sprout": HUD.Toast(Loc.T("Two leaves above a blanket of leaves. Shh. It's asleep.", "낙엽 이불 위로 잎 두 장. 쉿, 자고 있어요."), 3f); break;
+            case "schoolbell": Sfx.Play("school_bell", 0.8f); HUD.Toast(Loc.T("Daeng... Out in the fields, somebody straightens up and waves.", "댕- 들판 저쪽에서 누가 허리를 펴고 손을 흔들어요."), 3f); break;
+            case "sign": HUD.Toast(Loc.T("A hammer, a flame, two little notes. \"Dongsu's Forge. Still singing.\"", "망치와 불꽃, 작은 음표 둘. '동수네 화덕. 아직 노래함.'"), 3.5f); break;
+        }
     }
 
     void Use()
@@ -306,15 +356,21 @@ public class ChoreSpot : MonoBehaviour
                       : Describe(d), 2.5f);
             return;
         }
+        if (SummerScenes.Away(spot.who))          // F-3b: 절기 자리에 가 있는 동안
+        {
+            HUD.Toast(Loc.T($"{d.name} is with everyone else right now. Later.", $"{d.name}도 지금은 다 같이 모인 자리에 있어요. 이따가 해요."), 2.5f);
+            return;
+        }
         if (!Data.UseEnergy(3f)) return;
         bool done = Neighbors.ChoreStep(d, pr, Today, spot.id, out int step);
-        PlayerPixelAnimator.PlayAction(spot.id == "sled" || spot.id == "weeds" || spot.id == "postbike" ? "harvest" : "hoe", spot.at);
+        PlayerPixelAnimator.PlayAction(spot.id == "sled" || spot.id == "weeds" || spot.id == "postbike" || spot.id == "sprout" || spot.id == "sendoff" || spot.id == "closed" ? "harvest" : "hoe", spot.at);
         ActionFX.Dust(spot.at);
         Sfx.Play("click");
         HUD.Toast(c.steps[Mathf.Clamp(step - 1, 0, c.steps.Length - 1)] + $"  ({step}/{c.steps.Length})", 2.5f);
         if (done)
         {
             Data.NotePumasi();
+            if (spot.id == "schoolbell") Sfx.Play("school_bell", 0.8f);
             if (spot.id == "sluice") LakeArea.Flow();   // F-2b: 고인 물이 빠지며 저수지가 맑아짐
             NeighborScenes.Finish(d, pr, c);
         }
@@ -330,6 +386,12 @@ public class ChoreSpot : MonoBehaviour
             case "sluice": return Loc.T("The reservoir's sluice wheel, rusted stiff.", "저수지 수문 바퀴. 녹이 단단히 슬었어요.");
             case "freezer": return Loc.T("The stationery shop's old freezer.", "문구점 앞 낡은 냉동고.");
             case "weeds": return Loc.T("Weeds up to your waist. There's a road under there.", "허리까지 자란 풀. 그 밑에 길이 있어요.");
+            case "orchard": return Loc.T("Vines, and something wooden under them.", "덩굴 밑에 나무로 된 것이 있어요.");
+            case "millwheel": return Loc.T("New rice, soaking. The green machine is waiting.", "불려 둔 햅쌀. 초록 기계가 기다려요.");
+            case "sprout": return Loc.T("A tiny oak in a ring of pebbles.", "조약돌로 두른 작은 참나무 싹.");
+            case "sendoff": return Loc.T("Bags by the bus stop.", "정류장에 놓인 짐.");
+            case "closed": return Loc.T("A stool, a sheet of paper, a brush.", "작은 상 위에 종이와 붓.");
+            case "schoolbell": return Loc.T("Two posts, and the old school bell waiting on the ground.", "기둥 둘, 그리고 바닥에서 기다리는 분교 종.");
             case "postbike": return Loc.T("The mail carrier's red motorbike. The helmet has a sunflower sticker.", "집배원의 빨간 오토바이. 헬멧에 해바라기 스티커가 붙어 있어요.");
             default: return Loc.T("Mina's wooden ice sled.", "미나의 나무 얼음썰매.");
         }

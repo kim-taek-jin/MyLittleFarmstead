@@ -57,6 +57,15 @@ public static class VillageBroadcast
                 case "sluice": body.Add(Loc.T("The sluice wheel at the reservoir is rusted shut. Dongsu says it takes two.", "저수지 수문이 녹슬어 안 돌아간답니다. 동수 말이, 둘은 붙어야 한답니다.")); break;
                 case "freezer": body.Add(Loc.T("Myeongsuk at Happy Mart is looking for someone handy with a rag.", "행복슈퍼에서 걸레질 거들어 줄 사람을 찾는답니다.")); break;
                 case "weeds": body.Add(Loc.T("The road to the old branch school is all weeds. I'd be glad of a second sickle.", "분교 가는 길에 풀이 우거졌습니다. 낫 하나 더 있으면 좋겠습니다.")); break;
+                // F-3b: 가을
+                case "orchard": body.Add(Loc.T("Boksun is off up Sunset Hill to look for a bench. Somebody walk with her, the hill is steep.", "복순 할매가 노을 언덕에 걸상 찾으러 가신답니다. 길이 가파르니 누가 같이 좀 올라가 주십시오.")); break;
+                case "millwheel": body.Add(Loc.T("There may be a loud noise from the mill today. Don't be alarmed. Be glad.", "오늘 방앗간에서 큰 소리가 날 수 있습니다. 놀라지 마시고, 반가워해 주십시오.")); break;
+                case "forge_autumn": body.Add(Loc.T("Dongsu's daughter is home for the weekend. He'd like someone at the bellows. He won't say why.", "동수네 딸이 주말이라 내려왔답니다. 풀무 봐 줄 사람을 찾는데, 왜 찾는지는 말을 안 합니다.")); break;
+                case "sprout": body.Add(Loc.T("Mina is collecting fallen leaves for a blanket. For a tree. She'll explain.", "미나가 낙엽을 모으고 있습니다. 이불 만든답니다. 나무 이불이요. 자세한 건 미나한테 물어보십시오.")); break;
+                case "sendoff": body.Add(Loc.T("Mina's parents take the bus back today. It'd be nice to have more hands waving.", "미나 엄마 아빠가 오늘 버스로 올라갑니다. 손 흔들어 줄 사람이 많으면 좋겠습니다.")); break;
+                case "closed": body.Add(Loc.T("Myeongsuk at Happy Mart wants an opinion on her handwriting. Be kind.", "행복슈퍼에서 글씨 좀 봐 달랍니다. 좋게 말해 주십시오.")); break;
+                case "schoolbell": body.Add(Loc.T("I need one more pair of arms by the school turn. It's a heavy one.", "분교 길목에 팔 힘 좋은 사람 하나 필요합니다. 좀 무거운 겁니다.")); break;
+                case "postbike_autumn": body.Add(Loc.T("Our mail carrier is writing a book of addresses. If yours is hard to find, stop by the red motorbike.", "집배원이 주소 수첩을 새로 만든답니다. 집 찾기 어려운 분들은 빨간 오토바이로 가 보십시오.")); break;
                 case "postbike": body.Add(Loc.T("Our new mail carrier can't make sense of the addresses. If you see a red motorbike, do help.", "새 집배원이 주소를 못 찾아 애를 먹고 있답니다. 빨간 오토바이 보시면 좀 도와주십시오.")); break;
             }
         }

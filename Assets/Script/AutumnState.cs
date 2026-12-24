@@ -29,6 +29,7 @@ public class AutumnState
     public int stuffed;                  // 속 넣은 포기
     public bool gimjangDone, gimjangMissed;
     public string letter;                // 내년의 나에게 쓴 말 (null = 아직)
+    public int closedDay = -1;     // F-3b: 행복슈퍼가 쉬는 날 (명숙 아주머니가 바다에 가는 날)
     public int letterDay = -1;
 }
 
@@ -126,6 +127,7 @@ public static class Autumn
     public static bool Away(StoryState s, string id, int day, int hour)
     {
         if (!IsAutumn(s) || !s.Get(id).met) return false;
+        if (id == "myeong" && ShopClosed(s, day)) return true;         // F-3b: 바다에 감
         if (GraveNow(s, day, hour) || MoonNow(s, day, hour) || RiceNow(s, day, hour) || SaltNow(s, day, hour) || GimjangNow(s, day, hour)) return true;
         if (SongNow(s, day, hour)) return System.Array.IndexOf(SongGuests, id) >= 0;
         if (id == "mina") return GuestsNow(s, day, hour);              // 부모님 곁에
@@ -186,7 +188,31 @@ public static class Autumn
     }
 
     // 아침 방송 한 줄 (없으면 null)
+    // F-3b: 행복슈퍼 쉬는 날. 쪽지를 쓴 다음 날부터, 절기 날을 피해 제일 먼저 비는 날
+    public static bool RiteOn(StoryState s, int day)
+    {
+        int d = Day(s, day);
+        return d == GraveDay || d == SongDay || d == ChuseokDay || d == RiceDay || d == SaltDay || d == GimjangDay;
+    }
+
+    public static int PlanClosed(StoryState s, int today)
+    {
+        int day = today + 1;
+        while (RiteOn(s, day)) day++;
+        return s.autumn.closedDay = day;
+    }
+
+    public static bool ShopClosed(StoryState s, int day) => s != null && s.autumn.closedDay == day;
+
     public static string Broadcast(StoryState s, int day)
+    {
+        string rite = RiteBroadcast(s, day);
+        if (!ShopClosed(s, day)) return rite;
+        string shop = Loc.T("Happy Mart is closed today. The owner has gone to the sea. I repeat: to the sea!", "행복슈퍼 오늘 쉽니다. 주인이 바다에 갔습니다. 다시 말씀드립니다. 바다에 갔습니다!");
+        return rite == null ? shop : rite + " " + shop;
+    }
+
+    static string RiteBroadcast(StoryState s, int day)
     {
         if (!IsAutumn(s)) return null;
         AutumnState a = s.autumn;

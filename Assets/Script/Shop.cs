@@ -37,9 +37,19 @@ public class Shop : MonoBehaviour
     void Awake() { Current = this; }
     void OnDestroy() { if (Current == this) Current = null; }
 
+    // F-3b: 명숙 아주머니가 바다에 간 날
+    static bool ClosedToday()
+    {
+        DataManager d = DataManager.instance;
+        if (d == null || !Autumn.ShopClosed(d.story, d.Today)) return false;
+        HUD.Toast(Loc.T("\"Closed today.\" The shelves are tidy and the fridge hums to itself. Come back tomorrow.", "'오늘 쉽니다.' 선반은 가지런하고, 냉장고 혼자 웅웅거려요. 내일 다시 와요."), 3.5f);
+        return true;
+    }
+
     public static bool OpenNow()
     {
         if (Current == null || Current.shopPanel == null) return false;
+        if (ClosedToday()) return true;
         Current.shopPanel.SetActive(true);
         Current.ShowBuyPanel();
         return true;
@@ -60,6 +70,7 @@ public class Shop : MonoBehaviour
         bool talkFirst = Villager.InRange != null && Villager.InRange.villagerId == "myeong" && !shopPanel.activeSelf;   // 아주머니가 먼저 받음
         if (isPlayerInRange && !talkFirst && Input.GetKeyDown(KeyCode.E))
         {
+            if (!shopPanel.activeSelf && ClosedToday()) return;
             bool isActive = !shopPanel.activeSelf;
             shopPanel.SetActive(isActive);
             if (isActive) ShowBuyPanel();

@@ -446,9 +446,11 @@ public class DataManager : MonoBehaviour
     }
 
     // F-1: 이웃 이야기의 계절 (지금 계절, 체험판이면 겨울까지만)
+    int SeasonDayOf(int day) => day - story.seasonStartDay + 1;   // F-3b: 추석 뒤, 벼 벤 뒤에 열리는 이야기
     public void SyncNeighbors()
     {
         Neighbors.SeasonNow = CurrentSeason;
+        if (timeManager != null) Neighbors.SeasonDay = SeasonDayOf(Today);
         Neighbors.Cap = demoMode ? Season.Winter : Season.Autumn;
     }
 
@@ -752,6 +754,7 @@ public class DataManager : MonoBehaviour
         }
         story.season = (int)after;
         Autumn.Begin(story, newDay);                                          // F-3a
+        Neighbors.SeasonDay = SeasonDayOf(newDay);
         Neighbors.SeasonNow = after;                                          // F-1: 이웃 이야기도 계절을 따라 열림
         if ((int)after > story.highestSeason) story.highestSeason = (int)after;
         // 색 물결: 아침 요약을 닫으면 퍼짐 (계절이 바뀐 아침은 크게)

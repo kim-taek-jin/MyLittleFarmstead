@@ -10,6 +10,7 @@ using UnityEngine.SceneManagement;
 //  F7  엔딩 조건 맞추기 (주민 3명 색 회복 + 마음 95) → 집에서 자면 엔딩
 //  F8  이 목록 보기
 //  F9  대보름 밤 바로 시작 (오늘 = 대보름, 달집 다 쌓음, 저녁 7시) → 농장 남동쪽 논 달집에서 E (K-5 데모 끝 확인용)
+//  F10 (가을) 이웃 여섯을 모두 만나고 여름 이야기까지 마친 것으로 → 가을 이야기가 바로 열림 (F-3b)
 public class DevKeys : MonoBehaviour
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -74,6 +75,20 @@ public class DevKeys : MonoBehaviour
             data.UpdateAllUI();
             HUD.Toast("[DEV] Ending is ready. Go home and sleep (or wake up at home).", 4f);
         }
+        else if (Input.GetKeyDown(KeyCode.F10))
+        {
+            if (data.CurrentSeason < Season.Autumn) { HUD.Toast("[DEV] F10 works in autumn (press F1 first)."); return; }
+            foreach (VillagerDef v in VillagerDB.All)
+            {
+                VillagerProgress p = data.story.Get(v.id);
+                p.met = true;
+                int before = 0;
+                foreach (ChapterDef c in v.chapters) if (c.season < Season.Autumn) before++;
+                if (p.wishIndex < before) { p.wishIndex = before; p.invited = false; p.chore = 0; }
+                p.lastDay = Mathf.Min(p.lastDay, data.Today - Neighbors.Gap);
+            }
+            HUD.Toast("[DEV] The neighbours' autumn stories are open. Some wait for Chuseok (day 8+) or the harvest (day 13+).", 5f);
+        }
         else if (Input.GetKeyDown(KeyCode.F9))
         {
             RiteState r = data.story.rites;
@@ -86,7 +101,7 @@ public class DevKeys : MonoBehaviour
             HUD.Toast("[DEV] Daeboreum night: go to the moon house (south-east paddy) and press E. Sleep after the rite for the demo ending.", 6f);
         }
         else if (Input.GetKeyDown(KeyCode.F8))
-            HUD.Toast("[DEV] F1 next season  F2 +10 Heart  F3 next day  F4 items  F6 teleport  F7 ending ready  F9 Daeboreum night", 6f);
+            HUD.Toast("[DEV] F1 next season  F2 +10 Heart  F3 next day  F4 items  F6 teleport  F7 ending ready  F9 Daeboreum night  F10 autumn stories", 6f);
     }
 
     static void Reload()

@@ -175,7 +175,7 @@ def mill():
         'nameEn': 'the mill', 'nameKo': '방앗간',
         'entrance': [-5.8, 1.9], 'exit': [-5.8, 1.35],
         'furniture': [[14, 52, 48, 60], [58, 54, 76, 62], [10, 80, 41, 116], [104, 78, 152, 84]],
-        'anchors': {'keeper': [128, 46], 'steamer': [182, 66], 'pot': [170, 100], 'arrive': [207, 98]},
+        'anchors': {'keeper': [128, 46], 'steamer': [182, 66], 'millwheel': [64, 92], 'pot': [170, 100], 'arrive': [207, 98]},
     }
 
 

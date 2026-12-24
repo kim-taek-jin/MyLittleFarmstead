@@ -288,6 +288,9 @@ def main():
         exported['Items'].append(export('Items', name, canvas))
     for name, canvas in AU.world_sprites().items():
         exported['World'].append(export('World', name, canvas))
+    import autumnfolk as AF                                       # F-3b: the neighbours' last stories
+    for name, canvas in AF.world_sprites().items():
+        export('World', name, canvas)
     for name, canvas in AU.guest_sprites().items():
         exported['Villagers'].append(export('Villagers', name, canvas))
     exported['Player'].append(export('Player', 'player_sit', k3.player_sit()))

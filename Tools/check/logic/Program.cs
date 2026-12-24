@@ -92,6 +92,7 @@ static class Program
         Section("여름 이웃", SummerFolk);
         Section("여름 살림", SummerYard);
         Section("가을 절기", AutumnTests);
+        Section("가을 이웃", AutumnFolk);
         Section("절기", RiteTests);
         Section("소리 규칙", Sounds);
         Section("맵 파일", Maps);
@@ -179,7 +180,7 @@ static class Program
             {
                 ChapterDef c = v.chapters[i];
                 string w = $"주민 {v.id} 장 {i}";
-                LangFields(c, w, "spot", "needItem", "unlock", "favor");
+                LangFields(c, w, "spot", "needItem", "unlock", "favor", "guests");
                 if (!string.IsNullOrEmpty(c.needItem)) Check(ItemDB.Exists(c.needItem), w + " 새참 음식: " + c.needItem);
                 foreach (ItemStack r in c.rewardItems ?? new ItemStack[0]) Check(ItemDB.Exists(r.itemName) && r.count > 0, w + " 보상: " + r.itemName);
                 if (c.kind == ChapterKind.Pumasi) Check(c.steps != null && c.steps.Length > 0 && !string.IsNullOrEmpty(c.spot), w + " 품앗이 자리와 순서");
@@ -335,9 +336,9 @@ static class Program
             }
             // 여름을 처음부터 끝까지: 이틀 간격으로 열여덟 날 안에 다 넘길 수 있음
             var p = new VillagerProgress { id = v.id };
-            Neighbors.Meet(p); p.wishIndex = v.chapters.Length - sum.Length; p.lastDay = 39;
+            Neighbors.Meet(p); p.wishIndex = v.chapters.Count(c => c.season < Season.Summer); p.lastDay = 39;
             int day = 40;
-            while (!Neighbors.Restored(v, p) && day < 58)
+            while (Neighbors.Next(v, p).season == Season.Summer && day < 58)
             {
                 ChapterDef c = Neighbors.Next(v, p);
                 if (Neighbors.Ready(v, p, day))
@@ -355,7 +356,7 @@ static class Program
                 }
                 day++;
             }
-            Check(Neighbors.Restored(v, p) && Neighbors.Stage(v, p) == 3, "여름 안에 다 넘김: " + v.id);
+            Check(Neighbors.Next(v, p)?.season == Season.Autumn && Neighbors.WaitingForSeason(v, p), "여름 안에 여름 이야기를 다 넘김: " + v.id);
             for (int i = 0; i < 4; i++) Check(File.Exists($"{root}/Resources/PixelArt/Villagers/{v.id}_{i}.png") && File.Exists($"{root}/Resources/PixelArt/Villagers/{v.id}_sit_{i}.png"), $"주민 그림 {v.id} {i}");
         }
         var lake = new LakeState();
@@ -422,6 +423,73 @@ static class Program
         string album = File.ReadAllText(Path.Combine(scripts, "AlbumDB.cs")), scenes = File.ReadAllText(Path.Combine(scripts, "SummerScenes.cs"));
         foreach (string id in Summer.SharedPhotos(st, D(19)))
             Check(album.Contains($"\"rite\", \"{id}\", \"Photos/") && scenes.Contains($"Album.Report(\"rite\", \"{id}\")"), "앨범과 장면이 같은 사진: " + id);
+    }
+
+    // ---------------------------------------------------------------- F-3b: 이웃들의 마지막 이야기
+    static void AutumnFolk()
+    {
+        Season now0 = Neighbors.SeasonNow, cap0 = Neighbors.Cap; int sd0 = Neighbors.SeasonDay;
+        Neighbors.SeasonNow = Season.Autumn; Neighbors.Cap = Season.Autumn;
+        var st = new StoryState { season = 3, highestSeason = 3, seasonStartDay = 60 };
+        int D(int d) => Autumn.DateOf(st, d);
+        foreach (VillagerDef v in VillagerDB.All)
+        {
+            var au = v.chapters.Where(c => c.season == Season.Autumn).ToArray();
+            Check(au.Length == 2, "가을 장 수: " + v.id);
+            Check(v.chapters.Select(c => (int)c.season).SequenceEqual(v.chapters.Select(c => (int)c.season).OrderBy(x => x)), "장은 계절 순서대로 " + v.id);
+            Check(au.Last().heart >= 6f, "마지막 장은 마음이 크게 참 " + v.id);
+            foreach (ChapterDef c in au)
+            {
+                InLang(c.invite, "부탁 " + v.id); InLang(c.hint, "할 일 " + v.id);
+                foreach (string l in c.scene) InLang(l, "장면 " + v.id);
+                foreach (string g in c.guests) Check(File.Exists($"{root}/Resources/PixelArt/Villagers/{g}_3.png") && c.fromDay > Autumn.ChuseokDay, "손님은 추석 뒤에 " + g);
+                if (c.kind != ChapterKind.Pumasi) continue;
+                Check(c.steps.Length == 3, "품앗이 세 번 " + c.spot);
+                foreach (string l in c.steps) InLang(l, "품앗이 " + c.spot);
+                foreach (string suffix in new[] { "", "_on" }) Check(File.Exists($"{root}/Resources/PixelArt/World/chore_{c.spot}{suffix}.png"), "품앗이 그림 " + c.spot + suffix);
+                string key = c.spot == "forge" || c.spot == "postbike" ? c.spot + "_autumn" : c.spot;
+                var news = VillageBroadcast.Lines(new MorningNews { day = 6, before = Season.Autumn, after = Season.Autumn, helpWanted = key });
+                Check(news.Count > 2, "일손 방송이 있음 " + key); InLang(news[1], "일손 방송 " + key);
+            }
+            // 가을을 처음부터: 때가 되기 전엔 안 열리고, 20일 안에 다 넘길 수 있음
+            var p = new VillagerProgress { id = v.id };
+            Neighbors.Meet(p); p.wishIndex = v.chapters.Length - 2; p.lastDay = D(0);
+            int d = 1;
+            for (; d <= 20 && !Neighbors.Restored(v, p); d++)
+            {
+                Neighbors.SeasonDay = d;
+                ChapterDef c = Neighbors.Next(v, p);
+                if (d < c.fromDay) { Check(!Neighbors.Ready(v, p, D(d)) && Neighbors.WaitingForSeason(v, p), "아직 때가 아님 " + v.id); InLang(Neighbors.Status(v, p, D(d)), "일지 (기다림) " + v.id); continue; }
+                if (!Neighbors.Ready(v, p, D(d))) continue;
+                InLang(Neighbors.Status(v, p, D(d)), "일지 " + v.id);
+                if (c.kind == ChapterKind.Pumasi)
+                {
+                    st.villagers.Clear(); st.villagers.Add(p);
+                    string want = Neighbors.HelpWanted(st, VillagerDB.All, D(d));
+                    Check(want == (c.spot == "forge" || c.spot == "postbike" ? c.spot + "_autumn" : c.spot), "일손 찾기 " + want);
+                    p.invited = true;
+                    Check(Neighbors.CanChoreAt(v, p, D(d), 10, c.spot) && Neighbors.WaitingSomewhere(v, p, D(d), 10) == Neighbors.MeetThere.Contains(c.spot), "가을 품앗이 " + c.spot);
+                    while (!Neighbors.ChoreStep(v, p, D(d), c.spot, out _)) { }
+                }
+                Neighbors.Complete(p, D(d));
+            }
+            Check(Neighbors.Restored(v, p) && Neighbors.Stage(v, p) == 3 && d <= 18, $"김장 전에 다 넘길 수 있음: {v.id} ({d})");
+        }
+        // 함께 한 일이 남음
+        foreach (string k in new[] { "orchard", "millwheel", "sprout", "schoolbell", "sign" }) Check(File.Exists($"{root}/Resources/PixelArt/World/kept_{k}.png"), "남는 그림 " + k);
+        Check(File.Exists($"{root}/Resources/PixelArt/World/closed_sign.png") && File.Exists($"{root}/Resources/Audio/Sfx/school_bell.wav"), "쪽지와 종소리");
+        foreach (string k in new[] { "orchard_bench", "mill_running", "mina_sprout", "bell_up", "forge_sign", "closed_sign" }) Check(VillagerDB.All.Any(v => v.chapters.Any(c => c.unlock == k)), "해금하는 장이 있음 " + k);
+        // 행복슈퍼 쉬는 날은 절기를 피함
+        st.villagers.Clear(); st.Get("myeong").met = true;
+        for (int t = 1; t <= 22; t++)
+        {
+            int day = Autumn.PlanClosed(st, D(t));
+            Check(day > D(t) && !Autumn.RiteOn(st, day) && Autumn.ShopClosed(st, day) && !Autumn.ShopClosed(st, day + 1), "쉬는 날 " + t);
+            Check(Autumn.Away(st, "myeong", day, 12) && Autumn.Away(st, "myeong", day, 20) && !Autumn.Away(st, "myeong", day + 1, 7), "바다에 간 날엔 없음");
+        }
+        Check(Autumn.PlanClosed(st, D(5)) == D(8) && Autumn.PlanClosed(st, D(18)) == D(21), "추석과 김장은 피해서");
+        InLang(Autumn.Broadcast(st, D(21)), "쉬는 날 방송"); Check(Autumn.Broadcast(st, D(21)).Contains(Loc.Ko ? "행복슈퍼" : "Happy Mart"), "방송에 나옴");
+        Neighbors.SeasonNow = now0; Neighbors.Cap = cap0; Neighbors.SeasonDay = sd0;
     }
 
     static void AutumnTests()

@@ -84,6 +84,10 @@ for block_start in [m.end() for m in re.finditer(r'All\.Add\(new VillagerDef', S
               'favor': plain('favor', c), 'favorText': one('favorText', c)}
         m = re.search(r'season\s*=\s*Season\.(\w+)', c)                    # F-1: the season a chapter opens in
         ch['sn'] = ['Winter', 'Spring', 'Summer', 'Autumn'].index(m.group(1)) if m else 0
+        m = re.search(r'fromDay\s*=\s*(\d+)', c)                             # F-3b: opens on this day of its season
+        ch['from'] = int(m.group(1)) if m else 0
+        m = re.search(r'guests\s*=\s*new\s*\[\]\s*\{([^}]*)\}', c)
+        ch['guests'] = re.findall(r'"(\w+)"', m.group(1)) if m else []
         m = re.search(r'heart\s*=\s*([\d.]+)f', c)
         ch['heart'] = float(m.group(1)) if m else 0
         m = re.search(r'gold\s*=\s*(\d+)', c)

@@ -181,6 +181,10 @@ sfx('lark', lowpass(lark, 7000), 0.25, 0.35)
 
 # ---------------------------------------------------------------- write the effects
 os.makedirs(OUT, exist_ok=True)
+# F-3b: the old school bell, struck twice
+hand_bell = lambda: ring([(622, 1.0), (628, 0.6), (1244, 0.7), (1866, 0.45), (2610, 0.3), (3420, 0.16)], 2.6, 2.1, attack=0.002)
+sfx('school_bell', mix(hand_bell(), place(np.zeros(1), hand_bell() * 0.75, 0.95)), 0.5, 0.18)     # 댕, 댕
+
 for name, y in SFX.items():
     save_wav(os.path.join(OUT, name + '.wav'), y)
 
