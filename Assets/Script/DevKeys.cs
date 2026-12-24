@@ -29,6 +29,22 @@ public class DevKeys : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.F1))
         {
+            if (data.story.ending.partyDone)
+            {
+                // F-4b: 두 번째 겨울로, 그 안에서는 다음 일이 있는 날 아침으로
+                int next = 0;
+                if (SecondWinter.On(data.story))
+                {
+                    int d = SecondWinter.Day(data.story, data.Today);
+                    foreach (int n in new[] { SecondWinter.PrepFrom, SecondWinter.DongjiDay, SecondWinter.BuildFrom, SecondWinter.MoonDay }) if (n > d) { next = n; break; }
+                    if (next == 0) { HUD.Toast("[DEV] That was the last rite so far. Spring comes with F-4c."); return; }
+                    while (SecondWinter.Day(data.story, data.Today) < next) data.DevEndDay();
+                }
+                else for (int i = 0; i < 3 && !SecondWinter.On(data.story); i++) data.DevEndDay();
+                HUD.Toast($"[DEV] Second winter, day {SecondWinter.Day(data.story, data.Today)}.");
+                Reload();
+                return;
+            }
             // F-0: 지금 계절을 마친 것으로 하고 하루를 넘김 → 아침에 다음 계절 (겨울은 대보름을 지낸 것으로)
             if (data.CurrentSeason >= Season.Autumn)
             {
@@ -99,6 +115,7 @@ public class DevKeys : MonoBehaviour
         }
         else if (Input.GetKeyDown(KeyCode.F9))
         {
+            if (SecondWinter.On(data.story)) { HUD.Toast("[DEV] In the second winter, use F1 to reach Daeboreum (day 10).", 4f); return; }
             RiteState r = data.story.rites;
             r.Ensure();
             r.boreumDay = data.Today;

@@ -107,7 +107,8 @@ public class VillageSpots : MonoBehaviour
             marketTomorrow = MarketState.IsMarketDay(day + 1),
             snowing = data.snowing,
             raining = data.raining,
-            boreumIn = data.CurrentSeason == Season.Winter && Rites.Scheduled(data.story.rites) ? Mathf.Max(-1, data.story.rites.boreumDay - day) : -1,
+            boreumIn = data.CurrentSeason == Season.Winter && Rites.Scheduled(data.story.rites) ? Mathf.Max(-1, data.story.rites.boreumDay - day)
+                     : SecondWinter.On(data.story) && !data.story.second.moonDone ? Mathf.Max(-1, SecondWinter.DateOf(data.story, SecondWinter.MoonDay) - day) : -1,
             samjitIn = Spring.IsSpring(data.story) && !data.story.spring.samjitDone ? Spring.SamjitDay - Spring.Day(data.story, day) : -1,
             monaegiIn = Spring.IsSpring(data.story) && !data.story.spring.monaegiDone ? Mathf.Max(0, Spring.MonaegiDay - Spring.Day(data.story, day)) : -1,
             danoIn = Summer.IsSummer(data.story) && !data.story.summer.danoDone ? Mathf.Max(-1, Summer.DanoDay - Summer.Day(data.story, day)) : -1,

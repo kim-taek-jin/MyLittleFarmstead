@@ -95,6 +95,7 @@ static class Program
         Section("가을 이웃", AutumnFolk);
         Section("가을 살림", AutumnYard);
         Section("엔딩과 집들이", EndingTests);
+        Section("두 번째 겨울", SecondWinterTests);
         Section("절기", RiteTests);
         Section("소리 규칙", Sounds);
         Section("맵 파일", Maps);
@@ -495,6 +496,79 @@ static class Program
     }
 
     // ---------------------------------------------------------------- F-4a: 답장, 한 해가 두고 간 것, 집들이, 크레딧
+    static void SecondWinterTests()
+    {
+        // 계절 되돌리기: 집들이 다음 날 정해지고, 그다음 아침에 겨울
+        StoryState New() { var x = new StoryState { season = 3, highestSeason = 3, seasonStartDay = 60 }; Autumn.Begin(x, 60); x.autumn.gimjangDone = true; x.rites.boreumDone = true; x.rites.boreumDay = 12; x.rites.lit = true;
+                           foreach (VillagerDef v in VillagerDB.All) x.Get(v.id).met = true; return x; }
+        var s = New();
+        for (int d = 80; d < 120; d++) Check(!SecondWinter.Turn(s, d) && s.season == 3, "집들이 전에는 가을 그대로");
+        s.ending.partyDone = true;
+        Check(!SecondWinter.Turn(s, 121) && s.second.due == 122 && s.season == 3 && !SecondWinter.On(s), "다음 날엔 예고만");
+        InLang(SecondWinter.Broadcast(s, 121), "방송: 첫눈 예고"); InLang(SecondWinter.NextText(s, 121), "일지: 예고");
+        s.autumn.peppers = 6; s.autumn.matOut = true;
+        Check(SecondWinter.Turn(s, 122) && s.season == 0 && s.seasonStartDay == 122 && s.highestSeason == 3 && SecondWinter.On(s) && !SecondWinter.Turn(s, 123), "겨울이 돌아옴 (한 번만)");
+        Check(SecondWinter.TakeChilies(s) == 3 && SecondWinter.TakeChilies(s) == 0, "멍석의 고추는 고춧가루로");
+        int D(int d) => SecondWinter.DateOf(s, d);
+        for (int d = 1; d <= 60; d++) Check(SeasonPacing.Next(Season.Winter, s, D(d), Season.Autumn) == Season.Winter, "두 번째 겨울은 이어짐");
+        // 첫해 의식은 다시 열리지 않고, 기록은 남음
+        for (int d = 1; d <= 14; d++) for (int h = 6; h < 24; h++)
+            Check(!Rites.CanPrep(s.rites, D(d), h) && !Rites.Night(s.rites, D(d), h) && Rites.Broadcast(s.rites, D(d)) == null, "첫해 의식은 조용함");
+        // 마음과 이웃 이야기는 끝까지 열려 있음
+        Check(SecondWinter.Pace(s) == Season.Autumn && SeasonPacing.Top(SecondWinter.Pace(s)) == 100f && SecondWinter.Pace(new StoryState()) == Season.Winter, "마음은 떨어지지 않음");
+        Season sn = Neighbors.SeasonNow; int sd = Neighbors.SeasonDay; Neighbors.SeasonNow = SecondWinter.Pace(s); Neighbors.SeasonDay = 99;
+        Check(VillagerDB.All.All(v => v.chapters.All(c => !Neighbors.NotYet(c))), "못 본 이야기가 잠기지 않음"); Neighbors.SeasonNow = sn; Neighbors.SeasonDay = sd;
+        Check(SecondWinter.ForcedSnow(s, D(1)) == true && SecondWinter.ForcedSnow(s, D(5)) == false && SecondWinter.ForcedSnow(s, D(10)) == false && SecondWinter.ForcedSnow(s, D(2)) == null && SecondWinter.ForcedSnow(New(), 90) == null, "첫눈 날은 눈");
+        // 첫눈
+        Check(!SecondWinter.SnowNow(s, D(1), 6) && SecondWinter.SnowNow(s, D(1), 7) && !SecondWinter.SnowNow(s, D(1), 18) && !SecondWinter.SnowNow(s, D(2), 9), "첫눈 시간");
+        Check(!SecondWinter.Dyed(s) && SecondWinter.Away(s, "mina", D(1), 9, false) && !SecondWinter.Away(s, "rosa", D(1), 9, false), "미나만 골목에"); s.summer.dyeDay = 40; s.summer.dyeWish = "sleep"; Check(SecondWinter.Dyed(s), "물들인 해");
+        Check(!SecondWinter.Roll(s.second) && SecondWinter.Snowman(s) == null, "말을 걸기 전엔 안 굴림"); s.second.snowTalked = true;
+        Check(!SecondWinter.Roll(s.second) && SecondWinter.Snowman(s) == "snowman_0" && !SecondWinter.Roll(s.second) && SecondWinter.Roll(s.second) && SecondWinter.Snowman(s) == "snowman_2" && !SecondWinter.Roll(s.second), "세 번이면 눈사람");
+        Check(SecondWinter.Morning(s, D(2)) == null, "만들었으면 아침은 조용");
+        // 동지
+        Check(!SecondWinter.PotOut(s, D(2)) && SecondWinter.CanPrep(s, D(3), 9) && !SecondWinter.CanPrep(s, D(3), 21) && !SecondWinter.ServeNow(s, D(4), 17) && SecondWinter.ServeNow(s, D(5), 16) && !SecondWinter.ServeNow(s, D(5), 21), "솥과 시간");
+        Check(!SecondWinter.Prep(s.second) && !SecondWinter.Prep(s.second) && SecondWinter.Prep(s.second) && !SecondWinter.CanPrep(s, D(4), 9), "세 번 거들기");
+        InLang(SecondWinter.MemoryAsk(s), "떠오름 (작년 없음)"); foreach (string m in Rites.MemoryIds) { s.rites.dongjiMemory = m; InLang(SecondWinter.MemoryAsk(s), "떠오름 " + m); Check(SecondWinter.MemoryAsk(s).Contains(Rites.MemoryText(m)), "작년 기억을 꺼냄"); }
+        Check(VillagerDB.All.All(v => SecondWinter.Away(s, v.id, D(5), 17, false)) && SecondWinter.ExtraBowl(s, D(5)) == null, "다들 마당에");
+        s.second.dongjiDone = true; Check(SecondWinter.ExtraBowl(s, D(5)) == "extra_bowl" && SecondWinter.ExtraBowl(s, D(6)) == "extra_bowl_empty" && SecondWinter.ExtraBowl(s, D(7)) == null && !SecondWinter.SharesPorridge(s, D(6)), "한 그릇 더");
+        InLang(SecondWinter.Morning(s, D(6)), "아침: 빈 그릇"); Check(SecondWinter.Morning(s, D(7)) == null, "하루만");
+        // 대보름: 할 때까지 매일 저녁
+        Check(!SecondWinter.CanBuild(s, D(7), false) && SecondWinter.CanBuild(s, D(8), false) && SecondWinter.Daljip(s, D(7), 12, false, 0) == null && SecondWinter.Daljip(s, D(8), 12, false, 0) == "daljip_frame", "달집은 이틀 전부터");
+        Check(SecondWinter.AddWood(s.second, 2, false) == 2 && SecondWinter.AddWood(s.second, 9, false) == 3 && SecondWinter.Built(s, false) && SecondWinter.AddWood(s.second, 9, false) == 0 && SecondWinter.Daljip(s, D(9), 12, false, 0) == "daljip_built", "나무 다섯");
+        Check(SecondWinter.BureomTime(s, D(10), 9) && !SecondWinter.BureomTime(s, D(10), 18) && !SecondWinter.Night(s, D(9), 20) && SecondWinter.Night(s, D(10), 19) && SecondWinter.Gathering(s, D(25), 20, false), "대보름 밤은 기다려 줌");
+        foreach (string w in Rites.WishIds) { s.rites.wish = w; InLang(SecondWinter.LastWish(s), "작년 소원 " + w); InLang(SecondWinter.LastWishAnswer(s), "대답 " + w); }
+        s.rites.wish = null; InLang(SecondWinter.LastWish(s), "작년 소원 없음"); Check(SecondWinter.LastWishAnswer(s) == null, "안 썼으면 대답도 없음");
+        InLang(SecondWinter.NextText(s, D(9)), "일지"); InLang(SecondWinter.NextText(s, D(12)), "일지: 기다림");
+        SecondWinter.Finish(s.second, D(12));
+        Check(SecondWinter.ByTheFire(s, D(12), 22) && SecondWinter.Away(s, "rosa", D(12), 22, false) && !SecondWinter.ByTheFire(s, D(13), 22), "그날 밤엔 불가에 남음");
+        Check(!SecondWinter.Night(s, D(12), 20) && SecondWinter.Daljip(s, D(12), 20, false, 1) == "daljip_fire_1" && SecondWinter.Daljip(s, D(13), 20, false, 1) == "daljip_ash" && SecondWinter.Broadcast(s, D(14)) == null, "한 번만"); InLang(SecondWinter.NextText(s, D(13)), "일지: 끝");
+        // 놓쳐도 벌 없음
+        var m2 = New(); m2.ending.partyDone = true; m2.second.due = 90; SecondWinter.Turn(m2, 90);
+        Check(SecondWinter.Morning(m2, 91) != null && m2.second.snowDone && SecondWinter.Snowman(m2) == "snowman_2" && SecondWinter.Morning(m2, 92) == null, "미나 혼자 만든 눈사람");
+        Check(SecondWinter.SharesPorridge(m2, 95) && SecondWinter.Morning(m2, 95) != null && m2.second.dongjiDone && !SecondWinter.SharesPorridge(m2, 96) && SecondWinter.ExtraBowl(m2, 95) == null, "놓친 동지엔 한 그릇이 남음");
+        Check(SecondWinter.SharedPhotos(m2, 96).Count == 2 && SecondWinter.SharedPhotos(s, 200).Count == 0, "놓친 사진은 나눠 줌");
+        foreach (int d in new[] { 1, 3, 5, 8, 10, 12 }) { var b = New(); b.ending.partyDone = true; b.second.due = 90; SecondWinter.Turn(b, 90); InLang(SecondWinter.Broadcast(b, 89 + d), "방송 " + d); }
+        // 앨범: 한 해 더
+        string albumSrc = File.ReadAllText($"{root}/Script/AlbumDB.cs");
+        foreach (string id in new[] { "snow", "dongji", "moon" })
+        {
+            InLang(SecondWinterText.T("a_" + id), "사진 " + id); InLang(SecondWinterText.T("ah_" + id), "사진 힌트 " + id);
+            Check(File.Exists($"{root}/Resources/PixelArt/Photos/y_{id}.png") && albumSrc.Contains($"AddSecond(\"y_{id}\", \"{id}2\")"), "사진 그림 " + id);
+        }
+        // 글: 빠진 것이 없는지
+        var keys = new System.Collections.Generic.List<string> { "s_mina", "s_nail", "s_left", "s_plain", "s_half", "s_go", "s_name", "s_look", "roll1", "roll2", "roll3", "h_snow", "h_roll", "h_pot0", "h_pot1", "h_pot2", "h_serve", "p1", "p2", "p3", "m_after",
+            "v_help", "v_extra", "v_title", "v_card", "v_heart", "v_diary", "bowl_full", "bowl_empty", "h_night", "h_ash", "built1", "built2", "n1", "n2", "n_heart", "g1", "g2", "g_ask", "view", "b_ask", "y_ask", "e_mayor", "e_heart", "title", "arrive", "a_page", "s_heart", "s_diary" };
+        foreach (VillagerDef v in VillagerDB.All) { keys.Add("v_" + v.id); keys.Add($"i_{v.id}_0"); keys.Add($"i_{v.id}_1"); }
+        foreach (string w in Summer.WishIds) keys.Add("w_" + w);
+        foreach (string w in SecondWinter.Memories) { keys.Add("m_" + w); keys.Add("d_" + w); }
+        foreach (string w in SecondWinter.Shouts) { keys.Add("g_" + w); keys.Add("ga_" + w); }
+        foreach (string w in SecondWinter.Burns) { keys.Add("b_" + w); keys.Add("ba_" + w); }
+        foreach (string w in SecondWinter.Wishes) { keys.Add("y_" + w); keys.Add("ya_" + w); }
+        foreach (string k in keys) { Check(SecondWinterText.T(k) != "" && !SecondWinterText.T(k).Contains("{0}"), "글 있음 " + k); InLang(SecondWinterText.T(k), "글 " + k); }
+        foreach (string k in new[] { "chilies", "next_due", "next_dongji", "next_moon", "h_ready", "h_build", "no_wood", "stack", "h_wait", "l_ask", "m_ask_last", "e_diary" }) Check(SecondWinterText.T(k).Contains("{0}") && SecondWinterText.T(k, 7).Contains("7"), "빈칸 " + k);
+        foreach (string f in new[] { "snowman_0", "snowman_1", "snowman_2", "dongji_table", "extra_bowl", "extra_bowl_empty" }) Check(File.Exists($"{root}/Resources/PixelArt/World/{f}.png"), "그림 " + f);
+        var old = New(); old.second = null; Check(!SecondWinter.On(old) && SecondWinter.Broadcast(old, 90) == null && SecondWinter.NextText(old, 90) == null, "예전 저장"); SecondWinter.Migrate(old); Check(old.second != null, "예전 저장 채움");
+    }
     static void EndingTests()
     {
         StoryState New() { var x = new StoryState { season = 3, seasonStartDay = 60 }; Autumn.Begin(x, 60); return x; }

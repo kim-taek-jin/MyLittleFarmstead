@@ -52,7 +52,7 @@ public class LockedExit : MonoBehaviour
         {
             DataManager data = DataManager.instance;
             if (data == null || !System.Enum.TryParse(exit.locked, out Season needed)) return false;
-            return data.CurrentSeason >= needed;
+            return data.CurrentSeason >= needed || data.story.highestSeason >= (int)needed;   // F-4b: 겨울이 다시 와도
         }
     }
 

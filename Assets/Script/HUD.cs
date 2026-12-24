@@ -226,7 +226,7 @@ public class HUD : MonoBehaviour
             return;
         }
         DataManager data = DataManager.instance;
-        hud.albumPage = data != null ? data.story.season : 0;
+        hud.albumPage = data == null ? 0 : SecondWinter.On(data.story) ? 4 : data.story.season;
         hud.albumPanel.SetActive(true);
         hud.albumOpenedFrame = Time.frameCount;
         hud.DrawAlbum();
@@ -237,13 +237,15 @@ public class HUD : MonoBehaviour
         DataManager data = DataManager.instance;
         if (data == null) return;
         StoryState story = data.story;
-        Season page = (Season)albumPage;
-        bool reached = albumPage <= story.season || albumPage <= story.highestSeason;
-        var photos = AlbumDB.ForSeason(page);
+        bool extra = albumPage == 4;                               // F-4b: 한 해 더
+        Season page = extra ? Season.Winter : (Season)albumPage;
+        bool reached = extra || albumPage <= story.season || albumPage <= story.highestSeason;
+        var photos = extra ? AlbumDB.Second : AlbumDB.ForSeason(page);
 
         albumTitle.text = $"<color={SeasonSystem.Color(page)}>{SeasonSystem.Name(page)}</color>   <size=26>{Album.Count(story, page)}/{AlbumDB.PerSeason}</size>";
+        if (extra) albumTitle.text = $"<color=#ffd84a>{SecondWinterText.T("a_page")}</color>   <size=26>{Album.SecondCount(story)}/{photos.Count}</size>";
         albumFooter.text = reached
-            ? Loc.T($"[<-] [->] Season    [P] Close        Total {Album.Total(story)}/{AlbumDB.All.Count}", $"[<-] [->] 계절    [P] 닫기        모두 {Album.Total(story)}/{AlbumDB.All.Count}")
+            ? Loc.T($"[<-] [->] Season    [P] Close        Total {Album.Total(story)}/{AlbumDB.YearCount}", $"[<-] [->] 계절    [P] 닫기        모두 {Album.Total(story)}/{AlbumDB.YearCount}")
             : Loc.T("This season hasn't come yet. Keep living well.    [<-] [->]  [P]", "아직 오지 않은 계절이에요. 잘 지내다 보면 와요.    [<-] [->]  [P]");
 
         for (int i = 0; i < 6; i++)
@@ -254,18 +256,21 @@ public class HUD : MonoBehaviour
             albumPhotos[i].enabled = p != null && albumPhotos[i].sprite != null;
             albumPhotos[i].color = taken ? Color.white : new Color(0.16f, 0.15f, 0.17f, 1f);   // 못 찍은 사진은 실루엣
             albumFrames[i].color = taken ? Color.white : new Color(0.72f, 0.7f, 0.68f, 1f);
+            albumFrames[i].enabled = p != null;
             if (p == null) albumCaptions[i].text = "";
             else if (taken) albumCaptions[i].text = $"<b>{p.title}</b>";
             else albumCaptions[i].text = reached ? $"???\n<size=18><color=#7a6a5a>{p.hint}</color></size>" : "???";
         }
     }
 
+    static int AlbumPages => DataManager.instance != null && SecondWinter.On(DataManager.instance.story) ? 5 : 4;
+
     void UpdateAlbum()
     {
         if (!AlbumOpen || Time.frameCount == albumOpenedFrame) return;
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) { albumPanel.SetActive(false); return; }
-        if (Input.GetKeyDown(KeyCode.LeftArrow)) { albumPage = (albumPage + 3) % 4; DrawAlbum(); }
-        if (Input.GetKeyDown(KeyCode.RightArrow)) { albumPage = (albumPage + 1) % 4; DrawAlbum(); }
+        if (Input.GetKeyDown(KeyCode.LeftArrow)) { albumPage = (albumPage + AlbumPages - 1) % AlbumPages; DrawAlbum(); }
+        if (Input.GetKeyDown(KeyCode.RightArrow)) { albumPage = (albumPage + 1) % AlbumPages; DrawAlbum(); }
     }
 
     static void Place(RectTransform rect, float x, float y, float w, float h)

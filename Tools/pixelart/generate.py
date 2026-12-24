@@ -399,6 +399,12 @@ def main():
     for name, img in HY.photos(OUT).items():
         exported['Photos'].append(export_image('Photos', name, img))
 
+    import secondwinter as SW                                      # F-4b: snowman, the solstice table, three more photos
+    for name, canvas in SW.world_sprites().items():
+        exported['World'].append(export('World', name, canvas))
+    for name, img in SW.photos(OUT).items():
+        exported['Photos'].append(export_image('Photos', name, img))
+
     # folder metas (Resources/, Resources/PixelArt/, groups)
     for p in [os.path.join(ROOT, 'Assets', 'Resources'), OUT] + [os.path.join(OUT, g) for g in exported]:
         write_folder_meta(p)

@@ -24,7 +24,7 @@ const paceTop = s => s >= 3 ? 100 : THRESH[s + 1];
 const paceScale = (s, h) => PACE.gain * Math.max(PACE.minRoom, Math.min(1, (paceTop(s) - h) / (paceTop(s) - THRESH[s])));
 const color01 = h => Math.max(0, Math.min(1, (h - 10) / 90));
 const seasonDays = () => G.day - (G.story.seasonStart || 1);
-const seasonClosed = (s, day) => s === 0 ? !!(G.story.rites && G.story.rites.boreumDone) : s === 1 ? !!(G.story.spring && G.story.spring.monaegiDone) : s === 2 ? !!(G.story.summer && G.story.summer.boknalDone) : !!(G.story.autumn && G.story.autumn.gimjangDone);   // F-1: spring closes on the rice planting
+const seasonClosed = (s, day) => s === 0 ? !!(G.story.rites && G.story.rites.boreumDone) && !w2On() : s === 1 ? !!(G.story.spring && G.story.spring.monaegiDone) : s === 2 ? !!(G.story.summer && G.story.summer.boknalDone) : !!(G.story.autumn && G.story.autumn.gimjangDone);   // F-1: spring closes on the rice planting
 const ARRIVAL = [
   'The world is quiet and gray.',
   'The snow is melting. Little green shoots push through the ground. You can finally breathe again.',
@@ -1195,8 +1195,11 @@ const PHOTOS = [
   [3, 'a_rice', 'What We Planted', 'Cut the rice in the big paddy.', 'rite', 'rice_cut', 'Photos/a_rice'],
   [3, 'a_tteok', 'Never an Empty Plate', 'Take new-rice tteok to a neighbor.', 'rite', 'tteok', 'Photos/a_tteok'],
   [3, 'a_gimjang', 'Red Gloves', 'Make kimjang kimchi in your own yard.', 'rite', 'gimjang', 'Photos/a_gimjang'],
+  [4, 'y_snow', 'Facing the Bus Stop', 'Go out to Mina on the day of the first snow.', 'rite', 'snow2', 'Photos/y_snow'],   // F-4b: one more year
+  [4, 'y_dongji', 'One More Bowl', 'Serve the solstice porridge in your own yard.', 'rite', 'dongji2', 'Photos/y_dongji'],
+  [4, 'y_moon', 'You Say When', 'Light the moon house in the second winter.', 'rite', 'moon2', 'Photos/y_moon'],
 ].map(p => ({ season: p[0], id: p[1], title: p[2], hint: p[3], evt: p[4], arg: p[5], sprite: p[6] }));
-const photoTotal = () => PHOTOS.filter(p => S().photos.includes(p.id)).length;   // old saves may still hold photos that were replaced
+const photoTotal = () => PHOTOS.filter(p => p.season < 4 && S().photos.includes(p.id)).length;   // old saves may still hold photos that were replaced
 
 // ------------------------------------------------------------------ scenes
 // the expanded farm (Assets/Resources/Maps/farm.json, inlined by build.py): one glyph per tile, 1 tile = 1 unit = 32 px
@@ -1300,7 +1303,7 @@ function villageRumor() {
   if (G.raining) u.push('"Rain again. The creek\'ll be up by evening, mind the stepping stones."');
   if (isMarketDay(d)) u.push('"Market day, so the morning bus was packed. Grandmas with sacks to the ceiling."');
   if (isMarketDay(d + 1)) u.push('"Market\'s tomorrow, isn\'t it? They say the puffed-rice man\'s coming."');
-  const bIn = s === 0 && boreumSched() ? Math.max(-1, Rt().boreumDay - d) : -1;
+  const bIn = s === 0 && boreumSched() ? Math.max(-1, Rt().boreumDay - d) : w2On() && !W2().moonDone ? Math.max(-1, w2Date(W2R.moon) - d) : -1;
   if (bIn >= 0 && bIn <= 3) u.push(bIn === 0 ? '"Full moon tonight. Have you cracked your nuts yet? Keeps the boils away all year."' : `"Daeboreum's in ${bIn} day(s). Somebody's got to stack the moon house."`);
   const sIn = isSpring() && !Sp().samjitDone ? SPR.samjit - springDay(d) : -1;
   if (sIn >= 0 && sIn <= 2) u.push('"Samjitnal\'s coming. The azaleas up the back hill are just right for hwajeon."');
@@ -1486,7 +1489,7 @@ function box(x, y, w, h, fill = 'rgba(20,14,11,0.86)', border = '#c89552') {
 // ------------------------------------------------------------------ album / heart / kindness
 function report(evt, arg = null) {
   for (const p of PHOTOS) {
-    if (p.evt !== evt || p.season > S().season || S().photos.includes(p.id)) continue;
+    if (p.evt !== evt || p.season > (w2On() ? 4 : Math.max(S().season, S().highest || 0)) || S().photos.includes(p.id)) continue;
     if (p.arg && p.arg !== arg) continue;
     S().photos.push(p.id);
     const have = PHOTOS.filter(q => q.season === p.season && S().photos.includes(q.id)).length;
@@ -1495,8 +1498,8 @@ function report(evt, arg = null) {
   }
 }
 function changeHeart(a, reason) {
-  if (a > 0) a *= paceScale(S().season, G.heart);   // F-0: the heart fills one season's band at a time, slower near its top
-  const before = G.heart; G.heart = Math.max(0, Math.min(Math.max(before, paceTop(S().season)), G.heart + a));
+  if (a > 0) a *= paceScale(w2On() ? 3 : S().season, G.heart);   // F-0: the heart fills one season's band at a time, slower near its top
+  const before = G.heart; G.heart = Math.max(0, Math.min(Math.max(before, paceTop(w2On() ? 3 : S().season)), G.heart + a));
   if (a >= 2 && G.heart > before && reason) requestWave(false);
   if (reason && Math.abs(a) >= 0.5) toast((a > 0 ? '[#ff8fb1]♥[/]  ' : '[#9aa4c0]♡[/]  ') + reason);
   for (const [m, t] of [[30, 'Color returns...\n\nThe gray haze of the city is starting to lift.'], [50, 'Breathing again\n\nYou notice the smell of the soil and the sound of the wind.'], [75, 'Warm days\n\nThe village feels like home now.'], [100, 'Happiness rebuilt\n\nThe world is full of color again.']]) {
@@ -1976,7 +1979,7 @@ const isEvening = h => h >= 18 && h < 22, isDay = h => h >= 6 && h < 18;
 const vRestored = v => villagerProgress(v.id).wish >= v.chapters.length;
 const vNext = v => vRestored(v) ? null : v.chapters[villagerProgress(v.id).wish];
 const vReady = v => { const p = villagerProgress(v.id); return p.met && !vRestored(v) && G.day >= p.lastDay + 2 && !vNotYet(vNext(v)); };
-const vNotYet = c => (c.sn || 0) > S().season || (c.sn || 0) === S().season && (c.from || 0) > G.day - (G.story.seasonStart || 1) + 1;   // F-3b: after Chuseok, after the harvest   // F-1: chapters open by season
+const vNotYet = c => !w2On() && ((c.sn || 0) > S().season || (c.sn || 0) === S().season && (c.from || 0) > G.day - (G.story.seasonStart || 1) + 1);   // F-3b: after Chuseok, after the harvest   // F-1: chapters open by season
 const vStage = v => { const n = v.chapters.length; return n ? Math.min(3, Math.round(3 * Math.min(villagerProgress(v.id).wish, n) / n)) : 0; };
 const sittingOut = v => !!v.ex && isEvening(G.hour);
 // F-2b: Hangyeol arrives in summer and spends evenings by the reservoir; whoever asked for help waits at the spot (moves only while off screen)
@@ -1998,7 +2001,7 @@ function hasBubble(v) {
   if (sittingOut(v)) return S().masilDay !== G.day && vNext(v)?.kind === 'Masil' && vReady(v);
   const c = vNext(v); return !!c && c.kind !== 'Masil' && vReady(v) && !(needsInvite(c) && p.invited);
 }
-function idleLine(v) { v.idle = (v.idle || 0) + 1; const pool = vRestored(v) ? v.color : v.gray; return v.idle % 2 === 1 ? v.season[S().season] : pool[v.idle % pool.length]; }
+function idleLine(v) { v.idle = (v.idle || 0) + 1; const pool = vRestored(v) ? v.color : v.gray; return v.idle % 2 === 1 ? (w2On() ? WT[`i_${v.id}_${(v.idle >> 1) % 2}`] : v.season[S().season]) : pool[v.idle % pool.length]; }
 function invite(v, c) {
   const p = villagerProgress(v.id), lines = [c.invite];
   if (needsInvite(c)) p.invited = true;
@@ -2127,12 +2130,12 @@ function Rt() { const r = G.story.rites || (G.story.rites = {}); return Object.a
 const RITE = { dongji: 7, prepFrom: 5, steps: 3, bowls: 5, earliest: 12, notice: 2, scheduleFrom: 9 };
 const POT_AT = roomAnchor('mill', 'pot', [-7.6, -0.55]), GATE_AT = [2.0, -2.55], DALJIP = ANCHOR('daljip', 18.5, -9.4);
 const woodNeed = () => unlocked('favor_hands') ? 3 : 5;
-const boreumSched = () => Rt().boreumDay >= 0 && !Rt().boreumDone;
+const boreumSched = () => !w2On() && Rt().boreumDay >= 0 && !Rt().boreumDone;
 const daljipBuilt = () => Rt().daljipWood >= woodNeed();
 const boreumNight = () => boreumSched() && G.day >= Rt().boreumDay && G.hour >= 19;
 const gathering = () => boreumNight() && daljipBuilt();
-const dongjiWindow = () => S().season === 0 && G.day >= RITE.prepFrom && G.day <= RITE.dongji;
-const canDeliver = who => G.day === RITE.dongji && Rt().dongjiPot && !Rt().dongjiDone && !Rt().dongjiDelivered.includes(who);
+const dongjiWindow = () => !w2On() && S().season === 0 && G.day >= RITE.prepFrom && G.day <= RITE.dongji;
+const canDeliver = who => !w2On() && G.day === RITE.dongji && Rt().dongjiPot && !Rt().dongjiDone && !Rt().dongjiDelivered.includes(who);
 const MEMORY = { dinner: ['Convenience-store dinners, eaten alone', 'Rolling rice balls, I remembered all those dinners eaten alone. Tonight I ate with someone.'],
   train: ['The last train home', "Rolling rice balls, I remembered the last train home. I won't need to run for it anymore."],
   office: ['Office lights that never went off', 'Rolling rice balls, I remembered the office lights that never went off. Here, the lights go out at night.'] };
@@ -2147,6 +2150,7 @@ const vName = id => VILLAGERS.find(v => v.id === id).name, vFace = id => `Villag
 const wishKept = (w, f) => w === 'sleep' ? f.onTime && !f.passedOut : w === 'laugh' ? !!f.masil : w === 'eat' ? f.meals >= 1 : w === 'rest' ? !!f.rested : false;
 function choose(title, options, pick) { panel = { kind: 'choice', title, options, pick }; }
 function riteBroadcast(day) {
+  if (w2On()) return w2Broadcast(day);
   const r = Rt();
   if (!r.dongjiDone && day === RITE.prepFrom) return 'The winter solstice is the day after tomorrow. Grandma Boksun is making red bean porridge at the mill. Lend a hand sorting beans, eh?';
   if (!r.dongjiDone && day === RITE.dongji) return "Today is the winter solstice. Share a bowl of red bean porridge, and don't forget to scatter beans at your gate.";
@@ -2158,6 +2162,7 @@ function riteBroadcast(day) {
   return left < 0 ? 'The moon house is still standing. Come down to the paddy this evening, even if it\'s a day late.' : null;
 }
 function riteTalk(v) {
+  if (w2On()) return w2Talk(v);   // F-4b
   const r = Rt();
   if (v.id === 'rosa' && G.day === RITE.dongji && r.dongjiPrep >= RITE.steps && !r.dongjiPot && !r.dongjiDone) { takePot(); return true; }
   if (canDeliver(v.id) && has('Red Bean Porridge')) {
@@ -2241,12 +2246,14 @@ function wishChoice() {
   });
 }
 function riteNear() {
+  if (w2On()) return null;
   if (G.scene === 'market' && dongjiWindow() && !Rt().dongjiDone && near(POT_AT[0], POT_AT[1] + 0.3, 1.5)) return 'pot';
   if (G.scene === 'farm' && canDeliver('gate') && has('Red Bean Porridge') && near(GATE_AT[0], GATE_AT[1] + 0.3, 1.5)) return 'gate';
-  if (G.scene === 'farm' && (boreumSched() && G.day >= Rt().boreumDay - RITE.notice || Rt().boreumDone && S().season === 0) && near(DALJIP[0], DALJIP[1] - 0.2, 1.6)) return 'daljip';
+  if (G.scene === 'farm' && (boreumSched() && G.day >= Rt().boreumDay - RITE.notice || Rt().boreumDone && S().season === 0 && !w2On()) && near(DALJIP[0], DALJIP[1] - 0.2, 1.6)) return 'daljip';
   return null;
 }
 function ritePrompt() {
+  { const k = w2Near(); if (k) return w2Hint(k); }
   const n = riteNear(), r = Rt(); if (!n) return null;
   if (n === 'pot') return r.dongjiPrep < RITE.steps ? `[E] Help with the porridge (${r.dongjiPrep}/${RITE.steps})` : G.day === RITE.dongji && !r.dongjiPot ? '[E] Take the porridge' : 'Red bean porridge pot';
   if (n === 'gate') return '[E] Scatter red beans at the gate';
@@ -2285,6 +2292,243 @@ function drawDemoEnd() {
   hit(0, 0, CW, CH, () => { if (panel.page < 3) panel.page++; });
 }
 
+// ------------------------------------------------------------------ F-4b: the second winter (SecondWinter.cs, SecondWinterScenes.cs)
+const WT = {
+  title: "Winter again",
+  arrive: "Snow fell in the night. The first of the year.\nThe colors stayed. Even under the snow, you know which roof is whose.",
+  chilies: "You brought the last chilies in before the snow. {0} gochugaru.",
+  next_due: "Winter comes back on day {0}",
+  next_dongji: "The winter solstice is day {0}. This year, in your yard",
+  next_moon: "Jeongwol Daeboreum is day {0}",
+  next_wait: "The moon house is waiting. Any evening will do",
+  next_done: "The second winter, going by slowly",
+  b_due: "It'll be cold tonight. Bring in whatever's still in the field. My knee says snow. The first snow.",
+  b_snow: "First snow! Whoever's on the snow-shoveling list, you know who you are.",
+  b_prep: "The solstice is the day after tomorrow. This year's porridge is being made in the yard with the big jars. I'm told the owner of the yard finds out from this broadcast.",
+  b_dongji: "Solstice today! Red bean porridge from four o'clock, in the yard with the big jars. Bring your own spoon.",
+  b_build: "Daeboreum is in two days. The moon house needs wood, and this year it needs a boss. I've talked it over with my back. It won't be me.",
+  b_moon: "Jeongwol Daeboreum! Crack your nuts, and come to the paddy at seven. We light it when our new boss says so.",
+  b_moon_late: "The moon house is still standing. There's still plenty of moon left. Any evening.",
+  h_snow: "Mina is jumping up and down in the lane. [E] Go to her",
+  h_roll: "[E] Roll the snow",
+  s_mina: "FIRST SNOW! It came! Your nails! Show me your nails!",
+  s_nail: "(You take off your glove. At the very tip of your little finger there's one line of red left, thin as a thread.)",
+  s_left: "It's still there! It counts! It totally counts! What did you wish for? You can say it now!",
+  w_someone: "(\"Let me see someone I miss.\" You look up. Grandma Boksun is coming down the lane with a broom. Behind her the village head. Behind him, Mr. Dongsu. You'd been missing them since yesterday evening.)",
+  w_sleep: "(\"Let me sleep well at night.\" Come to think of it, you never heard the snow last night. You were asleep.)",
+  w_stay: "(\"Let me still be here next summer.\" It isn't summer yet. But Mina is already stamping out a square in the snow. \"The balsam goes HERE next year.\")",
+  s_plain: "Look! Mine! There's THIS much left! ...Oh. You didn't do yours. That's okay. You can have half of mine.",
+  s_half: "(She presses her little finger against yours, hard. \"That's how it moves over. Grandma said so. No, I said so.\" A snowflake lands on both fingers at once and melts before you can think of a wish.)",
+  s_go: "Okay! Snowman! You do the bottom. I'm the head department.",
+  roll1: "You push. It's the size of a cabbage, then a jar, then it won't go any further.",
+  roll2: "Mina's head is perfectly round. It takes both of you to lift it.",
+  roll3: "A gourd for a hat, a chili for a nose. She borrowed them. She'll tell her later.",
+  s_name: "(You both step back.) It's facing the bus stop! That's so if somebody gets off, somebody's already waiting.",
+  s_heart: "Somebody's standing guard over the lane.",
+  s_diary: "First snow. Mina and I made a snowman. It's looking toward the bus stop.",
+  s_missed: "There's a snowman in the lane. A note is stuck on its twig: \"I did it by myself but I left your half of the face for you. Never mind. I did that too. - Mina\"",
+  s_look: "The snowman is looking toward the bus stop. The snow on its shoulders is new every morning.",
+  h_pot0: "The big pot has moved into your yard. [E] Sort the red beans",
+  h_pot1: "[E] Press the beans through the sieve",
+  h_pot2: "[E] Roll the rice balls",
+  h_ready: "The porridge will be ready on the solstice, from four o'clock (day {0})",
+  h_serve: "Everyone's here, each holding a spoon. [E] Ladle it out",
+  p1: "I'm not doing it. I'm only looking. ...There's a stone. There. No, there. All right, I'm not looking.",
+  p2: "Sieve's got a hole. (He mends it with a bit of wire, right there, standing up.) ...Go on.",
+  p3: "Wash your hands! That's what you're supposed to say! You're the grandma this year!",
+  m_ask: "You roll the dough between your palms. Something comes back to you...",
+  m_ask_last: "Last year it was \"{0}\". This year, something else comes back...",
+  m_rain: "Rain, and somebody frying something",
+  m_bench: "A bench with no room left on it",
+  m_song: "A planting song you only half know",
+  d_rain: "Rolling rice balls, I thought of rain, and somebody frying something. The city didn't come up at all.",
+  d_bench: "Rolling rice balls, I thought of a bench with no room left on it. The city didn't come up at all.",
+  d_song: "Rolling rice balls, I hummed the half of the planting song that I know. Mina knew the other half.",
+  m_after: "You're smiling. You weren't, last time. (Grandma Boksun lines the rice balls up on the tray, biggest to smallest.) Four o'clock on the solstice. Don't you dare be nervous.",
+  v_help: "(The beans are half done and it's nearly four. Nobody says anything. Six people roll up their sleeves, and it's ready.)",
+  v_mayor: "Served by somebody younger than me, in a yard that was empty two winters ago. Give me a minute. It's the steam.",
+  v_theo: "...Not too sweet. Good. (He holds out the empty bowl. He has never once asked for seconds.)",
+  v_mina: "Ten rice balls! I'm ten now! I counted. You gave me eleven. I'm not telling anyone.",
+  v_myeong: "I closed the shop. Two o'clock! On a weekday! The sign says \"Gone for porridge\". No, I'm not sorry.",
+  v_hangyeol: "This was on my route today. \"One bowl, eat while hot.\" It didn't have a stamp, but I delivered it. To me.",
+  v_rosa: "(She eats all of it without a word. Then she looks into the bowl.) ...I've ladled this out for fifty years, and I never knew it was this warm on this side.",
+  v_extra: "(There's one bowl more than there are people.) Leave it on the bench. You always make one more. That's not a mistake. That's for whoever comes.",
+  v_title: "Winter solstice",
+  v_card: "The longest night of the year.\nLast year you carried the bowls. This year they came to you.",
+  v_heart: "Seven bowls, and one more.",
+  v_diary: "I made the solstice porridge in my own yard. Seven bowls and one more. I left the last one on the bench.",
+  v_missed: "The solstice went by. They made the porridge in your yard and kept their voices down so you could rest. One bowl is still warm on the step.",
+  bowl_full: "One extra bowl, with a spoon. For whoever comes.",
+  bowl_morning: "The bowl on the bench is empty. Washed, even, and turned upside down. Nobody knows who.",
+  bowl_empty: "The bowl, washed and turned over. There are footprints in the snow, but only going away.",
+  h_build: "[E] Stack wood on the moon house ({0})",
+  no_wood: "The moon house needs wood. ({0})",
+  stack: "You stack the wood. ({0})",
+  built1: "Straw's here! Pine's here! Rope's here! ...What are you all looking at me for? Look at the boss.",
+  built2: "(Everyone looks at you. You point at the leaning side. Three people go and hold it up.) See? That's all being a boss is.",
+  h_wait: "The moon house is ready. Daeboreum: day {0}, from 7 PM",
+  h_night: "Everyone is waiting for you to say it. [E] Join them",
+  h_ash: "Where the moon house burned. The ashes are still warm.",
+  n1: "I already cracked mine! You know what, nobody got a single boil last year. It WORKS. Here, yours. I picked the biggest one.",
+  n2: "One, two, three... *crack!* (This time yours is the one that goes flying. She brings it back.)",
+  n_heart: "Crack! Two years without boils.",
+  g1: "I did the embers! I made two cans. Last year I showed you. This year we both do it.",
+  g2: "(The moon comes up over the ridge. Nobody shouts. The village head opens his mouth, closes it, and nods at you.)",
+  g_ask: "Everyone is looking at you.",
+  g_shout: "\"The moon's up! Light it!\"",
+  g_quiet: "\"...Shall we light it?\"",
+  g_mina: "(Look at Mina.)",
+  ga_shout: "(It comes out louder than you've ever been in your life. It echoes off the back hill. Somewhere, a dog answers.)",
+  ga_quiet: "(You say it so quietly that only Mr. Dongsu hears. He turns round and says it again for you, not much louder. The fire goes up.)",
+  ga_mina: "\"LIGHT IIIIIT!\" (She's been holding it in since last year.)",
+  view: "[#ffd84a]The first full moon of the year[/]   The same fire. This time you know everyone standing around it.",
+  l_ask: "What was it you tied on last year? \"{0}\", wasn't it. ...And? How did it go?",
+  l_none: "You tied a wish on last year too. ...And? How did it go?",
+  l_sleep: "(You start to answer and yawn instead. She laughs so hard she has to hold on to your arm.)",
+  l_laugh: "(You think about it, and you're already laughing before you find an example. Everyone wants to know what's funny.)",
+  l_eat: "(You think of steam, and somebody saying slow down. \"...Slowly,\" you say. She nods as if that were a whole sentence.)",
+  l_rest: "(\"Some days I didn't do anything,\" you say. \"I know,\" she says. \"We saw. It was nice to see.\")",
+  b_ask: "Does anything of yours go in the fire this year?",
+  b_calendar: "Last year's calendar",
+  b_envelope: "The envelope from the company",
+  b_nothing: "Nothing. My hands are empty",
+  ba_calendar: "(So many days with a circle around them. You hadn't noticed there were that many. You keep the page with the persimmons.)",
+  ba_envelope: "(The letter is in a drawer. This is only the envelope, the part you couldn't bring yourself to open. It burns like any other paper.)",
+  ba_nothing: "(You hold up both hands to show them. The village head holds up his. \"Me neither,\" he says. \"First time in years.\")",
+  y_ask: "This year's wish paper isn't for you. Who is it for?",
+  y_knee: "Let Grandma Boksun's knees hurt a little less",
+  y_phone: "Let Mr. Dongsu's phone ring every Sunday",
+  y_summer: "Let Mina have the whole summer with her mom and dad",
+  y_bus: "For someone I don't know: don't miss the last bus",
+  ya_knee: "Mine?! What are you wasting it on that for. ...(She rubs her knee.) It's better already. Must be the fire.",
+  ya_phone: "(Mr. Dongsu reads it over your shoulder, and looks at the fire for a long time.) ...It's got my name on it. That's embarrassing. ...Tie it higher.",
+  ya_summer: "I wrote the same thing! The SAME thing! Tie them together. Then it's twice as strong.",
+  ya_bus: "Somebody you don't know. (She ties the knot herself, twice.) Somebody wrote me one like that, the winter before you came. I always wondered if it worked.",
+  e_mayor: "That's that, then. Winter's over the hump. Spring will find its own way here. It knows the road now.",
+  e_heart: "You said it, and the fire went up.",
+  e_diary: "Daeboreum. They waited for me to say it. My wish paper was for someone else: \"{0}\"",
+  a_page: "One more year",
+  a_snow: "Facing the Bus Stop",
+  ah_snow: "Go out to Mina on the day of the first snow.",
+  a_dongji: "One More Bowl",
+  ah_dongji: "Serve the solstice porridge in your own yard.",
+  a_moon: "You Say When",
+  ah_moon: "Light the moon house in the second winter.",
+  i_rosa_0: "Same cold as last year. Doesn't feel like it, though, does it?",
+  i_rosa_1: "I put two cushions out now. One's yours. It's been yours a while.",
+  i_theo_0: "Fire's lit. Come in or shut the door. ...Come in.",
+  i_theo_1: "She sent gloves. City ones. They work fine.",
+  i_mina_0: "I say good morning to the snowman every day. It's rude if you don't.",
+  i_mina_1: "Are you going to be here in spring? Just checking. I check everybody.",
+  i_mayor_0: "Snow on my roof, and I haven't gone up to shovel it. Dongsu took my ladder away. Good man.",
+  i_mayor_1: "I had nothing to announce this morning, so I just said the weather was nice. Six people waved.",
+  i_myeong_0: "I brought back a jar of seawater. Don't ask me why. It's on the counter.",
+  i_myeong_1: "Two hot packs. One's free. No, I didn't get the price wrong.",
+  i_hangyeol_0: "The address book is full. I started a second one. Yours is on the first page of both.",
+  i_hangyeol_1: "The road ices over at the bend. I get off and walk the bike. Nobody has ever complained that the mail was slow.",
+};
+const wt = (k, a) => WT[k].replace('{0}', a);
+function W2() { const w = G.story.second || (G.story.second = {}); return Object.assign(w, Object.assign({ due: -1, on: false, snowTalked: false, rolled: 0, snowDone: false, snowMissed: false, prep: 0, memory: null,
+  dongjiDone: false, dongjiMissed: false, wood: 0, bureom: false, jwibul: false, lit: false, moonDone: false, moonDay: -1, said: null, burned: null, wishFor: null }, w)); }
+const w2On = () => !!(G.story.second && G.story.second.on), w2Day = (day = G.day) => day - (G.story.seasonStart || 1) + 1, w2Date = n => (G.story.seasonStart || 1) + n - 1;
+const W2R = { prep: 3, dongji: 5, build: 8, moon: 10 }, SNOW_AT = [-1.0, -3.6], YPOT = [5.1, -1.6], YTABLE = [3.2, -1.8], YBOWL = [-1.45, -1.5];
+const POT_CROWD = [[0.95, 0.2], [-3.4, 0.35], [-2.6, 0.5], [-1.7, 0.55], [-0.7, 0.85], [0.3, 0.9]], FIRE_CROWD = [[-1.5, -0.2], [1.5, -0.1], [0.95, -0.95], [2.3, -0.45], [-0.9, -0.95], [-2.3, -0.55]];
+const w2SnowNow = () => w2On() && !W2().snowDone && w2Day() === 1 && G.hour >= 7 && G.hour < 18;
+const w2PotOut = () => w2On() && !W2().dongjiDone && w2Day() >= W2R.prep && w2Day() <= W2R.dongji;
+const w2ServeNow = () => w2PotOut() && w2Day() === W2R.dongji && G.hour >= 16 && G.hour < 21;
+const w2CanPrep = () => w2PotOut() && !w2ServeNow() && W2().prep < 3 && G.hour >= 6 && G.hour < 20;
+const w2MoonOpen = () => w2On() && !W2().moonDone && w2Day() >= W2R.build, w2Built = () => W2().wood >= woodNeed();
+const w2Night = () => w2MoonOpen() && w2Day() >= W2R.moon && G.hour >= 19, w2Gather = () => w2Night() && w2Built(), w2Fire = () => w2On() && W2().moonDone && G.day === W2().moonDay && G.hour >= 19;   // they stay by the fire that night
+const w2Away = id => w2On() && villagerProgress(id).met && ((id === 'mina' && w2SnowNow()) || w2ServeNow() || w2Gather() || w2Fire());
+const w2Bowl = () => !w2On() || !W2().dongjiDone || W2().dongjiMissed ? null : w2Day() === W2R.dongji ? 'extra_bowl' : w2Day() === W2R.dongji + 1 ? 'extra_bowl_empty' : null;
+function w2Daljip() {
+  if (!w2On() || S().season !== 0) return null; const w = W2(), f = 'daljip_fire_' + (Math.floor(performance.now() / 160) % 2);
+  return w.moonDone ? (G.day === w.moonDay && G.hour >= 19 ? f : 'daljip_ash') : w.lit ? f : !w2MoonOpen() ? null : w2Built() ? 'daljip_built' : 'daljip_frame';
+}
+function w2Turn(newDay) {
+  if (S().season !== 3 || !En().partyDone || w2On()) return false; const w = W2();
+  if (w.due < 0) { w.due = newDay + 1; return false; } if (newDay < w.due) return false;
+  w.on = true; S().season = 0; G.story.seasonStart = newDay; return true;
+}
+function w2Morning(newDay) {
+  if (!w2On()) return null; const w = W2(), d = w2Day(newDay);
+  if (d > 1 && !w.snowDone) { w.snowDone = w.snowMissed = true; w.rolled = 3; return WT.s_missed; }
+  if (d > W2R.dongji && !w.dongjiDone) { w.dongjiDone = w.dongjiMissed = true; add('Red Bean Porridge', 1); return WT.v_missed; }
+  return d === W2R.dongji + 1 && !w.dongjiMissed ? WT.bowl_morning : null;
+}
+function w2Broadcast(day) {
+  const w = W2(), d = w2Day(day); if (!w2On()) return w.due === day + 1 ? WT.b_due : null;
+  return d === 1 ? WT.b_snow : d === W2R.prep ? WT.b_prep : d === W2R.dongji && !w.dongjiDone ? WT.b_dongji : w.moonDone ? null : d === W2R.build ? WT.b_build : d === W2R.moon ? WT.b_moon : d > W2R.moon && d % 2 === 0 ? WT.b_moon_late : null;
+}
+function w2Next() {
+  const w = W2(); if (!w2On()) return w.due > G.day ? wt('next_due', w.due) : null;
+  if (w2Day() <= W2R.dongji && !w.dongjiDone) return wt('next_dongji', w2Date(W2R.dongji)); if (w.moonDone) return WT.next_done;
+  return w2Day() <= W2R.moon ? wt('next_moon', w2Date(W2R.moon)) : WT.next_wait;
+}
+const wv = (id, k) => id ? [vName(id), [WT[k]], vFace(id)] : ['', [WT[k]], null];
+const pickFrom = (title, prefix, ids, done) => choose(title, ids.map(i => WT[prefix + i]), i => done(ids[i]));
+function w2Use(kind) {
+  const w = W2();
+  if (kind === 'snow') {
+    if (!w2SnowNow()) { toast(WT.s_look, 3); return; }
+    if (!w.snowTalked) { const dyed = (Su().dyeDay ?? -1) >= 0 && Su().dyeWish;
+      talkChain([wv('mina', 's_mina'), ...(dyed ? [wv(null, 's_nail'), wv('mina', 's_left'), wv(null, 'w_' + Su().dyeWish)] : [wv('mina', 's_plain'), wv(null, 's_half')]), wv('mina', 's_go')], () => { w.snowTalked = true; }); return; }
+    if (!useEnergy(2)) return; w.rolled++; doAction('harvest', SNOW_AT[0], SNOW_AT[1]); sfx('plant'); toast(`${WT['roll' + w.rolled]}  (${w.rolled}/3)`, 2.5);
+    if (w.rolled >= 3) { w.snowDone = true; say(vName('mina'), [WT.s_name], vFace('mina'), () => { report('rite', 'snow2'); passTime(60); G.log.riteNote = WT.s_diary; changeHeart(3, WT.s_heart); requestWave(false); save(); }); }
+  } else if (kind === 'pot') {
+    if (w2ServeNow()) {
+      sfx('water', 0.5); talkChain([...(w.prep < 3 ? [wv(null, 'v_help')] : []), ...['mina', 'mayor', 'theo', 'myeong', 'hangyeol', 'rosa'].filter(id => villagerProgress(id).met).map(id => wv(id, 'v_' + id)), wv('rosa', 'v_extra')], () => {
+        w.dongjiDone = true; report('rite', 'dongji2'); passTime(60); G.hunger = 100; G.log.meals = (G.log.meals || 0) + 1; G.log.riteNote = WT.v_diary; changeHeart(5, WT.v_heart); requestWave(true); showAnnounce(`[#ffd84a]${WT.v_title}[/]\n\n${WT.v_card}`, 7); save(); }); return; }
+    if (!w2CanPrep() || !useEnergy(2)) return; w.prep++; sfx(w.prep === 2 ? 'water' : 'plant', 0.6); doAction('harvest', YPOT[0], YPOT[1]);
+    const who = ['rosa', 'theo', 'mina'][w.prep - 1];
+    say(vName(who), [WT['p' + w.prep]], vFace(who), w.prep < 3 ? null : () => pickFrom(Rt().dongjiMemory ? wt('m_ask_last', MEMORY[Rt().dongjiMemory][0]) : WT.m_ask, 'm_', ['rain', 'bench', 'song'], id => {
+      w.memory = id; G.log.riteNote = WT['d_' + id]; say(vName('rosa'), [WT.m_after], vFace('rosa')); }));
+  } else if (kind === 'bowl') toast(w2Bowl() === 'extra_bowl' ? WT.bowl_full : WT.bowl_empty, 3.5);
+  else if (kind === 'daljip') {
+    const tally = () => `${w.wood}/${woodNeed()}`;
+    if (w2MoonOpen() && !w2Built()) {
+      const have = G.inv.Wood || 0; if (!have) { toast(wt('no_wood', tally()), 3); return; }
+      const n = Math.min(have, woodNeed() - w.wood); w.wood += n; remove('Wood', n); doAction('harvest', DALJIP[0], DALJIP[1]); burst('dust', DALJIP[0], DALJIP[1]);
+      if (!w2Built()) { toast(wt('stack', tally()), 2.5); return; } G.log.pumasi = true; say(vName('mayor'), [WT.built1, WT.built2], vFace('mayor')); return; }
+    if (w2Gather()) { w2Ceremony(); return; } toast(w.moonDone ? WT.h_ash : w2Hint('daljip'), 3);
+  }
+}
+function w2Ceremony() {
+  const w = W2(), wish = () => pickFrom(WT.y_ask, 'y_', ['knee', 'phone', 'summer', 'bus'], id => { w.wishFor = id;
+    talkChain([wv(id === 'phone' ? 'theo' : id === 'summer' ? 'mina' : 'rosa', 'ya_' + id), wv('mayor', 'e_mayor')], () => { w.lit = w.moonDone = true; w.moonDay = G.day; report('rite', 'moon2'); G.log.riteNote = wt('e_diary', WT['y_' + id]); changeHeart(6, WT.e_heart); requestWave(true); save(); }); });
+  const burn = () => pickFrom(WT.b_ask, 'b_', ['calendar', 'envelope', 'nothing'], id => { w.burned = id; say('', [WT['ba_' + id]], null, wish); });
+  const last = () => say(vName('rosa'), [Rt().wish ? wt('l_ask', WISH[Rt().wish][0]) : WT.l_none], vFace('rosa'), () => Rt().wish ? say('', [WT['l_' + Rt().wish]], null, burn) : burn());
+  const rise = () => say('', [WT.g2], null, () => pickFrom(WT.g_ask, 'g_', ['shout', 'quiet', 'mina'], id => { w.said = id; say('', [WT['ga_' + id]], null, () => {
+    w.lit = true; sfx('fire_whoosh'); panel = { kind: 'view', layers: ['rite_moon'], caption: WT.view, onClose: last }; }); }));
+  if (w.jwibul) rise(); else say(vName('mina'), [WT.g1], vFace('mina'), () => { jwibul = { t: 0, done: () => { w.jwibul = true; rise(); } }; });
+}
+function w2Near() {
+  if (G.scene !== 'farm' || !w2On() || S().season !== 0) return null;
+  if (W2().rolled > 0 || w2SnowNow()) if (near(SNOW_AT[0], SNOW_AT[1] + 0.2, 1.6)) return 'snow';
+  if (w2PotOut() && near(YPOT[0], YPOT[1] + 0.2, 1.4)) return 'pot'; if (w2Bowl() && near(YBOWL[0], YBOWL[1] - 0.3, 1.2)) return 'bowl';
+  return w2Daljip() && near(DALJIP[0], DALJIP[1] - 0.2, 1.6) ? 'daljip' : null;
+}
+function w2Hint(k) {
+  const w = W2();
+  if (k === 'snow') return !w2SnowNow() ? '[E] Look' : !w.snowTalked ? WT.h_snow : `${WT.h_roll} (${w.rolled}/3)`;
+  if (k === 'pot') return w2ServeNow() ? WT.h_serve : w2CanPrep() ? WT['h_pot' + w.prep] : wt('h_ready', w2Date(W2R.dongji));
+  if (k === 'bowl') return '[E] Look';
+  return w.moonDone ? '[E] Look' : !w2Built() ? wt('h_build', `${w.wood}/${woodNeed()}`) : w2Night() ? WT.h_night : wt('h_wait', Math.max(G.day, w2Date(W2R.moon)));
+}
+function w2Talk(v) {
+  const w = W2(); if (v.id !== 'mina' || w.bureom || w2Day() !== W2R.moon || G.hour >= 18) return false;
+  say(v.name, [WT.n1, WT.n2], villagerSprite(v), () => { w.bureom = true; sfx('bureom_crack'); changeHeart(1, WT.n_heart); }); return true;
+}
+function w2Draws(c, draws) {
+  if (G.scene !== 'farm' || !w2On() || S().season !== 0) return;
+  const put = (k, at, z) => draws.push([z ?? at[1], () => sprite(c, 'World/' + k, at[0], at[1], 1, 'bottom')]);
+  const crowd = (at, offs, z) => [...SPRING_CROWD, 'hangyeol'].forEach((id, i) => { if (villagerProgress(id).met) draws.push([z ?? at[1] + offs[i][1], () => sprite(c, vFace(id), at[0] + offs[i][0], at[1] + offs[i][1] + 0.45)]); });
+  if (W2().rolled > 0) put('snowman_' + (Math.min(3, W2().rolled) - 1), SNOW_AT);
+  if (w2SnowNow()) draws.push([SNOW_AT[1], () => sprite(c, vFace('mina'), SNOW_AT[0] - 1.1, SNOW_AT[1] + 0.5)]);
+  if (w2PotOut()) put('rite_pot', YPOT); if (w2ServeNow()) { put('dongji_table', YTABLE); crowd(YPOT, POT_CROWD); }
+  if (w2Bowl()) put(w2Bowl(), YBOWL, -2.4); const d = w2Daljip(); if (d) put(d, DALJIP); if (w2Gather() || w2Fire()) crowd(DALJIP, FIRE_CROWD);
+}
+
 const onBedding = () => G.scene === 'home' && Math.abs(G.px + 3.72) < 0.9 && Math.abs(G.py - 0.06) < 1.0;   // H-1: the yo on the araetmok
 
 // ------------------------------------------------------------------ day end (DataManager.EndDay)
@@ -2317,18 +2561,21 @@ function endDay(passedOut) {
 
   // seasons of the heart
   const before = S().season; let after = before;
-  const holdSpring = before === 0 && !Rt().boreumDone;   // K-4: spring only after the Daeboreum night
+  const holdSpring = before === 0 && !w2On() && !Rt().boreumDone;   // K-4: spring only after the Daeboreum night
   if (holdSpring && G.heart >= 17.5 && Rt().boreumDay < 0 && G.day + 1 >= RITE.scheduleFrom) { Rt().boreumDay = Math.max(G.day + 1 + RITE.notice, RITE.earliest); lines.push(`Spring is at the door. The village will greet it on Jeongwol Daeboreum (day ${Rt().boreumDay}).`); }
   { const sl = springMorning(G.day + 1); if (sl) lines.push(sl); if (G.raining && isSpring()) waterSeedbed(G.day + 1); }   // F-1
   { const sl = summerMorning(G.day + 1); if (sl) lines.push(sl); const nl = nailMorning(G.day + 1); if (nl) lines.push(nl); const al = autumnMorning(G.day + 1); if (al) lines.push(al); }   // F-2a, F-2c
   if (before < 3 && seasonClosed(before, G.day + 1)) { after = before + 1; G.story.seasonStart = G.day + 1; G.heart = Math.max(G.heart, THRESH[after]); }   // F-0: after the season's last rite, one step forward
   S().season = after; S().highest = Math.max(S().highest, after); if (after >= 3) unlock('season_autumn');
   autumnBegin(G.day + 1);   // F-3a
+  const again = w2Turn(G.day + 1);   // F-4b: after the housewarming, winter comes round again
+  if (again) { after = 0; requestWave(true); const a = Au(); if (a.peppers) { const n = a.peppers / 2; a.peppers = 0; a.sun = 0; a.matOut = false; add('Gochugaru', n); lines.push(wt('chilies', n)); } }
+  { const wl = w2Morning(G.day + 1); if (wl) lines.push(wl); }
   if (after > before) requestWave(true); else if (delta >= 4) requestWave(false);
   if (before === 0 && after >= 1 && Rt().boreumDone && unlock('demo_end')) demoEndPending = true;   // K-5: the demo ending
   // weather follows mood
   let chance = [0.3, 0.3, 0.15, 0.25][after]; if (delta >= 6) chance *= 0.5; else if (delta < 0) chance = Math.min(0.9, chance + 0.3);
-  const wet = sumForcedRain(G.day + 1) ?? autForcedRain(G.day + 1) ?? Math.random() < chance; G.snowing = wet && after === 0; G.raining = wet && after !== 0; if (G.raining && takeInMat()) lines.push('It rained before dawn. Somebody has already moved your chilies under the eaves');
+  const wet = sumForcedRain(G.day + 1) ?? autForcedRain(G.day + 1) ?? (w2On() ? { 1: true, 5: false, 10: false }[w2Day(G.day + 1)] : null) ?? Math.random() < chance; G.snowing = wet && after === 0; G.raining = wet && after !== 0; if (G.raining && takeInMat()) lines.push('It rained before dawn. Somebody has already moved your chilies under the eaves');
   // farm growth
   const earth = perk('earth'); let matured = 0;
   for (const k in G.crops) {
@@ -2360,6 +2607,7 @@ function endDay(passedOut) {
   let header = `[${SEASON_COLOR[after]}]${SEASONS[after]}, Day ${G.day}[/]\n` + (G.snowing ? 'Soft snow is falling.' : G.raining ? "It's raining. The fields are watered." : (delta >= 6 ? 'A clear morning. Yesterday was a good day.' : 'A clear morning.'));
   if (matured) header += `\n${matured} crop(s) are ready to harvest!`;
   if (after > before) header = `[${SEASON_COLOR[after]}]${SEASONS[after]} has come[/]\n${ARRIVAL[after]}\n[#9dff9d]Now growing: ${Object.values(CROPS).filter(c => c.season === after).map(c => c.harvest).join(', ')}[/]`;
+  else if (again) header = `[${SEASON_COLOR[0]}]${WT.title}[/]\n${WT.arrive}`;
   else if (after < before) header = `[#c8d8ff]A cold snap...[/]\nYou pushed yourself too hard. It feels like ${SEASONS[after]} again. Some crops stopped growing for now.`;
   const [fDelta, fHead0] = forestMorning(lines);
   let fHead = fHead0;
@@ -2376,7 +2624,7 @@ function endDay(passedOut) {
                (notes.length ? `\n\n[#c8c0b0]${notes.join('\n')}[/]` : '') + todayPreview(after), 10);
   queueBroadcast(broadcastLines({ day: G.day, before: seasonBefore, after, raining: G.raining, snowing: G.snowing,
     forestOpened: !wasOpen[0] && F().open, lakeOpened: !wasOpen[1] && Lk().open, hillOpened: !wasOpen[2] && Hl().open,
-    mejuSeason: after === 0 && !Jg().jars.some(x => x.start >= 0) && !Jg().hung.length, lidsOpen: Jg().lidsOpen, helpWanted: helpWanted(), rite: riteBroadcast(G.day) || springBroadcast(G.day) || summerBroadcast(G.day) || autumnBroadcast(G.day) || (En().partyDay >= 0 && !En().partyDone && G.day >= En().partyDay ? (G.day === En().partyDay ? ET.cast_first : ET.cast_again) : null) || (shopClosed() ? 'Happy Mart is closed today. The owner has gone to the sea. I repeat: to the sea!' : null) }));
+    mejuSeason: after === 0 && !Jg().jars.some(x => x.start >= 0) && !Jg().hung.length, lidsOpen: Jg().lidsOpen, helpWanted: helpWanted(), rite: w2Broadcast(G.day) || riteBroadcast(G.day) || springBroadcast(G.day) || summerBroadcast(G.day) || autumnBroadcast(G.day) || (En().partyDay >= 0 && !En().partyDone && G.day >= En().partyDay ? (G.day === En().partyDay ? ET.cast_first : ET.cast_again) : null) || (shopClosed() ? 'Happy Mart is closed today. The owner has gone to the sea. I repeat: to the sea!' : null) }));
   letters();
   save();
 }
@@ -2472,7 +2720,7 @@ function interact() {
   }
   if (G.scene === 'farm') {
     { const v = VILLAGERS.find(v => vIn(v) && near(...vPos(v), 1.0) && !(v.id === 'mina' && gathering())); if (v) { if (!riteTalk(v)) talk(v); return; } const ch = choreNear(); if (ch) { useChore(ch); return; }
-      const rn = riteNear(); if (rn === 'pot') { useRitePot(); return; } if (rn === 'gate') { useGate(); return; } if (rn === 'daljip') { useDaljip(); return; } }
+      const wn = w2Near(); if (wn) { w2Use(wn); return; } const rn = riteNear(); if (rn === 'pot') { useRitePot(); return; } if (rn === 'gate') { useGate(); return; } if (rn === 'daljip') { useDaljip(); return; } }
     if (near(COMPOST[0], COMPOST[1], 1.4)) { useHeap(); return; }
     { const s = jangSpot(); if (s === 'agungi') { useAgungi(); return; } if (s === 'rack') { useMejuRack(); return; } if (s === 'jars') { useJangdok(); return; } }
     if (isSpring()) {   // F-1
@@ -2488,7 +2736,7 @@ function interact() {
     if (onBedding()) { trySleep(); return; }
   } else if (G.scene === 'market') {
     { const v = VILLAGERS.find(v => vIn(v) && near(...vPos(v), 1.0) && !(v.id === 'mina' && gathering())); if (v) { if (!riteTalk(v)) talk(v); return; } const ch = choreNear(); if (ch) { useChore(ch); return; }
-      const rn = riteNear(); if (rn === 'pot') { useRitePot(); return; } if (rn === 'gate') { useGate(); return; } if (rn === 'daljip') { useDaljip(); return; } }
+      const wn = w2Near(); if (wn) { w2Use(wn); return; } const rn = riteNear(); if (rn === 'pot') { useRitePot(); return; } if (rn === 'gate') { useGate(); return; } if (rn === 'daljip') { useDaljip(); return; } }
     if (near(-4.2, -2.0, 1.1)) { share(); return; }
     if (!roomAt(G.px, G.py) && near(TAP[0], TAP[1] + 0.3, 1.15)) { useTap(); return; }   // W-1
     if (isMarketDay(G.day) && near(HAGGLER[0], HAGGLER[1], 1.3)) { if (G.market.haggled) toast('"We\'ve struck our deal for today. Come back next market day!"', 2.5); else go('haggle', 0, 0); return; }
@@ -2869,7 +3117,7 @@ const balsamNow = () => isSummer(), canPetals = () => isSummer() && !Su().petals
 const dyeNow = () => isSummer() && sumDay() === SUMR.dye && !Su().dyeDay && G.hour >= 18 && G.hour < 22;
 const eavesNow = () => isSummer() && G.raining && Su().eavesDay !== G.day;
 const rainGuest = () => { const id = monsoon() ? ['theo', 'mina', 'myeong', 'mayor', null][sumDay() - SUMR.rainFrom] : null; return id && villagerProgress(id).met ? id : null; };
-const sumAway = id => isSummer() && villagerProgress(id).met && (danoNow() || riceNow() || boknalNow() || (pancakeNow() && rainGuest() === id) || (dyeNow() && DYE_GUESTS.includes(id))) || autAway(id) || (partyNow() && villagerProgress(id).met);
+const sumAway = id => isSummer() && villagerProgress(id).met && (danoNow() || riceNow() || boknalNow() || (pancakeNow() && rainGuest() === id) || (dyeNow() && DYE_GUESTS.includes(id))) || autAway(id) || (partyNow() && villagerProgress(id).met) || w2Away(id);
 const EAVES = [COTTAGE[0] + 1.55, COTTAGE[1] - 0.25], CHANGPO = [259.0, -0.7], BALSAM = [4.6, -2.3], DYE_AT = [-2.0, -1.65], TREE_AT = VANCHOR('tree', [11.6, -7.35]), CREEK_AT = VANCHOR('laundry', [9.2, -8.7]);
 const DANO_AT = [[1.6, -0.1], [-1.9, 0], [-1.0, -0.2], [-2.8, 0], [3.1, 0.45], [-3.7, 0.05]], RICE_AT = [[-3.4, 0.1], [-2.2, 0.2], [2.2, 0.15], [3.3, 0.05], [4.4, 0.1], [-4.5, 0]], CREEK_SEATS = [[1.8, -0.5], [-2.5, -0.5], [-1.7, -0.5], [2.6, -0.5], [3.5, -0.5], [4.4, -0.5]];
 const vSit = id => `Villagers/${id}_sit_${vStage(VILLAGERS.find(v => v.id === id))}`;
@@ -2893,7 +3141,9 @@ function nailText() {
 }
 // what you missed, someone took a picture of
 function sharedPhotos() {
-  if (S().season < 2) return false; const d = S().season > 2 ? 99 : sumDay(); let any = false;
+  let any = false;
+  if (w2On()) for (const [m, id] of [[W2().snowMissed, 'snow2'], [W2().dongjiMissed, 'dongji2']]) if (m && !S().photos.includes(PHOTOS.find(p => p.arg === id).id)) { report('rite', id); any = true; }   // F-4b
+  if (S().season < 2) return any; const d = S().season > 2 ? 99 : sumDay();
   for (const [day, id] of [[SUMR.dano, 'dano'], [SUMR.rainUntil, 'pancake'], [SUMR.rice, 'rice_up'], [SUMR.dye, 'bongsunga'], [SUMR.boknal, 'boknal']])
     if (d > day && !S().photos.includes(PHOTOS.find(p => p.evt === 'rite' && p.arg === id).id)) { report('rite', id); any = true; }
   if (isAutumn() && Au().started) for (const [day, id] of [[AUT.grave, 'grave'], [AUT.chuseok, 'moon'], [AUT.shower, 'shower'], [AUT.rice, 'rice_cut'], [AUT.gimjang, 'tteok'], [AUT.gimjang, 'gimjang']])   // F-3c
@@ -3203,11 +3453,11 @@ function drawPanel() {
     drawRich('[C] or [Esc] Close', x + w - 24, y + h - 40, 18, 400, 'right', '#c8c0b0');
   } else if (panel.kind === 'journal') {
     const s = S(); const sp = s.spirit; const L = [];
-    L.push(`[#ffd84a]Journal[/]   Day ${G.day}   [${SEASON_COLOR[s.season]}]${SEASONS[s.season]}[/]` + (s.season === 0 ? `  (spring comes after Jeongwol Daeboreum${Rt().boreumDay > 0 ? ' (day ' + Rt().boreumDay + ')' : ''})` : s.season === 2 ? `  (autumn comes after Boknal (day ${(G.story.seasonStart || 1) + 17}))` : s.season < 3 ? `  (${SEASONS[s.season + 1]} in about ${Math.max(0, PACE.days[s.season] - seasonDays())} day(s))` : Au().gimjangDone ? "  (the year's work is done)" : `  (the year closes with kimjang (day ${(G.story.seasonStart || 1) + 19}))`));
+    L.push(`[#ffd84a]Journal[/]   Day ${G.day}   [${SEASON_COLOR[s.season]}]${SEASONS[s.season]}[/]` + (w2Next() ? `  (${w2Next()})` : s.season === 0 ? `  (spring comes after Jeongwol Daeboreum${Rt().boreumDay > 0 ? ' (day ' + Rt().boreumDay + ')' : ''})` : s.season === 2 ? `  (autumn comes after Boknal (day ${(G.story.seasonStart || 1) + 17}))` : s.season < 3 ? `  (${SEASONS[s.season + 1]} in about ${Math.max(0, PACE.days[s.season] - seasonDays())} day(s))` : Au().gimjangDone ? "  (the year's work is done)" : `  (the year closes with kimjang (day ${(G.story.seasonStart || 1) + 19}))`));
     L.push(`[#ff8fb1]Heart[/] ${Math.round(G.heart)}/100   Gold ${G.gold}   Album ${photoTotal()}/24`);
     L.push(''); L.push('[#ffd84a]Villagers[/]');
     VILLAGERS.filter(vHere).forEach(v => { const p = villagerProgress(v.id), n = v.chapters.length, d = Math.min(p.wish, n); L.push(`${v.name}  [${'#'.repeat(d)}${'-'.repeat(n - d)}]  ` + (!p.met ? '[#a0a0a0]not met yet[/]' : vRestored(v) ? '[#9dff9d]colors restored[/]' : ((vNext(v).sn || 0) > S().season ? `more in ${SEASONS[vNext(v).sn]}` : vNotYet(vNext(v)) ? (vNext(v).from > 12 ? 'more after the rice harvest' : 'more after Chuseok') : 'Next: ' + vNext(v).hint + (vReady(v) ? '' : ' (give it a day or two)')))); });
-    { const nt = nailText(); if (nt) L.push(`\n[#f06a80]Fingernails[/]  ${nt}`); }   // F-2c
+    { const nt = w2On() && W2().snowDone ? null : nailText(); if (nt) L.push(`\n[#f06a80]Fingernails[/]  ${nt}`); }   // F-2c
     if (sp.found) L.push(`\n[#ff9fc4]Spirit[/]  ${FORM_NAMES[spiritForm(sp)]}   [#ffd84a]Sun ${sp.pts[0]}[/]  [#9dff9d]Earth ${sp.pts[1]}[/]  [#8fd0ff]Water ${sp.pts[2]}[/]  [#ff9fc4]Bloom ${sp.pts[3]}[/]   forms ${sp.forms.length}/10`);
     L.push(`\n[#ffb6d0]Kindness[/] ${s.kindness}/60  ` + (unlocked('starhill') ? `Star Hill open on clear nights. Stars caught: ${s.starsTotal}` : `(sharing box today ${S().shareDay === G.day ? S().sharedToday : 0}/5)`));
     if (s.forest.open) L.push(`[#9dff9d]Forest[/]  clearings restored ${forestRestored()}/3   ${s.forest.treeAwake ? 'The old zelkova is awake.' : 'The old zelkova is asleep.'}`);
@@ -3254,9 +3504,9 @@ function drawPanel() {
     drawRich(`[#ffd84a]Village Map[/]   ${fogText}`, CW / 2, vy + vh + 18, 18, 1100, 'center');
     drawRich('[M] or [Esc] Close', CW / 2, vy + vh + 44, 15, 600, 'center', '#c8c0b0');
   } else if (panel.kind === 'album') {
-    const page = panel.page; const reached = page <= S().highest;
+    const page = panel.page; const reached = page === 4 || page <= S().highest;
     const count = PHOTOS.filter(p => p.season === page && S().photos.includes(p.id)).length;
-    drawRich(`[${SEASON_COLOR[page]}]${SEASONS[page]}[/]   ${count}/6`, x + w / 2, y + 18, 30, 800, 'center');
+    drawRich(page === 4 ? `[#ffd84a]${WT.a_page}[/]   ${count}/3` : `[${SEASON_COLOR[page]}]${SEASONS[page]}[/]   ${count}/6`, x + w / 2, y + 18, 30, 800, 'center');
     PHOTOS.filter(p => p.season === page).forEach((p, i) => {
       const cx = x + 40 + (i % 3) * 280, cy = y + 74 + Math.floor(i / 3) * 200; const taken = S().photos.includes(p.id);
       ctx.fillStyle = taken ? '#f6efe2' : '#7a7068'; ctx.fillRect(cx, cy, 250, 140);
@@ -3310,7 +3560,7 @@ function update(dt) {
   if (panel && panel.kind === 'view' && panel.onClose && (pressed.Escape || pressed.KeyE || pressed.Space)) { const cb = panel.onClose; panel = null; clearPressed(); cb(); return; }
   if (panel) {
     if (pressed.Escape || (panel.kind === 'view' && (pressed.KeyE || pressed.Space)) || (panel.kind === 'shop' && pressed.KeyE) || (panel.kind === 'craft' && pressed.KeyC) || (panel.kind === 'journal' && pressed.KeyJ) || (panel.kind === 'album' && pressed.KeyP) || (panel.kind === 'map' && pressed.KeyM)) panel = null;
-    else if (panel.kind === 'album') { if (pressed.ArrowLeft) panel.page = (panel.page + 3) % 4; if (pressed.ArrowRight) panel.page = (panel.page + 1) % 4; }
+    else if (panel.kind === 'album') { if (pressed.ArrowLeft) panel.page = (panel.page + (w2On() ? 4 : 3)) % (w2On() ? 5 : 4); if (pressed.ArrowRight) panel.page = (panel.page + 1) % (w2On() ? 5 : 4); }
     clearPressed(); return;
   }
   if (announce && (pressed.Space || pressed.Enter) && performance.now() - announce.born > 500) announce = null;
@@ -3427,7 +3677,7 @@ function update(dt) {
   if (pressed.KeyG) feedSpirit();
   if (pressed.KeyC) panel = { kind: 'craft' };
   if (pressed.KeyJ) panel = { kind: 'journal' };
-  if (pressed.KeyP) panel = { kind: 'album', page: S().season };
+  if (pressed.KeyP) panel = { kind: 'album', page: w2On() ? 4 : S().season };
   if (pressed.KeyM) panel = { kind: 'map' };
   for (let i = 1; i <= 8; i++) if (pressed['Digit' + i]) { const it = hotbarItems(); if (hotOffset + i - 1 < it.length) selectIndex(hotOffset + i - 1); }
   clearPressed();
@@ -3482,6 +3732,7 @@ function clampPlayer() {
   if (G.scene === 'market') { solids.push([-4.2, -2.35, 0.35]); for (const dx of [-0.45, 0, 0.45]) solids.push([TAP[0] + 0.05 + dx, TAP[1] + 0.2, 0.3]);
     for (let x = 5.6; x <= 8.2; x += 0.5) for (const y of [-0.9, -1.5, -2.1, -2.55]) solids.push([x, y, 0.45]);   // the village hall (K-3)
     for (const ch of CHORES) if (ch.scene === 'market' && !['freezer', 'weeds', 'sprout', 'sendoff', 'closed'].includes(ch.id) && (choreOpen(ch) || kept(ch))) solids.push([ch.x, ch.y + 0.15, 0.4]); }
+  if (G.scene === 'farm' && w2On()) { if (W2().rolled) solids.push([SNOW_AT[0], SNOW_AT[1] + 0.15, 0.35]); if (w2PotOut()) for (const dx of [-0.3, 0.3]) solids.push([YPOT[0] + dx, YPOT[1] + 0.2, 0.35]); if (w2ServeNow()) for (const dx of [-0.7, 0, 0.7]) solids.push([YTABLE[0] + dx, YTABLE[1] + 0.25, 0.35]); if (w2Daljip()) solids.push([DALJIP[0], DALJIP[1] + 0.2, 0.6]); }
   if (!G.sitting) for (const v of VILLAGERS) if (vIn(v) && !sittingOut(v) && !v.atSpot) solids.push([v.x, v.y - 0.4, 0.25]);
   const fx = G.px, fy = G.py - 0.4;
   for (const [x, y, r] of solids) { const d = Math.hypot(fx - x, fy - y); if (d < r && d > 0) { G.px += (fx - x) / d * (r - d); G.py += (fy - y) / d * (r - d); } }
@@ -3533,7 +3784,7 @@ const smoothstep = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2
 function musicPiece(hour) {
   if (panel && (panel.kind === 'demoEnd' || panel.kind === 'credits')) return 'spring';
   if (screen && (screen.kind === 'title' || screen.kind === 'opening')) return 'title';
-  if (G.scene === 'farm' && S().season === 0 && gathering() && !Rt().boreumDone) return 'boreum';
+  if (G.scene === 'farm' && S().season === 0 && (gathering() && !Rt().boreumDone || w2Night() || w2Fire())) return 'boreum';
   if (hour >= 19 || hour < 6) return null;
   if (G.scene === 'market') return 'market';
   if (G.scene === 'farm' || G.scene === 'home') return 'farm';
@@ -3615,7 +3866,7 @@ function nightLights() {
     MAP.rows.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === '|') poleLamps(add,
       [MAP.originX + (c * 32 + 10) / 32, MAP.originY - (r * 32 - 38) / 32], [MAP.originX + (c * 32 + 10) / 32, MAP.originY - (r * 32 + 30) / 32]); }));
     if (Jg().fireToday) add(AGUNGI[0], AGUNGI[1] + 0.3, 1.7, 0.95, FIRE_C, 0.12, 1);
-    const r = Rt(), burning = r.boreumDone ? (S().season === 0 && G.hour >= 19 && G.day <= r.boreumDay + 1) : r.lit;
+    const r = Rt(), burning = w2On() ? (w2Daljip() || '').startsWith('daljip_fire') : r.boreumDone ? (S().season === 0 && G.hour >= 19 && G.day <= r.boreumDay + 1) : r.lit;
     if (burning) add(DALJIP[0], DALJIP[1] + 1.1, 4.2, 1.25, FIRE_C, 0.10, 2);
   }
   if (G.scene === 'market') {
@@ -3807,7 +4058,7 @@ function renderWorld() {
     if (starVineOpen()) draws.push([LADDER[1] - 1.1, () => sprite(c, 'World/star_ladder', LADDER[0], LADDER[1])]);
   }
   if (G.scene === 'home') homeDraws(c, draws);
-  summerDraws(c, draws); autumnDraws(c, draws);   // F-2a, F-3a
+  summerDraws(c, draws); autumnDraws(c, draws); w2Draws(c, draws);   // F-2a, F-3a
   if (G.scene === 'lake') {   // F-2b
     if (minaAtSteps()) draws.push([LSTEPS[1] + 0.3, () => sprite(c, vFace('mina'), LSTEPS[0] + 0.9, LSTEPS[1] + 0.75)]);
     if (VILLAGERS.some(v => v.es === 'lake' && vIn(v))) draws.push([LBENCH[1] - 0.5, () => sprite(c, 'World/chore_postbike', LBENCH[0] + 2, LBENCH[1] - 0.5, 1, 'bottom')]);
@@ -3854,9 +4105,9 @@ function renderWorld() {
   if (G.scene === 'market' && dongjiWindow() && !Rt().dongjiDone) draws.push([POT_AT[1], () => sprite(c, 'World/rite_pot', POT_AT[0], POT_AT[1], 1, 'bottom')]);
   if (G.scene === 'farm') {
     const r = Rt();
-    if (r.dongjiDelivered.includes('gate') && S().season === 0) draws.push([-997, () => sprite(c, 'World/rite_redbeans', GATE_AT[0], GATE_AT[1], 1, 'bottom')]);
+    if (r.dongjiDelivered.includes('gate') && S().season === 0 && !w2On()) draws.push([-997, () => sprite(c, 'World/rite_redbeans', GATE_AT[0], GATE_AT[1], 1, 'bottom')]);
     let dk = null; const fire = Math.floor(performance.now() / 160) % 2 ? 'World/daljip_fire_1' : 'World/daljip_fire_0';
-    if (r.boreumDone) dk = S().season === 0 ? (G.hour >= 19 && G.day <= r.boreumDay + 1 ? fire : 'World/daljip_ash') : null;
+    if (r.boreumDone) dk = S().season === 0 && !w2On() ? (G.hour >= 19 && G.day <= r.boreumDay + 1 ? fire : 'World/daljip_ash') : null;
     else if (r.lit) dk = fire;
     else if (boreumSched() && G.day >= r.boreumDay - RITE.notice) dk = daljipBuilt() ? 'World/daljip_built' : 'World/daljip_frame';
     if (dk) draws.push([DALJIP[1], () => sprite(c, dk, DALJIP[0], DALJIP[1], 1, 'bottom')]);
@@ -4117,6 +4368,23 @@ $('t-ending').onclick = () => {   // F-4a: the letter at home; press again (afte
   Object.assign(Au(), { gimjangDone: true, riceDone: true, saltDone: true }); G.heart = Math.max(G.heart, 95);
   go('home', 2.4, -1.4); uiCanvas.focus();
 };
+$('t-winter2').onclick = () => {   // F-4b: the second winter; press again for the next day something happens
+  if (G.dead) return; screen = null; panel = null; dialogue = null;
+  if (!w2On()) {
+    if (S().season !== 3) $('t-autumn').onclick();
+    VILLAGERS.forEach(v => { const p = villagerProgress(v.id); p.met = true; p.wish = v.chapters.length; });
+    Object.assign(Au(), { gimjangDone: true, riceDone: true, saltDone: true }); Rt().boreumDone = true; Object.assign(En(), { reply: En().reply || 'stay', kept: [...THINGS], partyDay: G.day, partyDone: true });
+    if (!Rt().wish) Rt().wish = 'sleep'; if (!Su().dyeWish) { Su().dyeWish = 'someone'; Su().dyeDay = Math.max(1, G.day - 30); }
+    unlock('ending_seen'); G.heart = Math.max(G.heart, 95); while (!w2On()) endDay(false); G.hour = 9;
+  } else {
+    const next = [3, 5, 8, 10].find(n => n > w2Day()); if (!next) { toast('Preview: that was the last rite so far. Spring comes next.', 4); uiCanvas.focus(); return; }
+    while (w2Day() < next) endDay(false); G.hour = { 3: 9, 5: 16, 8: 10, 10: 19 }[next];
+  }
+  announce = null; dialogue = null; panel = null; G.minute = 0; G.energy = maxEnergy(); G.hunger = Math.max(G.hunger, 70); G.thirst = Math.max(G.thirst, 70);
+  const d = w2Day(); if (d >= 8 && (G.inv.Wood || 0) < 5) add('Wood', 5); if (d >= 10) W2().wood = woodNeed();
+  const at = d === 1 ? [SNOW_AT[0] + 1.1, SNOW_AT[1] - 0.2] : d <= 5 ? [YPOT[0], YPOT[1] - 0.6] : [DALJIP[0], DALJIP[1] - 1.1];
+  go('farm', at[0], at[1]); uiCanvas.focus();
+};
 $('t-summer').onclick = () => {   // F-2a: jump to the next summer rite and stand beside it
   if (G.dead) return;
   if (S().season !== 2) { S().season = 2; S().highest = Math.max(S().highest, 2); G.story.seasonStart = G.day; G.story.summer = null; G.heart = Math.max(G.heart, THRESH[2]);
@@ -4322,7 +4590,7 @@ function broadcastLines(n) {
   const body = [];
   if (n.day === 2) body.push('Someone has moved into the old empty house down the lane. Do say hello, everyone.');
   if (n.after > n.before) body.push(n.after === 1 ? 'The air has softened a lot. Looks like spring is on its way.' : n.after === 2 ? "It's getting properly warm. Drink plenty of water, everyone." : 'The mornings are crisp now. Autumn has come.');
-  else if (n.after < n.before) body.push("A cold snap has come back. Dress warmly and don't push yourselves.");
+  else if (n.after < n.before && !w2On()) body.push("A cold snap has come back. Dress warmly and don't push yourselves.");
   if (n.forestOpened) body.push('I hear the path up the back hill is open again.');
   if (n.lakeOpened) body.push('The reeds by the reservoir have cleared. You can walk down there now.');
   if (n.hillOpened) body.push('The lane up to Sunset Hill is open.');

@@ -240,7 +240,9 @@ public class CropManager : MonoBehaviour
         if (def == null || !Data.HasItem(seedName)) return false;
         if (!def.GrowsIn(Data.CurrentSeason))
         {
-            HUD.Toast(Loc.T($"It's still {SeasonSystem.Name(Data.CurrentSeason)} in your heart. {def.harvestItem} needs {SeasonSystem.Name(def.minSeason)}.",
+            HUD.Toast(SecondWinter.On(Data.story)
+                ? Loc.T($"The ground is asleep. {def.harvestItem} can wait until {SeasonSystem.Name(def.minSeason)}.", $"땅이 자고 있어요. {ItemNames.Display(def.harvestItem)}{Josa(def.harvestItem)} {SeasonSystem.Name(def.minSeason)}까지 기다려요.")
+                : Loc.T($"It's still {SeasonSystem.Name(Data.CurrentSeason)} in your heart. {def.harvestItem} needs {SeasonSystem.Name(def.minSeason)}.",
                             $"마음은 아직 {SeasonSystem.Name(Data.CurrentSeason)}이에요. {ItemNames.Display(def.harvestItem)}{Josa(def.harvestItem)} {SeasonSystem.Name(def.minSeason)}에 심을 수 있어요."), 3f);
             return false;
         }

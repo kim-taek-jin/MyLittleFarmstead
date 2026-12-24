@@ -135,7 +135,7 @@ public class Shop : MonoBehaviour
                 stock.Add(new ItemForSale { itemName = WaterRules.BottledTea, price = WaterRules.BottledTeaPrice });
                 stock.Add(new ItemForSale { itemName = WaterRules.RoastedBarley, price = WaterRules.RoastedBarleyPrice });
                 // 봄 (F-1)
-                if (dataManager.CurrentSeason >= Season.Spring) stock.Add(new ItemForSale { itemName = "Rice Flour", price = 15 });
+                if (dataManager.CurrentSeason >= Season.Spring || SecondWinter.On(dataManager.story)) stock.Add(new ItemForSale { itemName = "Rice Flour", price = 15 });
                 if (dataManager.CurrentSeason == Season.Spring) stock.Add(new ItemForSale { itemName = "Pepper Seedling", price = 25 });
                 if (dataManager.CurrentSeason == Season.Summer) stock.Add(new ItemForSale { itemName = "Cucumber Seedling", price = 20 });   // F-2c
                 if (dataManager.CurrentSeason == Season.Autumn) stock.Add(new ItemForSale { itemName = "Cabbage Seedling", price = 20 });   // F-3c

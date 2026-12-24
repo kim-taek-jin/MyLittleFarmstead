@@ -5,6 +5,7 @@ public class PhotoDef
 {
     public string id;
     public Season season;
+    public bool second;       // F-4b: 두 번째 해의 쪽 '한 해 더' (24장에는 안 셈)
     public string title;
     public string hint;       // 아직 못 찍었을 때 보여줄 힌트
     public string evt;        // 이 이벤트가 일어나면 찍힘 (Album.Report)
@@ -24,6 +25,15 @@ public static class AlbumDB
     }
 
     static string L(string en, string ko) => Loc.T(en, ko);
+
+    // F-4b: 두 번째 해. 겨울에 세 장 (봄부터는 F-4c에서)
+    static void AddSecond(string id, string arg)
+    {
+        string n = id.Substring(2);
+        All.Add(new PhotoDef { id = id, second = true, title = SecondWinterText.T("a_" + n), hint = SecondWinterText.T("ah_" + n), evt = "rite", arg = arg, sprite = "Photos/" + id });
+    }
+    public static int YearCount { get { int n = 0; foreach (PhotoDef p in All) if (!p.second) n++; return n; } }
+    public static List<PhotoDef> Second => All.FindAll(p => p.second);
 
     static AlbumDB()
     {
@@ -61,9 +71,12 @@ public static class AlbumDB
         Add(Season.Autumn, "a_rice", L("What We Planted", "우리가 심은 것"), L("Cut the rice in the big paddy.", "큰 논에서 벼를 베어요."), "rite", "rice_cut", "Photos/a_rice");
         Add(Season.Autumn, "a_tteok", L("Never an Empty Plate", "빈 접시는 없어요"), L("Take new-rice tteok to a neighbor.", "햅쌀 떡 한 접시를 이웃에게 가져가요."), "rite", "tteok", "Photos/a_tteok");
         Add(Season.Autumn, "a_gimjang", L("Red Gloves", "빨간 고무장갑"), L("Make kimjang kimchi in your own yard.", "우리 집 마당에서 김장을 해요."), "rite", "gimjang", "Photos/a_gimjang");
+        AddSecond("y_snow", "snow2");
+        AddSecond("y_dongji", "dongji2");
+        AddSecond("y_moon", "moon2");
     }
 
-    public static List<PhotoDef> ForSeason(Season s) => All.FindAll(p => p.season == s);
+    public static List<PhotoDef> ForSeason(Season s) => All.FindAll(p => p.season == s && !p.second);
 
     // 이벤트 → 새로 찍을 수 있는 사진들 (순수 로직: 테스트용)
     public static List<PhotoDef> Matches(string evt, string arg, Season current, ICollection<string> taken)
@@ -87,11 +100,16 @@ public static class Album
         DataManager data = DataManager.instance;
         if (data == null) return;
         StoryState story = data.story;
-        Season current = (Season)story.season;
+        Season current = Reached(story);
 
         foreach (PhotoDef p in AlbumDB.Matches(evt, arg, current, story.photos))
         {
             story.photos.Add(p.id);
+            if (p.second)
+            {
+                HUD.Toast("<color=#ffd84a>" + Loc.T("New photo!", "새 사진!") + $"</color>  \"{p.title}\"  ({SecondWinterText.T("a_page")} {SecondCount(story)}/{AlbumDB.Second.Count})  [P] " + Loc.T("Album", "앨범"), 3.5f);
+                continue;
+            }
             int have = Count(story, p.season);
             HUD.Toast("<color=#ffd84a>" + Loc.T("New photo!", "새 사진!") + $"</color>  \"{p.title}\"  ({SeasonSystem.Name(p.season)} {have}/{AlbumDB.PerSeason})  [P] " + Loc.T("Album", "앨범"), 3.5f);
 
@@ -102,7 +120,7 @@ public static class Album
                 HUD.Announce(Loc.T($"<size=40>{SeasonSystem.Name(p.season)} page complete!</size>\n\nEvery memory of this season is in color now.\n\n<color=#9dff9d>+300G  +5 Heart</color>",
                                    $"<size=40>{SeasonSystem.Name(p.season)} 쪽을 다 채웠어요!</size>\n\n이 계절의 추억이 모두 빛깔을 찾았어요.\n\n<color=#9dff9d>+300G  마음 +5</color>"), 5f);
             }
-            if (Total(story) >= AlbumDB.All.Count && story.Unlock("album_all"))
+            if (Total(story) >= AlbumDB.YearCount && story.Unlock("album_all"))
             {
                 HUD.Announce(Loc.T("<size=42>The whole album is in color</size>\n\nWinter, spring, summer and autumn.\nA year of your new life, one photo at a time.",
                                    "<size=42>앨범 전체가 빛깔을 찾았어요</size>\n\n겨울, 봄, 여름, 그리고 가을.\n새 삶의 한 해가 사진 한 장 한 장에 담겼어요."), 7f);
@@ -114,9 +132,19 @@ public static class Album
     public static int Total(StoryState story)
     {
         int n = 0;
-        foreach (PhotoDef p in AlbumDB.All) if (story.photos.Contains(p.id)) n++;
+        foreach (PhotoDef p in AlbumDB.All) if (!p.second && story.photos.Contains(p.id)) n++;
         return n;
     }
+
+    public static int SecondCount(StoryState story)
+    {
+        int n = 0;
+        foreach (PhotoDef p in AlbumDB.All) if (p.second && story.photos.Contains(p.id)) n++;
+        return n;
+    }
+
+    // 지나온 계절의 사진은 겨울이 다시 와도 찍을 수 있음
+    static Season Reached(StoryState story) => (Season)System.Math.Max(story.season, story.highestSeason);
 
     // F-2c: 놓친 자리의 사진을 이웃이 나눠 줌. 한 장이라도 들어왔으면 true
     public static bool Share(StoryState story, System.Collections.Generic.List<string> rites)
@@ -124,7 +152,7 @@ public static class Album
         bool any = false;
         foreach (string rite in rites)
         {
-            if (AlbumDB.Matches("rite", rite, (Season)story.season, story.photos).Count == 0) continue;
+            if (AlbumDB.Matches("rite", rite, Reached(story), story.photos).Count == 0) continue;
             Report("rite", rite);
             any = true;
         }
@@ -134,7 +162,7 @@ public static class Album
     public static int Count(StoryState story, Season s)
     {
         int n = 0;
-        foreach (PhotoDef p in AlbumDB.All) if (p.season == s && story.photos.Contains(p.id)) n++;
+        foreach (PhotoDef p in AlbumDB.All) if (p.season == s && !p.second && story.photos.Contains(p.id)) n++;
         return n;
     }
 }

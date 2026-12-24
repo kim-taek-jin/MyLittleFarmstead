@@ -119,7 +119,7 @@ public class MusicManager : MonoBehaviour
         color01 = d != null ? d.VisibleColor01 : 0f;
         marketDay = d != null && MarketState.IsMarketDay(d.Today);
         bool title = TitleScreen.Open || Opening.Open;
-        bool boreum = d != null && time != null && scene == "Farm" && d.CurrentSeason == Season.Winter && Rites.Night(d.story.rites, time.day, time.hour);
+        bool boreum = d != null && time != null && scene == "Farm" && d.CurrentSeason == Season.Winter && (Rites.Night(d.story.rites, time.day, time.hour) || SecondWinter.Night(d.story, time.day, time.hour) || SecondWinter.ByTheFire(d.story, time.day, time.hour));
         return SoundRules.Piece(scene, title, DemoEnd.Open || Credits.Open, boreum, hour);
     }
 }

@@ -71,6 +71,7 @@ public static class RiteScenes
         if (Data == null) return false;
         RiteState r = R;
         int day = Today, hour = Hour;
+        if (SecondWinter.On(Data.story)) return SecondWinterScenes.TryTalk(def);   // F-4b
 
         // 동짓날: 할머니에게 팥죽 받기
         if (def.id == "rosa" && Rites.CanTakePot(r, day)) { TakePot(); return true; }
@@ -142,7 +143,7 @@ public static class RiteScenes
             {
                 Loc.T("I put embers in the can! Swing it round and round, like this!", "깡통에 숯 넣었어! 이렇게 빙빙 돌려 봐!"),
                 Loc.T("(Hold the wire and swing. A ring of fire spins in the dark.)", "(철사를 잡고 돌려요. 어둠 속에 불 동그라미가 돌아요.)"),
-            }, Face("mina"), () => daljip.StartCoroutine(daljip.Jwibul(() => { r.jwibul = true; Moonrise(daljip); })));
+            }, Face("mina"), () => daljip.StartCoroutine(RiteSpot.Jwibul(daljip.at, () => { r.jwibul = true; Moonrise(daljip); })));
             return;
         }
         Moonrise(daljip);
@@ -243,7 +244,7 @@ public class RiteSpot : MonoBehaviour
     {
         RiteState r = R;
         string key = null;
-        switch (kind)
+        if (!SecondWinter.On(Data.story)) switch (kind)      // F-4b: 두 번째 겨울은 SecondWinterSpot이 그림
         {
             case Kind.Pot:
                 key = Rites.DongjiWindow(RiteScenes.Today) && !r.dongjiDone ? "rite_pot" : null;
@@ -279,7 +280,7 @@ public class RiteSpot : MonoBehaviour
         flicker += Time.deltaTime;
         if (Time.frameCount % 10 == 0) Refresh();
         PlayerAction p = PlayerAction.instance;
-        if (p == null || Vector2.Distance(p.transform.position, at + new Vector2(0f, kind == Kind.Daljip ? -0.2f : 0.3f)) > Reach) return;
+        if (p == null || SecondWinter.On(Data.story) || Vector2.Distance(p.transform.position, at + new Vector2(0f, kind == Kind.Daljip ? -0.2f : 0.3f)) > Reach) return;
         if (Villager.InRange != null || !AreaKit.PressedE()) return;
         Use();
         Refresh();
@@ -377,7 +378,7 @@ public class RiteSpot : MonoBehaviour
     }
 
     // 쥐불놀이: 주인공 둘레로 불꽃이 원을 그리며 돎
-    public IEnumerator Jwibul(System.Action done)
+    public static IEnumerator Jwibul(Vector2 at, System.Action done)
     {
         PlayerAction p = PlayerAction.instance;
         var sparks = new List<SpriteRenderer>();

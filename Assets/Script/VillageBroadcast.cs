@@ -12,6 +12,7 @@ public class MorningNews
     public bool mejuSeason;        // 겨울인데 아직 장을 안 담갔음 (K-2)
     public bool lidsOpen;          // 장독 뚜껑이 열려 있음
     public string helpWanted;      // 일손이 필요한 품앗이 자리 (Neighbors.HelpWanted)
+    public bool secondWinter;      // F-4b: 계절이 되돌아간 게 아니라 다음 겨울이 온 것
     public string rite;            // 절기 의식 소식 (K-4, Rites.Broadcast)
 }
 
@@ -29,7 +30,7 @@ public static class VillageBroadcast
             body.Add(n.after == Season.Spring ? Loc.T("The air has softened a lot. Looks like spring is on its way.", "날이 많이 풀렸습니다. 봄이 오나 봅니다.")
                    : n.after == Season.Summer ? Loc.T("It's getting properly warm. Drink plenty of water, everyone.", "날이 제법 덥습니다. 물들 많이 드시고요.")
                    : Loc.T("The mornings are crisp now. Autumn has come.", "아침저녁으로 선선합니다. 가을이 왔습니다."));
-        else if (n.after < n.before)
+        else if (n.after < n.before && !n.secondWinter)
             body.Add(Loc.T("A cold snap has come back. Dress warmly and don't push yourselves.", "꽃샘추위가 왔습니다. 따뜻하게 입으시고, 무리들 하지 마십시오."));
         if (n.forestOpened) body.Add(Loc.T("I hear the path up the back hill is open again.", "뒷산 올라가는 길이 다시 열렸다고 합니다."));
         if (n.lakeOpened) body.Add(Loc.T("The reeds by the reservoir have cleared. You can walk down there now.", "저수지 쪽 갈대가 걷혔답니다. 이제 내려가 보셔도 됩니다."));

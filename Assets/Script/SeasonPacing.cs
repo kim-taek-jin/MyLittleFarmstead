@@ -46,7 +46,7 @@ public static class SeasonPacing
     // 이 계절을 마쳤는지 (마지막 절기를 지났는지)
     public static bool Closed(Season s, StoryState st, int day)
     {
-        if (s == Season.Winter) return st.rites.boreumDone;
+        if (s == Season.Winter) return st.rites.boreumDone && !SecondWinter.On(st);   // F-4b: 두 번째 겨울은 봄(F-4c)이 생길 때까지 이어짐
         if (s == Season.Spring) return st.spring != null && st.spring.monaegiDone;   // F-1: 모내기
         if (s == Season.Summer) return st.summer != null && st.summer.boknalDone;    // F-2a: 복날
         return Autumn.YearDone(st);                                                  // F-3a: 김장

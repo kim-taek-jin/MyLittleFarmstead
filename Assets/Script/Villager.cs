@@ -172,7 +172,7 @@ public class Villager : MonoBehaviour
 
     string IdleLine()
     {
-        string seasonLine = def.seasonLines != null && def.seasonLines.Length == 4 ? def.seasonLines[Data.story.season] : null;
+        string seasonLine = SecondWinter.On(Data.story) ? SecondWinter.Idle(def.id, idleLine / 2) : def.seasonLines != null && def.seasonLines.Length == 4 ? def.seasonLines[Data.story.season] : null;
         bool restored = Neighbors.Restored(def, Progress);
         string[] pool = restored ? def.colorIdle : def.grayIdle;
         string line = seasonLine != null && idleLine % 2 == 1 ? seasonLine : pool[idleLine % pool.Length];

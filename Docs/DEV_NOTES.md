@@ -1325,6 +1325,20 @@ Unity 없이 게임을 볼 수 있게, 같은 픽셀 아트와 규칙을 자바�
 - 웹 미리보기도 같은 규칙과 그림 (봄 한 철을 자동으로 돌려 확인: 13일째 봄 → 16일째 논물·모판 → 19일째 삼짇날 → 31일째 모내기 → 32일째 여름).
 - [ ] Unity: `Docs/MAC_CHECKLIST.md` H (봄)
 
+## F-4b: 두 번째 겨울
+
+규칙은 `SecondWinter.cs`, 글은 `SecondWinterText.cs`, 장면은 `SecondWinterScenes.cs`(`SecondWinterSpot`), 그림은 `Tools/pixelart/secondwinter.py`. 검사는 `Program.cs`의 `SecondWinterTests`.
+
+- **계절이 되돌아옴**: 집들이 다음 날 아침 이장님이 첫눈을 예고하고, 그다음 아침 가을 → 겨울 (`SecondWinter.Turn`, `DataManager.EndDay`). `highestSeason`은 가을 그대로라 되찾은 색과 열린 길이 남고, 마음과 이웃 이야기는 가을 띠를 계속 씀 (`SecondWinter.Pace`). 멍석에 남은 고추는 고춧가루로.
+- **첫해 기록은 지우지 않음**: `story.rites`(떠올린 기억, 소원지)를 그대로 두고 꺼내 씀. 두 번째 겨울의 상태는 `story.second`. 첫해 의식 장면(`RiteSpot`, `RiteScenes.TryTalk`)은 `SecondWinter.On`이면 쉼.
+- **1일째 첫눈** (꼭 눈, 7~18시 골목): 손톱에 남은 봉숭아 물 → 여름에 빈 소원 (안 들였으면 미나가 반을 나눠 줌) → 눈 세 번 굴려 눈사람. 겨울 내내 서 있음.
+- **동지** (3~5일째 준비, 5일째 16~21시, 우리 집 마당): 준비를 덜 해도 이웃들이 마저 해서 못 여는 일이 없음. 떠오르는 기억 셋은 도시가 아니라 이 마을의 것. 사람 수보다 한 그릇 더 → 평상 위 → 다음 아침엔 씻어 엎어 놓은 빈 그릇 (누군지는 F-4c).
+- **대보름** (8일째부터 나무, 10일째부터 할 때까지 매일 저녁 7시~): 불 붙이라는 말을 내가 함 → 작년 소원지 이야기 → 태울 것 하나 → 소원지는 **남의 것**을 씀.
+- **놓친 날**: 미나 혼자 만든 눈사람, 댓돌 위의 팥죽 한 그릇, 사진은 우편함으로.
+- **앨범**: '한 해 더' 쪽에 3장 (`PhotoDef.second`). 첫해 24장과 기념품 조건에는 안 셈.
+- **아직 없는 것**: 대보름 뒤의 봄은 F-4c. 그때까지 겨울이 이어짐. **F-4c 없이 출시하면 `SecondWinter.Open`을 `false`로** (집들이에서 이야기가 끝남).
+- **스타듀밸리와 다른 점**: 해가 바뀌어도 평가나 등급이 없음. 같은 날이 다시 오고 내 역할만 달라짐.
+
 ## F-4a: 엔딩과 집들이
 
 규칙과 글은 `EndingState.cs`(`Ending`), 장면은 `EndingScenes.cs`(`EndingRoom`), 크레딧은 `Credits.cs`, 그림은 `Tools/pixelart/homeyear.py`. 검사는 `Program.cs`의 `EndingTests`.
