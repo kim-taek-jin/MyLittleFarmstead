@@ -127,6 +127,11 @@ public static class ItemDB
         Register(new ItemDef { name = "Cucumber", category = ItemCategory.Crop, sellPrice = 22, hunger = 4f, thirst = 12f, color = new Color(0.4f, 0.65f, 0.25f), description = "Prickly and cool. Eat it as is, or put four in a jar with two salt for oiji." });
         Register(new ItemDef { name = "Oiji", category = ItemCategory.Food, sellPrice = 45, hunger = 8f, heart = 1f, color = new Color(0.7f, 0.67f, 0.3f), description = "Cucumbers pickled under a stone. Wrinkled, salty, crunchy." });
         Register(new ItemDef { name = "Chilled Oiji Soup", category = ItemCategory.Food, sellPrice = 150, hunger = 22f, thirst = 45f, heart = 4f, color = new Color(0.7f, 0.8f, 0.7f), description = "Sliced oiji in ice water with a little red pepper. Summer goes quiet for a minute." });
+        // --- F-3a: 가을 ---
+        Register(new ItemDef { name = "Songpyeon", category = ItemCategory.Food, sellPrice = 60, hunger = 22f, heart = 2f, color = new Color(0.9f, 0.88f, 0.82f), description = "Half-moon rice cakes steamed on pine needles. Yours look like ears." });
+        Register(new ItemDef { name = "New Rice", category = ItemCategory.Resource, sellPrice = 40, color = new Color(0.86f, 0.8f, 0.66f), description = "This year's rice, from the paddy you all planted." });
+        Register(new ItemDef { name = "Bowl of New Rice", category = ItemCategory.Food, sellPrice = 90, hunger = 50f, heart = 3f, color = new Color(0.96f, 0.95f, 0.9f), description = "Just rice. New rice. It doesn't need anything else." });
+        Register(new ItemDef { name = "Kimchi", category = ItemCategory.Food, sellPrice = 80, hunger = 14f, heart = 2f, color = new Color(0.82f, 0.28f, 0.16f), description = "This year's kimjang kimchi. It's got everybody's hands in it." });
         Register(new ItemDef { name = "Compost", category = ItemCategory.Special, sellPrice = 0, color = new Color(0.4f, 0.3f, 0.2f), description = "Rich compost from the heap. Spread it on a gray, hardened plot to bring it back to life." });
         Register(new ItemDef { name = "Star Fragment", category = ItemCategory.Special, sellPrice = 50, color = new Color(1f, 0.9f, 0.4f), description = "A piece of a falling star. The dokkaebi fire loves it (all four colors)." });
 

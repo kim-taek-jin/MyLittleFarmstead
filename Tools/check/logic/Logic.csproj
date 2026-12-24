@@ -24,6 +24,7 @@
     <Compile Include="../.build/src/SeasonPacing.cs" />
     <Compile Include="../.build/src/SpringState.cs" />
     <Compile Include="../.build/src/SummerState.cs" />
+    <Compile Include="../.build/src/AutumnState.cs" />
     <Compile Include="../.build/src/RiteState.cs" />
     <Compile Include="../.build/src/SoundRules.cs" />
     <Compile Include="../.build/src/VillageRumor.cs" />

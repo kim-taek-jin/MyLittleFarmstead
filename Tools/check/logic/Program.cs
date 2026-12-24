@@ -91,6 +91,7 @@ static class Program
         Section("여름", SummerTests);
         Section("여름 이웃", SummerFolk);
         Section("여름 살림", SummerYard);
+        Section("가을 절기", AutumnTests);
         Section("절기", RiteTests);
         Section("소리 규칙", Sounds);
         Section("맵 파일", Maps);
@@ -423,6 +424,90 @@ static class Program
             Check(album.Contains($"\"rite\", \"{id}\", \"Photos/") && scenes.Contains($"Album.Report(\"rite\", \"{id}\")"), "앨범과 장면이 같은 사진: " + id);
     }
 
+    static void AutumnTests()
+    {
+        var st = new StoryState { season = Autumn.Season, seasonStartDay = 60 };
+        AutumnState a = st.autumn;
+        int D(int d) => Autumn.DateOf(st, d);
+        Autumn.Begin(st, D(1));
+        Check(a.started && st.seasonStartDay == 60, "가을 첫날");
+        Autumn.Begin(st, 99); Check(st.seasonStartDay == 60, "한 번만 셈");
+        foreach (VillagerDef v in VillagerDB.All) st.Get(v.id).met = true;
+        for (int d = 1; d <= 20; d++) { bool rite = new[] { 4, 7, 12, 19, 20 }.Contains(d); Check((Autumn.ForcedRain(st, D(d)) == false) == rite, "절기 날은 맑음 " + d); }
+        Check(Autumn.ForcedRain(new StoryState { season = 2, seasonStartDay = 60 }, D(4)) == null, "여름엔 상관없음");
+
+        // 성묘 길
+        Check(!Autumn.GraveNow(st, D(3), 10) && Autumn.GraveNow(st, D(4), 9) && !Autumn.GraveNow(st, D(4), 16), "성묘 길 시간");
+        Check(VillagerDB.All.All(v => Autumn.Away(st, v.id, D(4), 10)) && !Autumn.Away(st, "rosa", D(4), 17), "벌초에는 다들");
+        int n = 0; while (!Autumn.CutWeed(a) && n < 20) n++;
+        Check(n + 1 == Autumn.GraveSteps && a.graveDone && !Autumn.CutWeed(a) && a.weeds == Autumn.GraveSteps && !Autumn.GraveNow(st, D(4), 10) && Autumn.GraveClean(st), "벌초 단계");
+
+        // 송편
+        Check(Autumn.SongNow(st, D(6), 17) && !Autumn.SongNow(st, D(6), 21) && !Autumn.SongNow(st, D(7), 18), "송편 시간");
+        foreach (VillagerDef v in VillagerDB.All) Check(Autumn.Away(st, v.id, D(6), 18) == Autumn.SongGuests.Contains(v.id), "방앗간에 온 이웃: " + v.id);
+        Autumn.FinishSong(a, "bean"); Check(!Autumn.SongNow(st, D(6), 18) && a.filling == "bean", "송편은 한 번");
+
+        // 추석
+        Check(Autumn.GuestsNow(st, D(7), 10) && !Autumn.GuestsNow(st, D(7), 18) && !Autumn.GuestsNow(st, D(8), 12), "손님은 추석 낮에만");
+        Check(Autumn.Away(st, "mina", D(7), 11) && !Autumn.Away(st, "theo", D(7), 11) && !Autumn.Away(st, "hangyeol", D(7), 11) && Autumn.Away(st, "hangyeol", D(7), 15), "미나는 부모님 곁, 한결은 오후에 감나무 집");
+        Check(!Autumn.LetterNow(st, D(7), 13) && Autumn.LetterNow(st, D(7), 14) && !Autumn.LetterNow(st, D(7), 18), "편지 시간");
+        a.letterGiven = a.sawLetter = true; Check(!Autumn.LetterNow(st, D(7), 15) && Autumn.SonHere(st, D(7), 15), "편지는 한 번, 아들은 저녁까지");
+        Check(!Autumn.MoonNow(st, D(7), 17) && Autumn.MoonNow(st, D(7), 18) && !Autumn.MoonNow(st, D(7), 22) && Autumn.MoonNight(st, D(7), 23) && Autumn.HouseLit(st, D(7), 23) && !Autumn.HouseLit(st, D(8), 20), "달맞이와 하룻밤 불빛");
+        Check(Autumn.MoonLines(st).Length == 1, "고른 말이 없으면 한 줄"); foreach (string l in Autumn.MoonLines(st)) InLang(l, "달 아래 (없음)");
+        st.rites.wish = "rest"; st.spring.hope = "ask"; st.summer.washed = "hurry"; st.summer.dyeWish = "stay";
+        Check(Autumn.MoonLines(st).Length == 5, "네 가지가 다 돌아옴"); foreach (string l in Autumn.MoonLines(st)) InLang(l, "달 아래");
+        a.moonDone = true; Check(!Autumn.MoonNow(st, D(7), 19) && !Autumn.Away(st, "rosa", D(7), 19), "달맞이는 한 번");
+        InLang(Autumn.Morning(st, D(8)), "추석 다음 아침"); Check(Autumn.Morning(st, D(9)) == null, "그다음 날은 조용함");
+
+        // 벼 베기
+        Check(Autumn.RiceNow(st, D(12), 9) && !Autumn.RiceNow(st, D(12), 17) && !Autumn.PaddyCut(st), "벼 베기 시간");
+        n = 0; while (!Autumn.CutRice(a) && n < 20) n++;
+        Check(n + 1 == Autumn.RiceSteps && Autumn.PaddyCut(st), "벼 베기 단계, 논이 비워짐");
+        foreach (string h in Spring.HopeIds) InLang(Autumn.HopeGrown(h), "자란 바람 " + h); InLang(Autumn.HopeGrown(null), "자란 바람 (없음)");
+        Check(Spring.HopeIds.Select(Autumn.HopeGrown).Distinct().Count() == Spring.HopeIds.Length, "바람마다 다른 말");
+
+        // 김장과 한 해의 끝
+        Check(Autumn.SaltNow(st, D(19), 10) && !Autumn.SaltNow(st, D(20), 10), "절이는 날");
+        n = 0; while (!Autumn.Salt(a) && n < 20) n++; Check(n + 1 == Autumn.SaltSteps && a.saltDone, "절이기 단계");
+        Check(Autumn.GimjangNow(st, D(20), 10) && !Autumn.GimjangNow(st, D(20), 17) && !Autumn.YearDone(st) && !SeasonPacing.Closed(Season.Autumn, st, D(40)), "김장 전에는 한 해가 안 끝남");
+        n = 0; while (!Autumn.Stuff(a) && n < 20) n++; Check(n + 1 == Autumn.GimjangSteps && !a.gimjangDone && Autumn.Stuff(a) && a.stuffed == Autumn.GimjangSteps, "속을 다 넣어도 편지까지 써야 끝 (중간에 나가면 다시 이어짐)");
+        InLang(SeasonPacing.NextText(Season.Autumn, st, D(3)), "일지: 김장까지");
+        Autumn.FinishGimjang(a, "rest", D(20));
+        Check(Autumn.YearDone(st) && Autumn.JarBuried(st) && !Autumn.CanWriteAlone(st) && !Autumn.GimjangNow(st, D(20), 12) && SeasonPacing.Closed(Season.Autumn, st, D(20)), "김장으로 한 해가 끝남");
+        InLang(SeasonPacing.NextText(Season.Autumn, st, D(21)), "일지: 한 해가 끝남");
+        Check(Autumn.Morning(st, D(21)) == null && Autumn.Shared(st, D(21)).Count == 0, "다 했으면 놓친 일 없음");
+
+        // 아무것도 안 해도 벌 없이
+        var idle = new StoryState { season = Autumn.Season, seasonStartDay = 60 }; Autumn.Begin(idle, 60);
+        var gifts = new System.Collections.Generic.List<string>();
+        for (int d = 2; d <= 22; d++)
+        {
+            foreach (ItemStack g in Autumn.Shared(idle, D(d))) { gifts.Add(g.itemName); Check(ItemDB.Get(g.itemName) != null, "나눔 " + g.itemName); }
+            string line = Autumn.Morning(idle, D(d));
+            Check((line != null) == new[] { 5, 7, 8, 13, 20, 21 }.Contains(d), "놓친 일의 쪽지 " + d); if (line != null) InLang(line, "쪽지 " + d);
+        }
+        Check(gifts.SequenceEqual(new[] { "Persimmon", "Songpyeon", "New Rice", "Kimchi" }), "놓친 날마다 이웃이 한 번씩 나눔");
+        Check(Autumn.YearDone(idle) && idle.autumn.letterGiven && Autumn.CanWriteAlone(idle), "놓쳐도 한 해가 끝나고, 편지는 혼자 쓸 수 있음");
+        Autumn.WriteAlone(idle.autumn, "call", D(25)); Check(!Autumn.CanWriteAlone(idle), "편지는 한 번");
+
+        // 예전 가을 저장: 불러온 날부터 다시
+        var old = new StoryState { season = Autumn.Season, seasonStartDay = 60 };
+        Check(Autumn.Morning(old, 95) == null && Autumn.Shared(old, 95).Count == 0, "시작 전에는 놓친 일도 없음");
+        Autumn.Begin(old, 95); Check(Autumn.Day(old, 95) == 1 && Autumn.Morning(old, 96) == null, "예전 저장은 오늘이 1일째");
+        Autumn.Begin(new StoryState { season = 2 }, 5);
+
+        foreach (string id in Autumn.FillingIds) { InLang(Autumn.FillingText(id), "송편 소 " + id); InLang(Autumn.FillingLine(id), "송편 말 " + id); }
+        foreach (string id in Autumn.LetterIds) InLang(Autumn.LetterText(id), "내년의 나에게 " + id);
+        var fresh = new StoryState { season = Autumn.Season, seasonStartDay = 60 };
+        for (int d = 1; d <= 22; d++) { string b = Autumn.Broadcast(fresh, D(d)); Check((b != null) == new[] { 3, 4, 5, 6, 7, 11, 12, 17, 19, 20, 21 }.Contains(d), "방송 " + d); if (b != null) InLang(b, "방송 " + d); }
+        Check(VillageRumor.Look("houseA", 3, new[] { "letter_kept", "letter_given" })[0].ko.Contains("문패"), "편지가 닿은 뒤의 감나무 집");
+        foreach (string item in new[] { "Songpyeon", "New Rice", "Bowl of New Rice", "Kimchi" })
+            Check(ItemDB.Get(item) != null && File.Exists($"{root}/Resources/PixelArt/Items/{item.ToLower().Replace(' ', '_')}.png"), "아이템 " + item);
+        foreach (string art in new[] { "World/grave_weedy", "World/grave_weedy_gray", "World/grave_clean", "World/grave_weeds", "World/songpyeon_tray", "World/rice_ripe", "World/rice_sheaf", "World/paddy_cut", "World/housea_lit", "World/gimjang_salt", "World/gimjang_table", "World/kimchi_jar", "World/chuseok_moon" }
+                 .Concat(new[] { "minamom", "minadad", "daughter", "houseson" }.SelectMany(g => new[] { $"Villagers/{g}_1", $"Villagers/{g}_3" })))
+            Check(File.Exists($"{root}/Resources/PixelArt/{art}.png"), "그림 " + art);
+    }
+
     static void SpringTests()
     {
         var st = new StoryState { season = Spring.Season, seasonStartDay = 20 };
@@ -555,7 +640,7 @@ static class Program
             Check(w == 1184 && h == 512, "village art is 1184 x 512 (37 x 16 units)");
         }
         // what the pyeong-sang hears
-        var f = new VillageRumor.Facts { season = 0, day = 5, boreumIn = -1, samjitIn = -1, monaegiIn = -1, danoIn = -1, monsoonIn = -1, boknalIn = -1 };
+        var f = new VillageRumor.Facts { season = 0, day = 5, boreumIn = -1, samjitIn = -1, monaegiIn = -1, danoIn = -1, monsoonIn = -1, boknalIn = -1, chuseokIn = -1, gimjangIn = -1 };
         for (int sea = 0; sea < 4; sea++) for (int dd = 0; dd < 9; dd++)
         {
             f.season = sea; f.day = dd; var l = VillageRumor.Pick(f);
@@ -569,6 +654,8 @@ static class Program
         f.marketTomorrow = false; f.season = 2; f.danoIn = 1; Check(VillageRumor.Pick(f).ko.Contains("단오"), "dano soon"); f.danoIn = -1;
         f.monsoonIn = 1; Check(VillageRumor.Pick(f).ko.Contains("무릎"), "monsoon soon"); f.monsoonIn = -1;
         f.boknalIn = 0; Check(VillageRumor.Pick(f).ko.Contains("복날"), "boknal"); f.boknalIn = -1;
+        f.season = 3; f.chuseokIn = 2; Check(VillageRumor.Pick(f).ko.Contains("손주"), "chuseok soon"); f.chuseokIn = -1;
+        f.gimjangIn = 1; Check(VillageRumor.Pick(f).ko.Contains("포기"), "gimjang soon"); f.gimjangIn = -1;
         Check(VillageRumor.BusState(6, 55, false) == 0 && VillageRumor.BusState(7, 15, false) == 1 && VillageRumor.BusState(9, 0, false) == -1 && VillageRumor.BusState(7, 0, true) == -1, "bus: due, just gone, none, none in snow");
         Check(VillageRumor.Timetable(7, 15, false).ko.Contains("지나갔") && VillageRumor.Timetable(12, 0, true).ko.Contains("운행 안 함"), "timetable lines");
         foreach (var spot in VillageRumor.LookSpots) for (int sea = 0; sea < 4; sea++)

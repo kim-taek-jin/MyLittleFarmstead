@@ -59,7 +59,7 @@ public static class StoryEvents
     // 주민 3명 모두 색을 되찾고 마음 90 이상이면, 집에서 아침을 맞을 때 엔딩이 시작됩니다.
     // 그때까지 내 집(오두막 밖, 집 안)만 회색으로 남아 있다가, 도시 편지에 답장을 쓰면 색이 돌아옵니다.
     public static bool EndingSeen => Data != null && Data.story.IsUnlocked("ending_seen");
-    public static bool EndingReady => Data != null && !EndingSeen && Data.story.AllVillagersRestored && Data.heart >= 90f;
+    public static bool EndingReady => Data != null && !EndingSeen && Data.story.AllVillagersRestored && Data.heart >= 90f && Autumn.YearDone(Data.story);   // F-3a: 엔딩은 김장까지 마친 뒤에
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void InitEnding()

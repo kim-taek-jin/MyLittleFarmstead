@@ -29,7 +29,17 @@ public class DevKeys : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.F1))
         {
             // F-0: 지금 계절을 마친 것으로 하고 하루를 넘김 → 아침에 다음 계절 (겨울은 대보름을 지낸 것으로)
-            if (data.CurrentSeason >= Season.Autumn) { HUD.Toast("[DEV] It's already the last season (autumn)."); return; }
+            if (data.CurrentSeason >= Season.Autumn)
+            {
+                // F-3a: 가을에서는 다음 절기 날 아침으로
+                int d = Autumn.Day(data.story, data.Today), next = 0;
+                foreach (int n in new[] { Autumn.GraveDay, Autumn.SongDay, Autumn.ChuseokDay, Autumn.RiceDay, Autumn.SaltDay, Autumn.GimjangDay }) if (n > d) { next = n; break; }
+                if (next == 0) { HUD.Toast("[DEV] That was the last rite of the year."); return; }
+                while (Autumn.Day(data.story, data.Today) < next) data.DevEndDay();
+                HUD.Toast($"[DEV] Autumn day {next}.");
+                Reload();
+                return;
+            }
             if (data.demoMode) HUD.Toast("[DEV] Demo Mode is on: the season stops at winter. Turn it off on GameManager.", 4f);
             if (data.CurrentSeason == Season.Winter)
             {
@@ -59,6 +69,7 @@ public class DevKeys : MonoBehaviour
         else if (Input.GetKeyDown(KeyCode.F7))
         {
             foreach (VillagerDef v in VillagerDB.All) { VillagerProgress p = data.story.Get(v.id); p.met = true; p.wishIndex = v.chapters.Length; }
+            data.story.autumn.gimjangDone = true;                              // F-3a: 엔딩은 김장 뒤에
             data.heart = Mathf.Max(data.heart, 95f);
             data.UpdateAllUI();
             HUD.Toast("[DEV] Ending is ready. Go home and sleep (or wake up at home).", 4f);

@@ -149,7 +149,7 @@ public class NightLight : MonoBehaviour
 
         float hour = time != null ? time.hour + time.minute / 60f : 12f;
         bool weather = data != null && (data.raining || data.snowing);
-        bool moon = data != null && time != null && MoonTonight(data.story.rites, time.day, time.hour);
+        bool moon = data != null && time != null && (MoonTonight(data.story.rites, time.day, time.hour) || Autumn.MoonNight(data.story, time.day, time.hour));
         NightCurve.Sample(hour, weather, moon, out float nr, out float ng, out float nb, out float a);
         float night = NightCurve.Nightness(hour);
         Dim = hidden || indoors ? 0f : a;

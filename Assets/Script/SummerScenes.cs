@@ -31,7 +31,7 @@ public static class SummerScenes
     static string Name(string id) => VillagerDB.Get(id)?.name ?? id;
 
     // 이웃이 절기 자리에 가 있는 동안 평소 자리에서는 숨김 (Villager)
-    public static bool Away(string id) => Data != null && Summer.Away(Story, id, Today, Hour);
+    public static bool Away(string id) => Data != null && (Summer.Away(Story, id, Today, Hour) || Autumn.Away(Story, id, Today, Hour));   // F-3a: 가을 절기도
 
     public static void Create(Scene scene, Material mat)
     {
@@ -281,7 +281,7 @@ public static class SummerScenes
 
     // ---------------------------------------------------------------- 도구
     // 자리에 앉아 이야기를 듣고, 일어나면 minutes만큼 시간이 흐름
-    static void SitDown(Vector2 seat, string speaker, string[] lines, Sprite face, int minutes, System.Action done)
+    public static void SitDown(Vector2 seat, string speaker, string[] lines, Sprite face, int minutes, System.Action done)
     {
         PlayerAction player = PlayerAction.instance;
         Vector3 stood = player.transform.position;
@@ -299,7 +299,7 @@ public static class SummerScenes
         });
     }
 
-    static void PassTime(int minutes)
+    public static void PassTime(int minutes)
     {
         GameTimeManager t = GameTimeManager.instance;
         if (t == null || minutes <= 0) return;

@@ -349,7 +349,8 @@ public class PaddyView : MonoBehaviour
         if (Time.unscaledTime < next || DataManager.instance == null) return;
         next = Time.unscaledTime + 0.5f;
         SpringState sp = DataManager.instance.story.spring;
-        string key = !Spring.IsSpring(DataManager.instance.story) ? null : sp.monaegiDone ? "paddy_planted" : sp.watered ? "paddy_flooded" : null;
+        string key = Autumn.PaddyCut(DataManager.instance.story) ? "paddy_cut"          // F-3a: 벼를 벤 논
+                   : !Spring.IsSpring(DataManager.instance.story) ? null : sp.monaegiDone ? "paddy_planted" : sp.watered ? "paddy_flooded" : null;
         if (key == shown) return;
         shown = key;
         Sprite s = key != null ? PixelArt.Load("World/" + key) : null;

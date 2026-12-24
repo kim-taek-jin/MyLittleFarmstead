@@ -282,6 +282,14 @@ def main():
         exported['Crops'].append(export('Crops', f'cucumber_{i}', fn()))
     for name, canvas in SY.world_sprites().items():
         exported['World'].append(export('World', name, canvas))
+    # ---- F-3a: the autumn rites (grave path, songpyeon, Chuseok visitors, harvest, kimjang) ----
+    import autumn as AU
+    for name, canvas in AU.item_icons().items():
+        exported['Items'].append(export('Items', name, canvas))
+    for name, canvas in AU.world_sprites().items():
+        exported['World'].append(export('World', name, canvas))
+    for name, canvas in AU.guest_sprites().items():
+        exported['Villagers'].append(export('Villagers', name, canvas))
     exported['Player'].append(export('Player', 'player_sit', k3.player_sit()))
     for name, canvas in k3.world_sprites().items():
         exported['World'].append(export('World', name, canvas))
@@ -362,6 +370,9 @@ def main():
     for name, img in opening.images().items():
         export_image('World', name, img)
     exported['World'].append(export('World', 'guide_arrow', opening.guide_arrow()))
+
+    for name, img in AU.images(OUT).items():                       # F-3a: needs the village picture
+        export_image('World', name, img)
 
     # ---- the album's summer page (F-2c): made last, out of the pictures above ----
     for name, img in SY.photos(OUT).items():

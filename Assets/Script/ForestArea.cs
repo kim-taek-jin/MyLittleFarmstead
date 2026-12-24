@@ -161,6 +161,7 @@ public class ForestArea : MonoBehaviour
         RefreshSaplings();
 
         foreach (string f in state.forage) AreaKit.SpawnForage(transform, f, material, "forest");
+        AutumnScenes.CreateGrave(transform, material);   // F-3a: 큰 나무 옆 산소
         SamjitCrowd.Create(transform, seat, material);   // F-1: 삼짇날 화전놀이 (옹달샘 너럭바위)
 
         // 숲 입구 → 농장

@@ -43,6 +43,7 @@ public class StoryState
     // 나눔 → 별의 언덕
     public RiteState rites = new RiteState();   // K-4: 동지, 정월대보름
     public SpringState spring = new SpringState();   // F-1: 논물, 모판, 삼짇날, 모내기
+    public AutumnState autumn = new AutumnState();   // F-3a: 성묘 길, 송편, 추석, 벼 베기, 김장
     public SummerState summer = new SummerState();   // F-2a: 단오, 장마, 복날
     public int masilDay = -1;
     public int sikhyeDay = -1;                    // W-1: 복순 할머니 식혜를 받은 날 (하루 한 번)

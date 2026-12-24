@@ -14,6 +14,7 @@ public static class VillageRumor
         public int samjitIn;        // 삼짇날까지 며칠 (-1 = 없음)
         public int monaegiIn;       // 모내기까지 며칠 (-1 = 없음)
         public int danoIn, monsoonIn, boknalIn;   // F-2a: 단오, 장마, 복날까지 며칠 (-1 = 없음)
+        public int chuseokIn, gimjangIn;          // F-3a: 추석, 김장까지 며칠 (-1 = 없음)
         public int hour;
     }
 
@@ -47,6 +48,10 @@ public static class VillageRumor
             urgent.Add(new Line("\"My knees say rain. A lot of it. Knees don't lie.\"", "\"무릎이 비 온다 그러네. 많이 온대. 무릎은 거짓말 안 혀.\""));
         if (f.boknalIn >= 0 && f.boknalIn <= 2)
             urgent.Add(new Line("\"Too hot to argue, too hot to hurry. That's what Boknal is for.\"", "\"싸우기도 덥고 서두르기도 더워. 복날이 그래서 있는 거여.\""));
+        if (f.chuseokIn >= 0 && f.chuseokIn <= 3)
+            urgent.Add(new Line("\"My grandson says he's coming down. I've washed the blankets three times.\"", "\"손주가 내려온다네. 이불을 세 번 빨았어.\""));
+        if (f.gimjangIn >= 0 && f.gimjangIn <= 3)
+            urgent.Add(new Line("\"However many heads of cabbage you think, it's more. It's always more.\"", "\"몇 포기 할 거냐고? 생각한 것보다 많어. 늘 더 많어.\""));
         if (urgent.Count > 0) return urgent[Mod(f.day, urgent.Count)];
 
         Line[] pool = Season(f.season);
@@ -130,6 +135,8 @@ public static class VillageRumor
             return new[] { l[0], new Line("The old freezer out front is humming again. Someone taped up a note: \"Ice pops. Myeongsuk.\"", "앞에 놓인 냉동고가 다시 웅웅 돌아가요. 쪽지 한 장. \"하드 있음. 명숙.\"") };
         if (spot == "schoolsign" && done.Contains("school_path"))
             return new[] { new Line("\"Branch School →\". The road beyond has been cleared, and you can see hopscotch lines on it.", "'○○분교 →'. 그 너머 길은 풀을 베어 훤해요. 사방치기 선이 보여요.") };
+        if (spot == "houseA" && done.Contains("letter_given"))   // F-3a: 추석에 그 집 아들이 다녀감
+            return new[] { new Line("The persimmon-tree house. Someone has written the name on the gate plate again, carefully.", "감나무 집. 대문 문패의 이름을 누가 또박또박 다시 써 두었어요."), new Line("The mailbox has been wiped clean. It's empty, and it looks like it's waiting.", "우편함도 말끔히 닦여 있어요. 비어 있는데, 무언가 기다리는 것 같아요.") };
         if (spot == "houseA" && done.Contains("letter_kept") && season != 3)
             return new[] { l[0], new Line("The mailbox is empty. Hangyeol is keeping the letter until someone comes.", "우편함은 비어 있어요. 편지는 누가 올 때까지 한결이 맡아 두고 있어요.") };
         return l;

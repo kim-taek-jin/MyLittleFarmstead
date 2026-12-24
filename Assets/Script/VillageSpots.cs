@@ -51,12 +51,12 @@ public class VillageSpots : MonoBehaviour
         if (!hinted)
         {
             hinted = true;
-            string hint = SummerScenes.VillageHint(id) ?? Hint(SeasonIndex(data));   // F-2a: 단오, 복날
+            string hint = SummerScenes.VillageHint(id) ?? AutumnScenes.VillageHint(id) ?? Hint(SeasonIndex(data));   // F-2a: 단오, 복날
             if (hint != null) HUD.Toast(hint, 2.6f);
         }
         if (id == "bridge" || !AreaKit.PressedE()) return;
 
-        if (SummerScenes.TryVillage(id)) return;
+        if (SummerScenes.TryVillage(id) || AutumnScenes.TryVillage(id)) return;
         switch (id)
         {
             case "jeongja": Sit(data); break;
@@ -113,6 +113,8 @@ public class VillageSpots : MonoBehaviour
             danoIn = Summer.IsSummer(data.story) && !data.story.summer.danoDone ? Mathf.Max(-1, Summer.DanoDay - Summer.Day(data.story, day)) : -1,
             monsoonIn = Summer.IsSummer(data.story) ? Mathf.Max(-1, Summer.RainFrom - Summer.Day(data.story, day)) : -1,
             boknalIn = Summer.IsSummer(data.story) && !data.story.summer.boknalDone ? Mathf.Max(-1, Summer.BoknalDay - Summer.Day(data.story, day)) : -1,
+            chuseokIn = Autumn.IsAutumn(data.story) && !data.story.autumn.moonDone ? Mathf.Max(-1, Autumn.ChuseokDay - Autumn.Day(data.story, day)) : -1,   // F-3a
+            gimjangIn = Autumn.IsAutumn(data.story) && !data.story.autumn.gimjangDone ? Mathf.Max(-1, Autumn.GimjangDay - Autumn.Day(data.story, day)) : -1,
             hour = t != null ? t.hour : 12,
         };
         VillageRumor.Line said = VillageRumor.Pick(f);

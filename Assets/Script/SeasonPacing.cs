@@ -49,7 +49,7 @@ public static class SeasonPacing
         if (s == Season.Winter) return st.rites.boreumDone;
         if (s == Season.Spring) return st.spring != null && st.spring.monaegiDone;   // F-1: 모내기
         if (s == Season.Summer) return st.summer != null && st.summer.boknalDone;    // F-2a: 복날
-        return DaysIn(st, day) >= TargetDays[(int)s];       // F-3에서 김장으로 바꿈
+        return Autumn.YearDone(st);                                                  // F-3a: 김장
     }
 
     public static int DaysIn(StoryState st, int day) => day - st.seasonStartDay;
@@ -94,7 +94,8 @@ public static class SeasonPacing
                 int bd = Summer.DateOf(st, Summer.BoknalDay);
                 return Loc.T($"Autumn comes after Boknal (day {bd})", $"복날({bd}일째)이 지나면 가을");
             case Season.Autumn:
-                return Loc.T("The last season of the year", "한 해의 마지막 계절");
+                int gd = Autumn.DateOf(st, Autumn.GimjangDay);
+                return Autumn.YearDone(st) ? Loc.T("The year's work is done", "한 해 일을 다 마쳤어요") : Loc.T($"The year closes with kimjang (day {gd})", $"김장({gd}일째)으로 한 해를 마무리");
             default:
                 int left = TargetDays[(int)s] - DaysIn(st, day);
                 if (left < 0) left = 0;
