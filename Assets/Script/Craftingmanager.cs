@@ -59,6 +59,8 @@ public class CraftingManager : MonoBehaviour
         yield return Make("Azalea Hwajeon", 2, "Campfire", new ItemInfo("Rice Flour", 1), new ItemInfo("Azalea", 2));   // F-1: 진달래 화전
         yield return Make("Chilled Oiji Soup", 1, "", new ItemInfo("Oiji", 1), new ItemInfo("Red Pepper", 1)).Locked("howto_oiji");   // F-2c: 불 없이. 오이지를 담가 본 뒤에 보임
         yield return Make("Bowl of New Rice", 1, "Campfire", new ItemInfo("New Rice", 1)).Locked("season_autumn");   // F-3a: 햅쌀밥
+        yield return Make("Cabbage Doenjang Soup", 1, "Campfire", new ItemInfo("Napa Cabbage", 1), new ItemInfo("Doenjang", 1)).Locked("season_autumn");   // F-3c
+        yield return Make("Kimchi Stew", 1, "Campfire", new ItemInfo("Kimchi", 1), new ItemInfo("Gochugaru", 1)).Locked("season_autumn");
         yield return Make("Fresh Meju", 1, "Agungi", new ItemInfo("Soybeans", JangState.SoybeansPerMeju), new ItemInfo("Wood", 1));
         yield return Make("Doenjang Stew", 1, "Campfire", new ItemInfo("Doenjang", 1), new ItemInfo("Potato", 1), new ItemInfo("Carrot", 1));
         yield return Make("Braised Potatoes", 2, "Campfire", new ItemInfo("Potato", 2), new ItemInfo("Ganjang", 1));

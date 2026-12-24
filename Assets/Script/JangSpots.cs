@@ -14,6 +14,7 @@ public static class JangSpots
         Make<Agungi>(scene, "Agungi", FarmMap.Anchor("agungi", new Vector2(1.0f, 0f)), mat, new Vector2(0.9f, 0.5f));
         Make<MejuRack>(scene, "MejuRack", FarmMap.Anchor("mejurack", new Vector2(-0.4f, 0f)), mat, new Vector2(0.9f, 0.25f));
         Make<JangdokPlatform>(scene, "Jangdok", FarmMap.Anchor("jangdok", new Vector2(7.0f, 0f)), mat, Vector2.zero);   // 장독대 자체는 이미 벽
+        Make<PepperMat>(scene, "PepperMat", new Vector2(1.9f, -1.45f), mat, Vector2.zero);   // F-3c
     }
 
     static T Make<T>(Scene scene, string name, Vector2 bottom, Material mat, Vector2 feet) where T : JangSpot
@@ -84,7 +85,7 @@ public abstract class JangSpot : MonoBehaviour
     bool IsNearest()
     {
         float mine = PlayerDistance();
-        foreach (JangSpot s in all) if (s != this && s.PlayerDistance() < mine) return false;
+        foreach (JangSpot s in all) if (s != this && s.PlayerDistance() < mine && s.PlayerWithin(s.ReachHere)) return false;
         return true;
     }
 
@@ -99,6 +100,64 @@ public abstract class JangSpot : MonoBehaviour
     protected static void HowTo(string key, string en, string ko)
     {
         if (Data.story.Unlock("howto_" + key)) HUD.Announce(Loc.T(en, ko), 8f);
+    }
+}
+
+// ---------------------------------------------------------------- 고추 멍석 (F-3c, 가을에만)
+//  말아 둔 멍석 → 고추를 널음 → 맑은 날 사흘 → 고춧가루. 비가 오면 처마 밑 바구니에 (규칙은 Autumn)
+public class PepperMat : JangSpot
+{
+    static AutumnState Au => Data.story.autumn;
+    static bool Wet => Data.raining || Data.snowing;
+    protected override float ReachHere => Autumn.IsAutumn(Data.story) ? 1.3f : 0f;
+
+    public override void Refresh()
+    {
+        if (Data == null || !Autumn.IsAutumn(Data.story)) { view.enabled = false; return; }
+        AutumnState a = Au;
+        view.sortingOrder = a.peppers > 0 && a.matOut ? 4 : 6;                                  // 널린 멍석은 밟고 지나갈 수 있음
+        JangSpots.SetArt(view, a.peppers == 0 ? "pepper_mat" : !a.matOut ? "pepper_basket" : a.sun >= Autumn.DryDays - 1 ? "pepper_mat_1" : "pepper_mat_0", bottom);
+    }
+
+    protected override void Use()
+    {
+        AutumnState a = Au;
+        if (Autumn.PeppersDry(a))
+        {
+            int got = Autumn.TakePowder(a);
+            Data.AddItem("Gochugaru", got);
+            Sfx.Play("harvest");
+            Data.ChangeHeart(2f, Loc.T($"You shake a pod and the seeds rattle. Stems off, a pass through the mill: {got} gochugaru. You sneeze four times.", $"흔들어 보니 씨가 달그락거려요. 꼭지를 따고 방앗간에 한 번 빻아서 고춧가루 {got}. 재채기를 네 번 했어요."));
+            return;
+        }
+        if (a.peppers > 0 && !a.matOut)
+        {
+            if (Wet) { HUD.Toast(Loc.T("Dry and safe under the eaves. They can wait for the sun.", "처마 밑에서 뽀송해요. 볕이 나면 다시 널어요."), 2.5f); return; }
+            a.matOut = true;
+            Sfx.Play("plant");
+            HUD.Toast(Loc.T("You spread the chilies out in the sun again.", "고추를 다시 볕에 널었어요."), 2.5f);
+            return;
+        }
+        if (a.peppers > 0)
+        {
+            int left = Autumn.DryDays - a.sun;
+            HUD.Toast(Loc.T($"You turn them over one by one. The undersides are still soft. ({left} more sunny day(s))", $"하나씩 뒤집어 줘요. 아랫면은 아직 말랑해요. (맑은 날 {left}일 더)"), 3f);
+            return;
+        }
+        int have = Data.GetCount("Red Pepper");
+        if (!Autumn.CanSpread(Data.story, have))
+        {
+            HUD.Toast(Loc.T($"A straw mat, rolled up. It needs at least {Autumn.PepperMin} Red Peppers.", $"말아 둔 멍석. 홍고추가 {Autumn.PepperMin}개는 있어야 널 만해요."), 3f);
+            return;
+        }
+        if (Wet) { HUD.Toast(Loc.T("Not in this rain. Wait for a clear day.", "비 오는 날엔 못 널어요. 맑은 날에 해요."), 2.5f); return; }
+        int n = Autumn.Spread(a, have);
+        Data.RemoveItem("Red Pepper", n);
+        Sfx.Play("plant");
+        HUD.Toast(Loc.T($"You roll out the mat and lay down {n} chilies, none on top of another.", $"멍석을 펴고 고추 {n}개를 겹치지 않게 널었어요."), 3f);
+        HowTo("peppermat",
+              "<size=34>Drying chilies</size>\n\nThree sunny days on the mat, and they become gochugaru.\nIf it rains, somebody will put them under the eaves. That day doesn't count,\nand you spread them out again when the sun is back. Nothing is lost.\n\nYour own chili powder can go into this year's <color=#ffd84a>kimjang</color>.",
+              "<size=34>고추 말리기</size>\n\n멍석에서 맑은 날로 사흘이면 고춧가루가 돼요.\n비가 오면 누가 처마 밑에 들여놓아 줘요. 그날은 세지 않고,\n볕이 나면 다시 널면 돼요. 버리는 고추는 없어요.\n\n내가 말린 고춧가루는 올해 <color=#ffd84a>김장</color>에 넣을 수 있어요.");
     }
 }
 

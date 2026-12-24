@@ -34,7 +34,7 @@ public class DevKeys : MonoBehaviour
             {
                 // F-3a: 가을에서는 다음 절기 날 아침으로
                 int d = Autumn.Day(data.story, data.Today), next = 0;
-                foreach (int n in new[] { Autumn.GraveDay, Autumn.SongDay, Autumn.ChuseokDay, Autumn.RiceDay, Autumn.SaltDay, Autumn.GimjangDay }) if (n > d) { next = n; break; }
+                foreach (int n in new[] { Autumn.GraveDay, Autumn.SongDay, Autumn.ChuseokDay, Autumn.ShowerDay, Autumn.RiceDay, Autumn.SaltDay, Autumn.GimjangDay }) if (n > d) { next = n; break; }
                 if (next == 0) { HUD.Toast("[DEV] That was the last rite of the year."); return; }
                 while (Autumn.Day(data.story, data.Today) < next) data.DevEndDay();
                 HUD.Toast($"[DEV] Autumn day {next}.");
@@ -61,7 +61,7 @@ public class DevKeys : MonoBehaviour
         else if (Input.GetKeyDown(KeyCode.F4))
         {
             foreach (var (item, n) in new (string, int)[] { ("Mattock", 1), ("Fishing Rod", 1), ("Acorn", 3), ("Earth's Breath", 6), ("Persimmon", 6),
-                                                            ("Minnow", 5), ("Carp", 5), ("Wood", 20), ("Stone", 20) })
+                                                            ("Minnow", 5), ("Carp", 5), ("Wood", 20), ("Stone", 20), ("Red Pepper", 6), ("Napa Cabbage", 2) })
                 if (item == "Mattock" || item == "Fishing Rod" ? !data.HasItem(item) : true) data.AddItem(item, n);
             data.AddGold(500);
             HUD.Toast("[DEV] Test items added (+500G).");

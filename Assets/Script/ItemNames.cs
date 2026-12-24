@@ -31,6 +31,7 @@ public static class ItemNames
         { "Doenjang", "된장" }, { "Ganjang", "간장" }, { "Doenjang Stew", "된장찌개" }, { "Braised Potatoes", "감자조림" }, { "Red Bean Porridge", "팥죽" },
         { "Azalea", "진달래" }, { "Rice Flour", "찹쌀가루" }, { "Azalea Hwajeon", "진달래 화전" }, { "Pepper Seedling", "고추 모종" }, { "Red Pepper", "홍고추" },
         { "Songpyeon", "송편" }, { "New Rice", "햅쌀" }, { "Bowl of New Rice", "햅쌀밥" }, { "Kimchi", "김장 김치" },   // F-3a
+        { "Cabbage Seedling", "배추 모종" }, { "Napa Cabbage", "배추" }, { "Gochugaru", "고춧가루" }, { "New Rice Tteok", "햅쌀 시루떡" }, { "Cabbage Doenjang Soup", "배추된장국" }, { "Kimchi Stew", "김치찌개" },   // F-3c
         { "Cucumber Seedling", "오이 모종" }, { "Cucumber", "오이" }, { "Oiji", "오이지" }, { "Chilled Oiji Soup", "오이지냉국" },   // F-2c
         { "Barley Tea", "병 보리차" }, { "Homemade Barley Tea", "집 보리차" }, { "Roasted Barley", "볶은 보리" },
         { "Sunshine Shard", "햇살 조각" }, { "Earth's Breath", "대지의 숨결" }, { "Star Fragment", "별 조각" },
@@ -80,6 +81,12 @@ public static class ItemNames
         { "New Rice", "다 같이 심은 논에서 거둔 올해 쌀." },
         { "Bowl of New Rice", "그냥 밥. 햅쌀밥. 다른 건 없어도 돼요." },
         { "Kimchi", "올해 김장 김치. 여러 사람 손이 들어갔어요." },
+        { "Cabbage Seedling", "배추 모종. 초가을에 심으면 김장에 쓸 수 있어요." },
+        { "Napa Cabbage", "묵직하고 속이 노란 배추. 하나는 김장에 남겨 둬요." },
+        { "Gochugaru", "우리 집 멍석에서 볕에 사흘 말린 고춧가루." },
+        { "New Rice Tteok", "햅쌀과 팥고물을 켜켜이 찐 떡. 손에 들고 이웃에게 말을 걸어 봐요." },
+        { "Cabbage Doenjang Soup", "가을배추가 된장 국물에 푹 익었어요. 기다리면 달아요." },
+        { "Kimchi Stew", "김치와 고춧가루, 그리고 한참 끓인 냄비. 설명이 필요 없어요." },
         { "Cucumber Seedling", "오이 모종. 덩굴이 오르면 이틀에 한 번씩 열려요." },
         { "Cucumber", "가시가 까슬까슬한 시원한 오이. 그냥 먹어도 되고, 빈 독에 넷과 소금 둘이면 오이지." },
         { "Oiji", "돌로 눌러 담근 오이지. 쪼글쪼글, 짭짤, 아작." },

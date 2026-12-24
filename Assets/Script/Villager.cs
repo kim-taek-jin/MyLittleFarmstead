@@ -210,6 +210,9 @@ public class Villager : MonoBehaviour
             return;
         }
 
+        // F-3c: 햅쌀 떡 한 접시
+        if (AutumnScenes.TryBring(def, Hotbar.SelectedItem)) return;
+
         // W-1: 목이 마른 채로 오면 복순 할머니가 식혜 한 그릇 (하루 한 번)
         if (WaterRules.CanGetSikhye(Data.story, def.id, today, Data.thirst / Mathf.Max(1f, Data.maxThirst)))
         {

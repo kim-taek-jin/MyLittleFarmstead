@@ -23,6 +23,7 @@ public static class AutumnScenes
     public static Vector2 HouseAt => MarketMap.Anchor("houseA", new Vector2(16.6f, -0.55f));
     public static readonly Vector2 HouseLitAt = new Vector2(16.528f, 1.728f); // autumn.HOUSE_LIT_AT
     public static readonly Vector2 GimjangAt = new Vector2(4.6f, -1.35f);     // 농장 마당
+    public static readonly Vector2 MatsAt = new Vector2(-1.5f, -3.75f);       // F-3c: 마을 마당의 고추 멍석 (가운데 것의 밑)
     public static readonly Vector2 JarAt = new Vector2(0.6f, -2.25f);         // 농장 앞 담장 밑
 
     public static string GuestName(string id)
@@ -54,6 +55,7 @@ public static class AutumnScenes
         {
             Make(scene, "Autumn_Song", AutumnSpot.Kind.Song, RiteScenes.PotAt, mat);
             if (!MarketMap.Active) return;
+            Make(scene, "Autumn_Mats", AutumnSpot.Kind.Mats, MatsAt, mat);
             Make(scene, "Autumn_Parents", AutumnSpot.Kind.Parents, ParentsAt, mat);
             Make(scene, "Autumn_Daughter", AutumnSpot.Kind.Daughter, DaughterAt, mat);
             Make(scene, "Autumn_Son", AutumnSpot.Kind.Son, HouseAt, mat);
@@ -106,6 +108,7 @@ public static class AutumnScenes
             Loc.T("(Mr. Dongsu has already started on the next grave over. Nobody knows whose it is. He cuts it just as carefully.)", "(동수 아저씨는 벌써 옆 산소 풀을 베고 있어요. 누구 산소인지는 아무도 몰라요. 그래도 똑같이 정성껏 베요.)"),
         }, Face("theo"), () =>
         {
+            Album.Report("rite", "grave");
             SummerScenes.PassTime(60);
             Data.NoteTalk();
             Data.NoteRite(Loc.T("We cut the grass on the back hill. Grandma Boksun introduced me to her husband.", "뒷산 산소의 풀을 베었다. 복순 할머니가 영감님께 나를 소개해 주셨다."));
@@ -243,12 +246,82 @@ public static class AutumnScenes
         Au.moonDone = true;
         Au.letterGiven = true;
         Story.Unlock("letter_given");
+        Album.Report("rite", "moon");
         SummerScenes.PassTime(60);
         Data.NoteRest();
         Data.NoteTalk();
         Data.NoteRite(Loc.T("Chuseok. We watched the moon, all of us squeezed onto one bench. I couldn't think of anything to wish for.", "추석. 평상 하나에 다 같이 끼어 앉아 달을 봤다. 빌 소원이 떠오르지 않았다."));
         Data.ChangeHeart(5f, Loc.T("The bench was full.", "평상이 꽉 찼어요."));
         ColorWave.Request(true);
+    }
+
+    // ---------------------------------------------------------------- F-3c: 소나기
+    public static void FinishGather()
+    {
+        AutumnState a = Au;
+        bool mine = Autumn.TakeInMat(a);
+        GameTimeManager t = GameTimeManager.instance;
+        if (t != null && t.hour < Autumn.ShowerFrom) t.SetTime(t.day, Autumn.ShowerFrom, 0f);
+        Sfx.Play("door_slide", 0.5f);
+        HUD.Say(Name("mayor"), new[]
+        {
+            Loc.T("That's the last one! In, in, under the eaves! (The first drop lands on the back of your hand. Then all the others.)", "마지막이다! 안으로, 처마 밑으로! (첫 방울이 손등에 떨어져요. 그리고 나머지가 한꺼번에 와요.)"),
+            Loc.T("Three o'clock on the dot. What did I say? This knee.", "세 시 정각. 내 뭐라 했나? 이 무릎이."),
+        }, Face("mayor"), () => HUD.Say(Name("rosa"), new[]
+        {
+            Loc.T("(Everyone stands in a row, shoulder to shoulder, out of breath, watching the rain hit the empty yard.)", "(다들 처마 밑에 한 줄로 서서, 숨을 고르며 빈 마당에 비 오는 걸 봐요. 어깨가 서로 닿아요.)"),
+            mine ? Loc.T("Yours? I took yours in on my way here. You were running to ours, so somebody had to run to yours.", "자네 것? 오는 길에 내가 걷어 놨어. 자네가 우리 것 걷으러 뛰는데, 자네 것은 누가 걷겠어.")
+                 : Loc.T("You came running for chilies that weren't even yours. ...That's how it's done. That's all there is to it.", "자네 것도 아닌데 뛰어왔네. ...그러면 된 거여. 사는 게 별거 없어."),
+        }, Face("rosa"), () =>
+        {
+            Album.Report("rite", "shower");
+            Data.NoteTalk();
+            Data.NoteRite(Loc.T("We got the village chilies in one minute before the rain. We stood under the eaves and nobody was in a hurry.", "비 오기 일 분 전에 마을 고추를 다 걷었다. 처마 밑에 나란히 서 있는데 아무도 바쁘지 않았다."));
+            Data.ChangeHeart(4f, Loc.T("Not one chili got wet.", "젖은 고추가 하나도 없어요."));
+        }));
+    }
+
+    // ---------------------------------------------------------------- F-3c: 햅쌀 떡 (방앗간 시루)
+    public static bool CanSteam => Data != null && Autumn.CanSteam(Story, Data.HasItem("New Rice"), Data.HasItem("New Rice Tteok"));
+
+    public static void Steam()
+    {
+        int n = Autumn.Steam(Au);
+        Data.RemoveItem("New Rice", 1);
+        Data.AddItem("New Rice Tteok", n);
+        Sfx.Play("water", 0.6f);
+        HUD.Say(Name("rosa"), new[]
+        {
+            Loc.T("New rice! Rice, red bean, rice, red bean. Don't press it down. It has to breathe.", "햅쌀이네! 쌀, 팥, 쌀, 팥. 꾹꾹 누르지 말어. 숨을 쉬어야 익어."),
+            Loc.T($"(The lid comes off. {n} plate(s).) The first steamer isn't for eating. It's for the neighbors. Hold a plate and knock.", $"(시루 뚜껑이 열려요. {n}접시.) 첫 시루는 우리가 먹는 거 아니여. 이웃한테 돌리는 거지. 한 접시 들고 가서 말 걸어 봐."),
+        }, Face("rosa"));
+    }
+
+    // 떡을 들고 말을 걸었을 때 (Villager.Talk). 처리했으면 true
+    public static bool TryBring(VillagerDef d, string held)
+    {
+        if (held != "New Rice Tteok" || !Data.HasItem(held) || !Autumn.CanBring(Story, d.id)) return false;
+        HUD.Ask(d.name, Loc.T("(Hand over a plate of new-rice tteok?)", "(햅쌀 떡 한 접시를 건넬까요?)"), Face(d.id), () =>
+        {
+            Data.RemoveItem(held, 1);
+            bool all = Autumn.Bring(Au, d.id);
+            ItemStack back = Autumn.PlateBack(d.id);
+            Data.AddItem(back.itemName, back.count);
+            Data.AddKindness(1);
+            HUD.Say(d.name, new[]
+            {
+                Autumn.PlateLine(d.id),
+                "<color=#9dff9d>" + Loc.T("On the plate:", "접시에 담긴 것:") + $"</color> {ItemNames.Display(back.itemName)} x{back.count}   ({Au.tteokTo.Count}/{Autumn.TteokHomes})",
+            }, Face(d.id), () =>
+            {
+                Album.Report("rite", "tteok");
+                Data.ChangeHeart(1f, null);
+                if (!all) return;
+                Data.NoteRite(Loc.T("I took new-rice tteok to every house. Six plates went out, six came back, and not one was empty.", "햅쌀 떡을 집집마다 돌렸다. 접시 여섯 개가 나가서 여섯 개가 돌아왔다. 빈 접시는 하나도 없었다."));
+                Data.ChangeHeart(4f, Loc.T("Six plates went out. Six came back. Not one was empty.", "접시 여섯 개가 나가서, 여섯 개가 돌아왔어요. 빈 접시는 하나도 없었어요."));
+            });
+        }, null, Loc.T("Hand it over", "건네기"), Loc.T("Not now", "나중에"));
+        return true;
     }
 
     // ---------------------------------------------------------------- 벼 베기
@@ -264,6 +337,7 @@ public static class AutumnScenes
             Loc.T("(Everyone eats on the levee: rice, soup, somebody's radish kimchi. The paddy looks very wide with nothing standing in it.)", "(다들 논두렁에 앉아 밥을 먹어요. 밥, 국, 누군가의 깍두기. 다 베고 난 논은 아주 넓어 보여요.)"),
         }, null, () =>
         {
+            Album.Report("rite", "rice_cut");
             SummerScenes.PassTime(60);
             Data.hunger = Data.maxHunger;
             Data.NoteMeal();
@@ -278,11 +352,20 @@ public static class AutumnScenes
     // ---------------------------------------------------------------- 김장
     public static void FinishSalt()
     {
-        HUD.Say(Name("rosa"), new[]
+        var lines = new List<string>();
+        int mine = Mathf.Min(Data.GetCount("Napa Cabbage"), Autumn.CabbageMax);   // F-3c: 내 배추
+        if (mine > 0)
+        {
+            Data.RemoveItem("Napa Cabbage", mine);
+            Au.myCabbage = mine;
+            lines.Add(Loc.T($"(You add your own: {mine} from the field. She raps one with a knuckle and listens.) Hear that? Full to the middle. You grew this?", $"(밭에서 키운 내 배추 {mine}포기도 넣어요. 할머니가 하나를 똑똑 두드려 봐요.) 들리지? 속이 꽉 찼어. 이걸 자네가 키웠다고?"));
+        }
+        lines.AddRange(new[]
         {
             Loc.T("Now leave them be. They have to lie down in the salt all night before they'll bend. You can't rush a cabbage.", "이제 놔둬. 소금물에 밤새 누워 있어야 숨이 죽어. 배추는 재촉한다고 되는 게 아니여."),
             Loc.T("(Mrs. Myeongsuk says she'll come by at midnight to turn them. The village head says he will. In the end everyone comes.)", "(명숙 아주머니가 한밤중에 뒤집으러 오겠대요. 이장님은 자기가 오겠대요. 결국 다들 오기로 해요.)"),
-        }, Face("rosa"), () =>
+        });
+        HUD.Say(Name("rosa"), lines.ToArray(), Face("rosa"), () =>
         {
             SummerScenes.PassTime(60);
             Data.NoteRite(Loc.T("My yard is full of salted cabbages. Tomorrow is kimjang.", "마당이 절인 배추로 가득하다. 내일은 김장이다."));
@@ -297,6 +380,12 @@ public static class AutumnScenes
             Loc.T("(Mrs. Myeongsuk tears off a yellow inner leaf, wraps it round a slice of hot pork, and puts it in your mouth before you can say anything.)", "(명숙 아주머니가 노란 속잎을 뜯어 뜨거운 수육을 싸더니, 뭐라 할 새도 없이 입에 쏙 넣어 줘요.)"),
         };
         if (Au.saltMissed) lines.Add(Loc.T("(\"These are the ones we turned for you at midnight,\" she says. \"You were snoring.\")", "(\"밤중에 우리가 뒤집어 준 게 이거야.\" 하고 웃어요. \"코 골던데.\")"));
+        if (Data.HasItem("Gochugaru"))                                             // F-3c: 내가 말린 고춧가루
+        {
+            Data.RemoveItem("Gochugaru", 1);
+            Au.myPowder = true;
+            lines.Add(Loc.T("This is your chili, isn't it? I can tell. It's got sun in it.", "이거 자네 고추지? 딱 알겠네. 볕 맛이 나."));
+        }
         lines.Add(Loc.T("Good? Of course it's good. It's got everybody's hands in it.", "맛있지? 당연하지. 몇 사람 손이 들어갔는데."));
         Sfx.Play("eat");
         HUD.Say(Name("myeong"), lines.ToArray(), Face("myeong"), () => HUD.Say(Name("rosa"), new[]
@@ -336,7 +425,8 @@ public static class AutumnScenes
                     Data.hunger = Data.maxHunger;
                     Data.NoteMeal();
                     Data.NoteTalk();
-                    Data.AddItem("Kimchi", Autumn.Kimchi);
+                    Data.AddItem("Kimchi", Autumn.KimchiMade(Au));
+                    Album.Report("rite", "gimjang");
                 }
                 Data.NoteRite(alone ? Loc.T($"I wrote to next year's me: \"{text}\"", $"내년의 나에게 썼다. '{text}'")
                                     : Loc.T($"Kimjang in my own yard. I buried a line for next year's me: \"{text}\"", $"우리 집 마당에서 김장을 했다. 내년의 나에게 한 줄 묻어 두었다. '{text}'"));
@@ -352,7 +442,7 @@ public static class AutumnScenes
 // 가을 자리 하나
 public class AutumnSpot : MonoBehaviour
 {
-    public enum Kind { Grave, Song, Parents, Daughter, Son, HouseLight, Moon, Rice, Salt, Gimjang, Jar }
+    public enum Kind { Grave, Song, Parents, Daughter, Son, HouseLight, Moon, Rice, Salt, Gimjang, Jar, Mats }
     Kind kind;
     Vector2 at;
     Material mat;
@@ -376,6 +466,7 @@ public class AutumnSpot : MonoBehaviour
     static readonly Vector2[] MoonGuests = { new Vector2(-4.25f, -0.2f), new Vector2(-2.75f, -0.2f), new Vector2(2.65f, -0.35f), new Vector2(5.0f, -0.2f) };
     static readonly Vector2[] RiceCrowd = { new Vector2(-3.4f, 0.1f), new Vector2(-2.2f, 0.2f), new Vector2(2.2f, 0.15f), new Vector2(3.3f, 0.05f), new Vector2(4.4f, 0.1f), new Vector2(-4.5f, 0f) };
     static readonly Vector2[] YardCrowd = { new Vector2(1.75f, 0.05f), new Vector2(-2.3f, 0.35f), new Vector2(-1.7f, -0.2f), new Vector2(0.75f, 0.75f), new Vector2(-0.8f, 0.8f), new Vector2(2.5f, 0.5f) };
+    static readonly Vector2[] MatsCrowd = { new Vector2(0.95f, 0.05f), new Vector2(-3.0f, 0.3f), new Vector2(2.95f, 0.0f), new Vector2(-3.75f, 0f), new Vector2(-0.95f, 0.05f), new Vector2(3.7f, 0.2f) };   // 장날 노점(위쪽)과 겹치지 않게 옆으로 한 줄
     static readonly Vector2[] WeedAt = { new Vector2(-1.35f, -0.1f), new Vector2(-0.6f, -0.55f), new Vector2(0.35f, -0.5f), new Vector2(1.05f, -0.75f), new Vector2(-0.1f, -1.1f) };
 
     public void Setup(Kind k, Vector2 pos, Material material)
@@ -408,6 +499,7 @@ public class AutumnSpot : MonoBehaviour
             case Kind.Song: return SongCrowd;
             case Kind.Moon: return MoonCrowd;
             case Kind.Rice: return RiceCrowd;
+            case Kind.Mats: return MatsCrowd;
             case Kind.Salt:
             case Kind.Gimjang: return YardCrowd;
             default: return null;
@@ -441,6 +533,7 @@ public class AutumnSpot : MonoBehaviour
             case Kind.HouseLight: return Autumn.HouseLit(s, Today, Hour);
             case Kind.Moon: return Autumn.MoonNow(s, Today, Hour);
             case Kind.Rice: return Autumn.RiceNow(s, Today, Hour);
+            case Kind.Mats: return Autumn.VillageMats(s, Today, Hour, Data.raining);
             case Kind.Salt: return Autumn.SaltNow(s, Today, Hour);
             case Kind.Gimjang: return Autumn.GimjangNow(s, Today, Hour);
             default: return Autumn.JarBuried(s);
@@ -481,7 +574,7 @@ public class AutumnSpot : MonoBehaviour
             {
                 if (i >= SummerScenes.Crowd.Length) { Show(i, now, AutumnScenes.Guest(Guests[i - SummerScenes.Crowd.Length], true)); continue; }
                 string id = SummerScenes.Crowd[i];
-                bool on = now && s.Get(id).met && (kind != Kind.Song || System.Array.IndexOf(Autumn.SongGuests, id) >= 0);
+                bool on = now && s.Get(id).met && (kind != Kind.Song || System.Array.IndexOf(Autumn.SongGuests, id) >= 0) && (kind != Kind.Mats || (Hour >= Autumn.ShowerFrom - 2 && Autumn.GatherNow(s, Today, Hour)));
                 bool sits = (kind == Kind.Moon && id == "mayor") || (kind == Kind.Gimjang && id != "theo" && id != "mayor");
                 Sprite seated = on && sits ? PixelArt.Load($"Villagers/{id}_sit_{Neighbors.Stage(VillagerDB.Get(id), s.Get(id))}") : null;
                 Show(i, on, seated != null ? seated : RiteScenes.Face(id));
@@ -489,6 +582,7 @@ public class AutumnSpot : MonoBehaviour
         }
 
         if (kind == Kind.Grave) Bits(now, Autumn.GraveSteps, i => i < s.autumn.weeds ? null : "grave_weeds", i => at + WeedAt[i]);
+        if (kind == Kind.Mats) Bits(now, Autumn.ShowerSteps - 1, i => i < s.autumn.gathered ? "pepper_basket" : i == 1 ? "village_mat_1" : "village_mat_0", i => at + new Vector2(-1.9f + i * 1.9f, 0f));
         if (kind == Kind.Rice) Bits(now, Autumn.RiceSteps, i => i < s.autumn.cut ? "rice_sheaf" : "rice_ripe", i => at + new Vector2(-1.6f + i * 0.8f, -1.2f));
     }
 
@@ -536,6 +630,9 @@ public class AutumnSpot : MonoBehaviour
             case Kind.Song: return Loc.T("Dough, fillings, pine needles. [E] Shape songpyeon", "반죽과 소와 솔잎. [E] 송편 빚기");
             case Kind.Parents: return Loc.T("Mina, and two people you don't know. [E] Say hello", "미나와, 처음 보는 두 사람. [E] 인사하기");
             case Kind.Daughter: return Loc.T("Someone new in front of the hardware store. [E] Say hello", "철물점 앞에 처음 보는 사람. [E] 인사하기");
+            case Kind.Mats:
+                return Autumn.GatherNow(s, Today, Hour) ? Loc.T("Rain at three, and the chilies are still out! [E] Bring them in", "세 시에 비가 온다는데 고추가 그대로예요! [E] 걷기")
+                     : Loc.T("The whole village's chilies, out in the sun. [E] Look", "온 마을 고추가 볕을 쬐고 있어요. [E] 보기");
             case Kind.Rice: return Loc.T("Ripe rice, bowing. [E] Cut a sheaf", "고개 숙인 벼. [E] 한 단 베기");
             case Kind.Salt: return Loc.T("Cabbages, brine, a sack of salt. [E] Salt one", "배추와 소금물, 소금 한 자루. [E] 절이기");
             case Kind.Gimjang: return Loc.T("Everyone's sleeves are rolled up. [E] Stuff a cabbage", "다들 소매를 걷었어요. [E] 속 넣기");
@@ -568,6 +665,26 @@ public class AutumnSpot : MonoBehaviour
                 };
                 HUD.Toast(cuts[(a.weeds - 1) % cuts.Length] + $"  ({a.weeds}/{Autumn.GraveSteps})", 2.2f);
                 if (clear) AutumnScenes.FinishGrave();
+                return;
+            case Kind.Mats:
+                if (!Autumn.GatherNow(s, Today, Hour))
+                {
+                    HUD.Toast(Loc.T("Nobody knows whose is whose any more. Nobody minds.", "어느 게 누구 것인지 이제 아무도 몰라요. 아무도 신경 안 쓰고요."), 3f);
+                    return;
+                }
+                if (!Data.UseEnergy(2f)) return;
+                bool inside = Autumn.Gather(a);
+                Sfx.Play("harvest");
+                PlayerPixelAnimator.PlayAction("harvest", at);
+                string[] runs =
+                {
+                    Loc.T("Lift the four corners and pour. They rustle like paper.", "네 귀를 들어서 바구니에 쏟아요. 종이처럼 바스락거려요."),
+                    Loc.T("The wind turns cool all at once. Faster, faster.", "바람이 갑자기 서늘해져요. 빨리, 빨리."),
+                    Loc.T("The last mat. You've each got a corner.", "마지막 멍석. 한 귀퉁이씩 잡아요."),
+                    Loc.T("Two chilies got away. Mina is chasing them.", "고추 두 개가 굴러가요. 미나가 쫓아가요."),
+                };
+                HUD.Toast(runs[(a.gathered - 1) % runs.Length] + $"  ({a.gathered}/{Autumn.ShowerSteps})", 2.2f);
+                if (inside) AutumnScenes.FinishGather();
                 return;
             case Kind.Song: AutumnScenes.Song(); return;
             case Kind.Parents: AutumnScenes.Parents(); return;

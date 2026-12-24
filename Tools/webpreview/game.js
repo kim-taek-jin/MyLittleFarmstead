@@ -91,6 +91,13 @@ reg('Songpyeon', 'Food', { sell: 60, hunger: 22, heart: 2, desc: 'Half-moon rice
 reg('New Rice', 'Resource', { sell: 40, desc: "This year's rice, from the paddy you all planted." });
 reg('Bowl of New Rice', 'Food', { sell: 90, hunger: 50, heart: 3, desc: "Just rice. New rice. It doesn't need anything else." });
 reg('Kimchi', 'Food', { sell: 80, hunger: 14, heart: 2, desc: "This year's kimjang kimchi. It's got everybody's hands in it." });
+// F-3c
+reg('Cabbage Seedling', 'Seed', { sell: 8, crop: 'cabbage' });
+reg('Napa Cabbage', 'Crop', { sell: 60, hunger: 6, desc: 'Heavy, with a yellow heart. Keep one for kimjang.' });
+reg('Gochugaru', 'Resource', { sell: 60, desc: 'Chili powder, dried on your own mat in three days of sun.' });
+reg('New Rice Tteok', 'Food', { sell: 40, hunger: 24, heart: 2, desc: 'New rice steamed between layers of red bean. Hold it and talk to a neighbor.' });
+reg('Cabbage Doenjang Soup', 'Food', { sell: 150, hunger: 38, thirst: 15, heart: 4, desc: 'Autumn cabbage gone soft in doenjang broth. Sweet, if you wait for it.' });
+reg('Kimchi Stew', 'Food', { sell: 200, hunger: 45, thirst: 8, heart: 5, desc: 'Kimchi, chili powder, and a pot that has been boiling a while. Needs no introduction.' });
 reg('Fresh Meju', 'Special', { sell: 0, desc: 'A block of boiled, pounded soybeans. Hang it on the meju rack to dry.' });
 reg('Dried Meju', 'Special', { sell: 40, desc: 'Meju dried in the winter wind. Put it in a sauce jar with 2 Salt.' });
 reg('Doenjang', 'Resource', { sell: 60, desc: 'Soybean paste you made yourself.' });
@@ -131,6 +138,7 @@ const CROPS = {
   sunflower: { harvest: 'Sunflower', days: 5, regrow: 0, season: 2 },
   pumpkin: { harvest: 'Pumpkin', days: 6, regrow: 0, season: 3 },
   pepper: { harvest: 'Red Pepper', days: 7, regrow: 3, season: 1 },   // F-1
+  cabbage: { harvest: 'Napa Cabbage', days: 7, season: 3 },   // F-3c
   cucumber: { harvest: 'Cucumber', days: 4, regrow: 2, season: 2, amount: 2 },   // F-2c
 };
 
@@ -155,6 +163,8 @@ const RECIPES = [
   { out: 'Homemade Barley Tea', n: 3, req: [['Roasted Barley', 1], ['Wood', 1]], station: 'Agungi' },   // W-1
   { out: 'Chilled Oiji Soup', n: 1, req: [['Oiji', 1], ['Red Pepper', 1]], lock: 'howto_oiji' },   // F-2c
   { out: 'Bowl of New Rice', n: 1, req: [['New Rice', 1]], station: 'Campfire', lock: 'season_autumn' },   // F-3a
+  { out: 'Cabbage Doenjang Soup', n: 1, req: [['Napa Cabbage', 1], ['Doenjang', 1]], station: 'Campfire', lock: 'season_autumn' },   // F-3c
+  { out: 'Kimchi Stew', n: 1, req: [['Kimchi', 1], ['Gochugaru', 1]], station: 'Campfire', lock: 'season_autumn' },
   { out: 'Fresh Meju', n: 1, req: [['Soybeans', 4], ['Wood', 1]], station: 'Agungi' },
   { out: 'Doenjang Stew', n: 1, req: [['Doenjang', 1], ['Potato', 1], ['Carrot', 1]], station: 'Campfire' },
   { out: 'Braised Potatoes', n: 2, req: [['Potato', 2], ['Ganjang', 1]], station: 'Campfire' },
@@ -1179,12 +1189,12 @@ const PHOTOS = [
   [2, 'u_rice', 'Standing Again', 'Stand the fallen rice up after the rain.', 'rite', 'rice_up', 'Photos/u_rice'],
   [2, 'u_bongsunga', 'Ten Red Fingernails', 'Dye your nails with balsam in your own yard.', 'rite', 'bongsunga', 'Photos/u_bongsunga'],
   [2, 'u_boknal', 'Feet in the Creek', 'Rest by the creek on Boknal.', 'rite', 'boknal', 'Photos/u_boknal'],
-  [3, 'a1', 'Pumpkin Harvest', 'Harvest a Pumpkin.', 'harvest', 'Pumpkin', 'Items/pumpkin'],
-  [3, 'a2', 'Golden Harvest', 'Harvest a crop blessed by sunlight.', 'golden', null, 'Items/sunshine_shard'],
-  [3, 'a3', 'Shining Koi', 'Catch a Golden Koi.', 'fish', 'Golden Koi', 'Items/golden_koi'],
-  [3, 'a4', 'Colors Restored', 'Bring all the color back to a villager.', 'restored', null, 'Villagers/rosa_3'],
-  [3, 'a5', 'Shooting Star', 'Catch a Star Fragment.', 'star', null, 'Items/star_fragment'],
-  [3, 'a6', 'Porridge for Two', 'Cook Pumpkin Porridge.', 'craft', 'Pumpkin Porridge', 'Items/pumpkin_porridge'],
+  [3, 'a_grave', 'The Grass on the Hill', 'Cut the grass on the back hill with the neighbors.', 'rite', 'grave', 'Photos/a_grave'],   // F-3c
+  [3, 'a_moon', 'A Full Bench', 'Watch the Chuseok moon under the zelkova.', 'rite', 'moon', 'Photos/a_moon'],
+  [3, 'a_shower', 'Before the Rain', 'Bring in the village chilies before the shower.', 'rite', 'shower', 'Photos/a_shower'],
+  [3, 'a_rice', 'What We Planted', 'Cut the rice in the big paddy.', 'rite', 'rice_cut', 'Photos/a_rice'],
+  [3, 'a_tteok', 'Never an Empty Plate', 'Take new-rice tteok to a neighbor.', 'rite', 'tteok', 'Photos/a_tteok'],
+  [3, 'a_gimjang', 'Red Gloves', 'Make kimjang kimchi in your own yard.', 'rite', 'gimjang', 'Photos/a_gimjang'],
 ].map(p => ({ season: p[0], id: p[1], title: p[2], hint: p[3], evt: p[4], arg: p[5], sprite: p[6] }));
 const photoTotal = () => PHOTOS.filter(p => S().photos.includes(p.id)).length;   // old saves may still hold photos that were replaced
 
@@ -1864,6 +1874,7 @@ function talk(v) {
   const p = villagerProgress(v.id), portrait = villagerSprite(v), c = vNext(v);
   if (!p.met) { p.met = true; p.lastDay = -99; report('villager_met', v.id); say(v.name, [v.intro, ...(c && c.kind !== 'Letter' && !vNotYet(c) ? invite(v, c) : [])], portrait); return; }
   if (Sp().samjitDone && Sp().hwajeonTo === v.id && !Sp().hwajeonThanked) { Sp().hwajeonThanked = true; say(v.name, [THANKS_LINE[v.id]], portrait); changeHeart(1); return; }   // F-1
+  if (bringTteok(v)) return;   // F-3c
   if (v.id === 'rosa' && S().sikhyeDay !== G.day && G.thirst < 60) {   // W-1: Grandma's sikhye, once a day when you're thirsty
     S().sikhyeDay = G.day;
     say(v.name, ['You look parched. Here, have a bowl of sikhye before you go. I made it this morning.', '(Sweet, cold rice punch with rice grains floating on top. It goes down in one breath.)'], portrait,
@@ -1941,7 +1952,7 @@ CHORES.find(c => c.id === 'forge').g = [[-1.15, 0.05]];
 const FOLK = ['orchard', 'millwheel', 'sprout', 'sendoff', 'closed', 'schoolbell', 'sign'], SHOP_DOOR = [7.51, 2.45];
 const KEPT_LINE = { orchard: "A bench for two. There's a cushion on his side now, for whoever comes.", millwheel: 'New rice cake, laid out to dry. The machine is still a little warm.', sprout: "Two leaves above a blanket of leaves. Shh. It's asleep.",
   schoolbell: 'Daeng... Out in the fields, somebody straightens up and waves.', sign: 'A hammer, a flame, two little notes. "Dongsu\'s Forge. Still singing."' };
-const riteOn = d => [4, 6, 7, 12, 19, 20].includes(sumDay(d));
+const riteOn = d => [4, 6, 7, 10, 12, 19, 20].includes(sumDay(d));
 function planClosed() { let d = G.day + 1; while (riteOn(d)) d++; return Au().closedDay = d; }
 const shopClosed = () => Au().closedDay === G.day;
 function openShop() { if (shopClosed()) toast('"Closed today." The shelves are tidy and the fridge hums to itself. Come back tomorrow.', 3.5); else panel = { kind: 'shop', tab: 'buy' }; }
@@ -1958,6 +1969,7 @@ function useChore(s) {
   const v = VILLAGERS.find(x => x.id === s.who), p = villagerProgress(v.id), c = vNext(v);
   const mine = c && c.kind === 'Pumasi' && c.spot === s.id;
   if (!mine || !p.invited || !vReady(v) || !isDay(G.hour)) {
+    if (s.id === 'steamer' && canSteam()) { steamTteok(); return; }   // F-3c
     toast(mine && !p.invited ? `Talk to ${v.name} first.` : mine && !isDay(G.hour) ? "It's too late for that today." : { steamer: `${v.name}'s rice-cake steamer.`, forge: `${v.name}'s forge and bellows.`, briquettes: 'Coal briquettes for the village hall.', sled: "Mina's wooden ice sled.",
       sluice: "The reservoir's sluice wheel, rusted stiff.", freezer: "The stationery shop's old freezer.", weeds: "Weeds up to your waist. There's a road under there.", postbike: "The mail carrier's red motorbike. The helmet has a sunflower sticker.",
       orchard: 'Vines, and something wooden under them.', millwheel: 'New rice, soaking. The green machine is waiting.', sprout: 'A tiny oak in a ring of pebbles.', sendoff: 'Bags by the bus stop.', closed: 'A stool, a sheet of paper, a brush.', schoolbell: 'Two posts, and the old school bell waiting on the ground.' }[s.id], 2.5); return;
@@ -2157,6 +2169,7 @@ function endDay(passedOut) {
   if (G.log.harvested) { delta += 2; lines.push(`Harvested ${G.log.harvested} crops  [#9dff9d]+2[/]`); }
   { const j = Jg();   // K-2: a warm floor, and the jars count the day's sun or rain
     if (j.fireToday && !passedOut) { facts.warm = true; delta += 2; lines.push('Slept on a warm floor  [#9dff9d]+2[/]'); }
+    { const a = Au(); if (a.peppers && a.matOut && !G.raining && !G.snowing) a.sun = (a.sun || 0) + 1; }   // F-3c
     if (j.lidsOpen) for (const jar of j.jars) if (jar.start >= 0 && !jar.oiji) { if (G.raining || G.snowing) jar.rain++; else jar.care++; }
     j.fireToday = false; }
   if (wishKept(Rt().wish, facts)) { delta += 1; facts.wishLine = WISH[Rt().wish][1]; }
@@ -2176,7 +2189,7 @@ function endDay(passedOut) {
   if (before === 0 && after >= 1 && Rt().boreumDone && unlock('demo_end')) demoEndPending = true;   // K-5: the demo ending
   // weather follows mood
   let chance = [0.3, 0.3, 0.15, 0.25][after]; if (delta >= 6) chance *= 0.5; else if (delta < 0) chance = Math.min(0.9, chance + 0.3);
-  const wet = sumForcedRain(G.day + 1) ?? autForcedRain(G.day + 1) ?? Math.random() < chance; G.snowing = wet && after === 0; G.raining = wet && after !== 0;
+  const wet = sumForcedRain(G.day + 1) ?? autForcedRain(G.day + 1) ?? Math.random() < chance; G.snowing = wet && after === 0; G.raining = wet && after !== 0; if (G.raining && takeInMat()) lines.push('It rained before dawn. Somebody has already moved your chilies under the eaves');
   // farm growth
   const earth = perk('earth'); let matured = 0;
   for (const k in G.crops) {
@@ -2445,7 +2458,7 @@ function trySamjit() {
   return true;
 }
 // ------------------------------------------------------------------ F-3a: autumn (AutumnState.cs, AutumnScenes.cs)
-const AUT = { grave: 4, graveSteps: 5, song: 6, chuseok: 7, rice: 12, riceSteps: 5, salt: 19, saltSteps: 4, gimjang: 20, gimjangSteps: 5 };
+const AUT = { shower: 10, showerSteps: 4, pepperGift: 8, dryDays: 3, homes: 6, grave: 4, graveSteps: 5, song: 6, chuseok: 7, rice: 12, riceSteps: 5, salt: 19, saltSteps: 4, gimjang: 20, gimjangSteps: 5 };
 const FILLING = { sesame: ['Sesame and honey', "Everybody wants sesame. That's why I made double. ...No, triple."], bean: ['Green beans', "Bean! Finally, someone on my side. The young ones pick them out and think I can't see."],
   chestnut: ['Chestnut', "Chestnut was his. He'd dig through the whole basket for one. ...You found it first try."] };
 const HOPE_GROWN = { slow: 'In spring you planted "walking slowly". Look back at the row you cut. You were the last to finish, and nobody was waiting.',
@@ -2458,17 +2471,70 @@ const guestFace = (id, full) => `Villagers/${id}_${full ? 3 : 1}`;
 function Au() { if (!G.story.autumn) G.story.autumn = { started: false, weeds: 0, cut: 0, salted: 0, stuffed: 0 }; return G.story.autumn; }
 const isAutumn = () => S().season === 3;
 const autOn = (d, from, until) => isAutumn() && sumDay() === d && G.hour >= from && G.hour < until;
-const autForcedRain = day => isAutumn() && [AUT.grave, AUT.chuseok, AUT.rice, AUT.salt, AUT.gimjang].includes(sumDay(day)) ? false : null;
+const autForcedRain = day => isAutumn() && [AUT.grave, AUT.chuseok, AUT.shower, AUT.rice, AUT.salt, AUT.gimjang].includes(sumDay(day)) ? false : null;
 const graveNow = () => autOn(AUT.grave, 9, 16) && !Au().graveDone, songNow = () => autOn(AUT.song, 17, 21) && !Au().songDone;
 const guestsNow = () => autOn(AUT.chuseok, 10, 18), sonHere = () => autOn(AUT.chuseok, 14, 18), moonNow = () => autOn(AUT.chuseok, 18, 22) && !Au().moonDone;
 const houseLit = () => autOn(AUT.chuseok, 17, 99), cutNow = () => autOn(AUT.rice, 9, 17) && !Au().riceDone;
 const saltNow = () => autOn(AUT.salt, 10, 18) && !Au().saltDone, gimjangNow = () => autOn(AUT.gimjang, 10, 17) && !Au().gimjangDone;
 const SONG_GUESTS = ['rosa', 'mina', 'myeong', 'hangyeol'];
-const autAway = id => isAutumn() && villagerProgress(id).met && ((id === 'myeong' && shopClosed()) || graveNow() || moonNow() || cutNow() || saltNow() || gimjangNow() || (songNow() && SONG_GUESTS.includes(id)) || (id === 'mina' && guestsNow()) || (id === 'hangyeol' && sonHere()));
+const autAway = id => isAutumn() && villagerProgress(id).met && ((id === 'myeong' && shopClosed()) || graveNow() || moonNow() || (gatherNow() && G.hour >= 13) || cutNow() || saltNow() || gimjangNow() || (songNow() && SONG_GUESTS.includes(id)) || (id === 'mina' && guestsNow()) || (id === 'hangyeol' && sonHere()));
 const GRAVE = [207.0, 1.9], PARENTS = [17.6, -6.4], DAUGHTER = [-2.45, 0.95], HOUSEA = VANCHOR('houseA', [16.6, -0.55]), HOUSE_LIT = [16.528, 1.728], GIMJANG = [4.6, -1.35], KJAR = [0.6, -2.25];
 const GRAVE_CROWD = [[1.45, 0.1], [-1.05, 0.7], [-1.5, -0.9], [-2.3, -0.6], [2.0, -0.9], [-1.7, -1.7]], SONG_CROWD = [[1.3, 0.2], null, [-1.25, -0.1], [-1.95, 0.25], null, [2.05, 0]];
 const MOON_CROWD = [[-1.1, -0.25], [1.9, -0.2], [-3.5, -0.3], [-1.9, -0.2], [3.1, 0.45], [4.2, -0.3]], MOON_GUESTS = [['minamom', -4.25, -0.2], ['minadad', -2.75, -0.2], ['daughter', 2.65, -0.35], ['houseson', 5.0, -0.2]];
 const YARD_CROWD = [[1.75, 0.05], [-2.3, 0.35], [-1.7, -0.2], [0.75, 0.75], [-0.8, 0.8], [2.5, 0.5]], WEED_AT = [[-1.35, -0.1], [-0.6, -0.55], [0.35, -0.5], [1.05, -0.75], [-0.1, -1.1]];
+const PLATE = { rosa: ['Persimmon', 2, "I steamed it, and you carried it all the way back to me. ...He used to do that. First plate to me, as if I hadn't been standing there. Here. Never send a plate home empty."],
+  theo: ['Wood', 4, "...Warm. (He eats it standing up. Then he goes out back and stacks split logs on the plate, one by one, very neatly.)"],
+  mina: ['Acorn', 3, "Rice cake delivery! Can I be the delivery person next year? Wait, wait, the plate! You can't have it back empty! ...These are my best ones."],
+  myeong: ['Salt', 4, "Door to door with rice cake! I haven't seen that since the shops were all open. Hold on. No, it's not for sale. Did I say price? It's for the plate."],
+  mayor: ['Soybeans', 3, "You should've told me! I'd have announced it! ...No. No, this is better, going round quietly. Beans, from my own field. Take them."],
+  hangyeol: ['Potato', 2, "I'm always the one at the door with something. Nobody's ever come to mine. ...Someone on the route gave me these this morning. I've finally got something to put on a plate."] };
+// ---- F-3c: chillies on the mat, the shower, new-rice tteok (rules in AutumnState.cs)
+const MAT = [1.9, -1.45], MATS = [-1.5, -3.75], MATS_CROWD = [[0.95, 0.05], [-3.0, 0.3], [2.95, 0], [-3.75, 0], [-0.95, 0.05], [3.7, 0.2]];
+const gatherNow = () => autOn(AUT.shower, 9, 15) && !Au().showerDone;
+const villageMats = () => isAutumn() && !G.raining && G.hour >= 7 && G.hour < 19 && sumDay() >= 2 && (sumDay() < AUT.shower || (sumDay() === AUT.shower && !Au().showerDone && G.hour < 15));
+const pepDry = () => Au().peppers > 0 && (Au().sun || 0) >= AUT.dryDays;
+function takeInMat() { const a = Au(); if (!a.peppers || !a.matOut || pepDry()) return false; a.matOut = false; return true; }
+function updateShower() {
+  if (!isAutumn() || sumDay() !== AUT.shower) return; const want = G.hour >= 15 && G.hour < 17; if (want === !!G.raining) return; G.raining = want;
+  if (!want) toast('The rain stops as suddenly as it came. Everything smells of wet dirt.', 3);
+  else toast(takeInMat() ? 'A shower! ...Your chilies? Somebody who ran past your gate has already put them under the eaves.' : 'A shower! Right on time. That knee really is never wrong.', 4);
+}
+function useMat() {
+  const a = Au(), have = G.inv['Red Pepper'] || 0;
+  if (pepDry()) { const n = a.peppers / 2; a.peppers = 0; a.sun = 0; a.matOut = false; add('Gochugaru', n); sfx('harvest'); changeHeart(2, `You shake a pod and the seeds rattle. Stems off, a pass through the mill: ${n} gochugaru. You sneeze four times.`); return; }
+  if (a.peppers && !a.matOut) { if (G.raining) { toast('Dry and safe under the eaves. They can wait for the sun.', 2.5); return; } a.matOut = true; sfx('plant'); toast('You spread the chilies out in the sun again.', 2.5); return; }
+  if (a.peppers) { toast(`You turn them over one by one. The undersides are still soft. (${AUT.dryDays - (a.sun || 0)} more sunny day(s))`, 3); return; }
+  if (have < 4) { toast('A straw mat, rolled up. It needs at least 4 Red Peppers.', 3); return; }
+  if (G.raining) { toast('Not in this rain. Wait for a clear day.', 2.5); return; }
+  let n = Math.min(have, 8); n -= n % 2; remove('Red Pepper', n); a.peppers = n; a.sun = 0; a.matOut = a.matUsed = true; sfx('plant');
+  toast(`You roll out the mat and lay down ${n} chilies, none on top of another.`, 3);
+  howTo('peppermat', "[#ffd84a]Drying chilies[/]\n\nThree sunny days on the mat, and they become gochugaru.\nIf it rains, somebody will put them under the eaves. That day doesn't count,\nand you spread them out again when the sun is back. Nothing is lost.\n\nYour own chili powder can go into this year's [#ffd84a]kimjang[/].");
+}
+function gatherMats() {
+  if (!gatherNow()) { toast('Nobody knows whose is whose any more. Nobody minds.', 3); return; }
+  if (!useEnergy(2)) return; const a = Au(); a.gathered = (a.gathered || 0) + 1; sfx('harvest'); doAction('harvest', MATS[0], MATS[1]);
+  toast(['Lift the four corners and pour. They rustle like paper.', 'The wind turns cool all at once. Faster, faster.', "The last mat. You've each got a corner.", 'Two chilies got away. Mina is chasing them.'][(a.gathered - 1) % 4] + `  (${a.gathered}/${AUT.showerSteps})`, 2.2);
+  if (a.gathered < AUT.showerSteps) return;
+  a.showerDone = true; const mine = takeInMat(); if (G.hour < 15) { G.hour = 15; G.minute = 0; } G.raining = true; sfx('door_slide', 0.5);
+  talkChain([[vName('mayor'), ["That's the last one! In, in, under the eaves! (The first drop lands on the back of your hand. Then all the others.)", "Three o'clock on the dot. What did I say? This knee."], vFace('mayor')],
+    [vName('rosa'), ['(Everyone stands in a row, shoulder to shoulder, out of breath, watching the rain hit the empty yard.)', mine ? 'Yours? I took yours in on my way here. You were running to ours, so somebody had to run to yours.' : "You came running for chilies that weren't even yours. ...That's how it's done. That's all there is to it."], vFace('rosa')]], () => {
+    report('rite', 'shower'); G.log.riteNote = 'We got the village chilies in one minute before the rain. We stood under the eaves and nobody was in a hurry.'; changeHeart(4, 'Not one chili got wet.'); });
+}
+const canSteam = () => isAutumn() && Au().riceDone && has('New Rice') && !has('New Rice Tteok') && (Au().tteokTo || []).length < AUT.homes;
+function steamTteok() {
+  const n = AUT.homes - (Au().tteokTo || []).length; remove('New Rice', 1); add('New Rice Tteok', n); sfx('water', 0.6);
+  say(vName('rosa'), ["New rice! Rice, red bean, rice, red bean. Don't press it down. It has to breathe.", `(The lid comes off. ${n} plate(s).) The first steamer isn't for eating. It's for the neighbors. Hold a plate and knock.`], vFace('rosa'));
+}
+function bringTteok(v) {
+  const a = Au(); a.tteokTo = a.tteokTo || []; if (selectedItem() !== 'New Rice Tteok' || a.tteokTo.includes(v.id)) return false;
+  ask(v.name, '(Hand over a plate of new-rice tteok?)', vFace(v.id), () => {
+    remove('New Rice Tteok', 1); a.tteokTo.push(v.id); const [it, n, line] = PLATE[v.id]; add(it, n); addKindness(1);
+    say(v.name, [line, `[#9dff9d]On the plate:[/] ${it} x${n}   (${a.tteokTo.length}/${AUT.homes})`], vFace(v.id), () => {
+      report('rite', 'tteok'); changeHeart(1); if (a.tteokTo.length < AUT.homes) return;
+      G.log.riteNote = 'I took new-rice tteok to every house. Six plates went out, six came back, and not one was empty.'; changeHeart(4, 'Six plates went out. Six came back. Not one was empty.'); });
+  }, null, 'Hand it over', 'Not now');
+  return true;
+}
 function autumnBegin(day) { if (isAutumn() && !Au().started) { Au().started = true; G.story.seasonStart = day; } }
 function autumnMorning(newDay) {
   if (!isAutumn() || !Au().started) return null;
@@ -2477,6 +2543,8 @@ function autumnMorning(newDay) {
   if (d > AUT.song && !a.songDone) { a.songDone = true; add('Songpyeon', 2); L.push('A covered plate waits on your porch: songpyeon, some pretty, some not. "Guess which are mine! - Mina"'); }
   if (d === AUT.chuseok + 1) L.push(a.sawLetter ? 'The persimmon-tree house is dark again. The key hangs in the village hall now, with a name on it.' : 'Last night a light was on in the persimmon-tree house. The son came. Hangyeol gave him the letter, and he left the key with the village head.');
   if (d > AUT.chuseok) { a.letterGiven = true; unlock('letter_given'); }
+  if (d === AUT.pepperGift && !a.matUsed) { add('Red Pepper', 4); L.push('A basket of red chilies sits by your rolled-up mat. "No room left to dry these at mine. Your yard gets good sun. - Boksun"'); }   // F-3c
+  if (d > AUT.shower && !a.showerDone) { a.showerDone = true; L.push("Yesterday's shower didn't catch a single chili. They say the village head ran the whole way in his slippers."); }
   if (d > AUT.rice && !a.riceDone) { a.riceDone = true; add('New Rice', 1); L.push('The rice is in. The neighbors left your share by the gate: a small sack, still smelling of sun.'); }
   if (d > AUT.salt && !a.saltDone) { a.saltDone = a.saltMissed = true; L.push("In the night somebody turned the cabbages in your yard. They're salted and ready."); }
   if (d > AUT.gimjang && !a.gimjangDone) { a.gimjangDone = true; add('Kimchi', 2); L.push('A kimchi jar has been buried by your wall. Beside it, a blank sheet under a stone: "For next year\'s you. Write it when you like."'); }
@@ -2485,7 +2553,9 @@ function autumnMorning(newDay) {
 function autumnBroadcast(day) {
   if (!isAutumn()) return null;
   const d = sumDay(day), a = Au(), kd = (G.story.seasonStart || 1) + 19;
-  return { 3: 'Tomorrow we cut the grass on the grave path, up the back hill. Bring a sickle if you have one. If not, bring your hands.', 4: !a.graveDone && 'Grass-cutting on the back hill today, by the big old tree. It goes quicker with company.',
+  return { 2: "It's chili-drying weather. Three sunny days on the mat, that's all it takes. Cabbage seedlings are in at Happy Mart too, if you want your own for kimjang.",
+    10: 'A shower is coming at three this afternoon. My knee says so, and my knee is never wrong. The chilies are still out in the village yard! Everybody come and help before three.',
+    13: "The new rice is in. In the old days we'd steam the first of it and send a plate to every house. The steamer at the mill is free, I hear.", 3: 'Tomorrow we cut the grass on the grave path, up the back hill. Bring a sickle if you have one. If not, bring your hands.', 4: !a.graveDone && 'Grass-cutting on the back hill today, by the big old tree. It goes quicker with company.',
     5: 'Chuseok is the day after tomorrow. Tomorrow evening we shape songpyeon at the mill. Lopsided ones welcome.', 6: !a.songDone && 'Songpyeon at the mill this evening. Grandma Boksun has been picking pine needles since dawn.',
     7: 'Happy Chuseok! The morning bus came in full. Full, I tell you! Moon-viewing under the zelkova tonight.', 11: 'Tomorrow we cut the rice. The same paddy you all planted.', 12: !a.riceDone && 'Rice harvest today! Everyone to the big paddy.',
     17: `Kimjang is in three days (day ${kd}). This year it's at the house by the big jars. Yes, your yard again. It's the nicest one.`, 19: !a.saltDone && 'Today we salt the cabbages, in that same yard. Rubber boots, please.',
@@ -2501,7 +2571,7 @@ function doGrave() {
   talkChain([[vName('rosa'), ["(She sets down a cup and one persimmon, and pats the grass flat with her palm, the way you'd smooth a blanket.)", 'There. Now you can see out again. You always complained about the view.',
     "This is the one I told you about. The one who turns the mill with me. ...See? I'm not by myself."], vFace('rosa')],
     [vName('theo'), ['(Mr. Dongsu has already started on the next grave over. Nobody knows whose it is. He cuts it just as carefully.)'], vFace('theo')]], () => {
-    passTime(60); G.log.riteNote = 'We cut the grass on the back hill. Grandma Boksun introduced me to her husband.'; changeHeart(4, 'The path to the grave is clear.'); requestWave(false); });
+    passTime(60); report('rite', 'grave'); G.log.riteNote = 'We cut the grass on the back hill. Grandma Boksun introduced me to her husband.'; changeHeart(4, 'The path to the grave is clear.'); requestWave(false); });
 }
 function doSong() {
   say(vName('rosa'), ['Wash your hands and sit. A pinch of dough, press a hole with your thumb, fill it, close it.', "(Mina is making a snail. Hangyeol's come out all exactly the same size. Mrs. Myeongsuk keeps eating the filling.)"], vFace('rosa'), () =>
@@ -2546,7 +2616,7 @@ function doMoon() {
   sitTalk([TREE_AT[0] + 0.3, TREE_AT[1] - 0.35], vName('mayor'), ['Shove over, make room, make room! I can\'t remember when this bench was last full.', '(It comes up behind the hill, bigger than you expected. The talking stops all by itself.)'], vFace('mayor'), 0, () => {
     panel = { kind: 'view', layers: ['chuseok_moon'], caption: '[#ffd84a]The harvest moon[/]   One more window is lit than in winter.', onClose: () =>
       talkChain([['Chuseok', moonLines(), null], [vName('mina'), ['(Mina is asleep across two laps. Nobody moves, so as not to wake her.)'], vFace('mina')]], () => {
-        Au().moonDone = Au().letterGiven = true; unlock('letter_given'); passTime(60); G.log.rested = true; G.log.riteNote = "Chuseok. We watched the moon, all of us squeezed onto one bench. I couldn't think of anything to wish for.";
+        Au().moonDone = Au().letterGiven = true; report('rite', 'moon'); unlock('letter_given'); passTime(60); G.log.rested = true; G.log.riteNote = "Chuseok. We watched the moon, all of us squeezed onto one bench. I couldn't think of anything to wish for.";
         changeHeart(5, 'The bench was full.'); requestWave(true); }) };
   });
 }
@@ -2557,23 +2627,23 @@ function cutRice() {
   a.riceDone = true;
   talkChain([[vName('mayor'), ["That's the last sheaf! Look at it. We put that in with our own hands, and stood it up when it fell.", "Didn't I tell you? What you plant in spring, you cut in autumn."], vFace('mayor')],
     ['Rice harvest', [HOPE_GROWN[Sp().hope] || "You weren't here when it was planted, or you've forgotten what you wished. It grew anyway.", "(Everyone eats on the levee: rice, soup, somebody's radish kimchi. The paddy looks very wide with nothing standing in it.)"], null]], () => {
-    passTime(60); G.hunger = 100; G.log.meals++; add('New Rice', 3); G.log.riteNote = "We cut the rice we planted in spring. My arms ache. It's a good ache."; changeHeart(5, 'What you planted came in.'); requestWave(true); });
+    passTime(60); G.hunger = 100; G.log.meals++; add('New Rice', 3); report('rite', 'rice_cut'); G.log.riteNote = "We cut the rice we planted in spring. My arms ache. It's a good ache."; changeHeart(5, 'What you planted came in.'); requestWave(true); });
 }
 function saltCabbage() {
   if (!useEnergy(2)) return; const a = Au(); a.salted++; sfx('water', 0.6);
   toast(['Split it halfway, then pull it apart with your hands. It opens like a book.', 'Dip it in the brine. Salt between the leaves, more at the thick end.'][(a.salted - 1) % 2] + `  (${a.salted}/${AUT.saltSteps})`, 2.2);
   if (a.salted < AUT.saltSteps) return;
-  a.saltDone = true;
-  say(vName('rosa'), ["Now leave them be. They have to lie down in the salt all night before they'll bend. You can't rush a cabbage.", "(Mrs. Myeongsuk says she'll come by at midnight to turn them. The village head says he will. In the end everyone comes.)"], vFace('rosa'), () => {
+  a.saltDone = true; const mine = Math.min(G.inv['Napa Cabbage'] || 0, 4); if (mine) { remove('Napa Cabbage', mine); a.myCabbage = mine; }   // F-3c
+  say(vName('rosa'), [...(mine ? [`(You add your own: ${mine} from the field. She raps one with a knuckle and listens.) Hear that? Full to the middle. You grew this?`] : []), "Now leave them be. They have to lie down in the salt all night before they'll bend. You can't rush a cabbage.", "(Mrs. Myeongsuk says she'll come by at midnight to turn them. The village head says he will. In the end everyone comes.)"], vFace('rosa'), () => {
     passTime(60); G.log.riteNote = 'My yard is full of salted cabbages. Tomorrow is kimjang.'; changeHeart(2, 'The cabbages are resting. So can you.'); });
 }
 function stuffCabbage() {
   const a = Au(); if (a.stuffed < AUT.gimjangSteps) { if (!useEnergy(2)) return; a.stuffed++; } sfx('plant');
   toast(["Lift a leaf, paint it red, lift the next one. Don't skip the ones nobody sees.", 'Your nose itches. Your gloves are bright red. Mina scratches it for you.', 'Wrap the last big leaf round like a blanket. One done.'][(a.stuffed - 1) % 3] + `  (${a.stuffed}/${AUT.gimjangSteps})`, 2.2);
   if (a.stuffed < AUT.gimjangSteps) return;
-  sfx('eat');
+  sfx('eat'); if (has('Gochugaru')) { remove('Gochugaru', 1); a.myPowder = true; }   // F-3c
   talkChain([[vName('myeong'), ['(Mrs. Myeongsuk tears off a yellow inner leaf, wraps it round a slice of hot pork, and puts it in your mouth before you can say anything.)',
-    ...(a.saltMissed ? ['("These are the ones we turned for you at midnight," she says. "You were snoring.")'] : []), "Good? Of course it's good. It's got everybody's hands in it."], vFace('myeong')],
+    ...(a.saltMissed ? ['("These are the ones we turned for you at midnight," she says. "You were snoring.")'] : []), ...(a.myPowder ? ["This is your chili, isn't it? I can tell. It's got sun in it."] : []), "Good? Of course it's good. It's got everybody's hands in it."], vFace('myeong')],
     [vName('rosa'), ["One more thing before we bury the jar. We all do it. You write a line to next year's you, and it stays in the ground with the kimchi.",
       "Next kimjang, you dig them both up. One's always sourer than you remember. It isn't always the kimchi."], vFace('rosa')]], () => writeYearLetter(false));
 }
@@ -2581,7 +2651,7 @@ function writeYearLetter(alone) {
   choose("One line to next year's you.", Object.values(YEAR_LETTER), i => {
     const a = Au(), id = Object.keys(YEAR_LETTER)[i], t = YEAR_LETTER[id]; a.gimjangDone = true; a.letter = id; a.letterDay = G.day; sfx('jar_lid');
     say('The kimjang jar', [`("${t}" You fold it small and slide it under the flat stone.)`, alone ? '(You press the stone down. Your own handwriting, waiting for you.)' : '(Everyone tramps the dirt down round the jar. Then they all go quiet and look at it, as if it might say something.)'], null, () => {
-      if (!alone) { passTime(60); G.hunger = 100; G.log.meals++; add('Kimchi', 4); }
+      if (!alone) { passTime(60); G.hunger = 100; G.log.meals++; add('Kimchi', 4 + (a.myCabbage ? 1 : 0) + (a.myPowder ? 1 : 0)); report('rite', 'gimjang'); }
       G.log.riteNote = alone ? `I wrote to next year's me: "${t}"` : `Kimjang in my own yard. I buried a line for next year's me: "${t}"`;
       changeHeart(alone ? 3 : 6, alone ? 'Something is waiting for you next year.' : 'The year is in the jar.'); requestWave(!alone); });
   });
@@ -2599,7 +2669,9 @@ function autumnSpot() {
     if (saltNow() && near(GIMJANG[0], GIMJANG[1], 1.5)) return [`[E] Salt a cabbage (${Au().salted}/${AUT.saltSteps})`, saltCabbage];
     if (gimjangNow() && near(GIMJANG[0], GIMJANG[1], 1.5)) return [`[E] Stuff a cabbage (${Au().stuffed}/${AUT.gimjangSteps})`, stuffCabbage];
   }
+  if (G.scene === 'farm' && near(MAT[0], MAT[1] + 0.4, 1.3) && Math.hypot(G.px - MAT[0], G.py - MAT[1] - 0.4) < Math.hypot(G.px - AGUNGI[0], G.py - AGUNGI[1] - 0.4)) { const a = Au(); return [pepDry() ? '[E] Gather the dried chilies' : a.peppers ? a.matOut ? `[E] Turn the chilies (${a.sun || 0}/${AUT.dryDays})` : '[E] Spread the chilies again' : '[E] Spread chilies to dry (4 Red Pepper)', useMat]; }   // F-3c
   if (G.scene !== 'market') return null;
+  if (!roomAt(G.px, G.py) && villageMats() && near(MATS[0], MATS[1], 1.5) && !VILLAGERS.some(v => vIn(v) && near(...vPos(v), 1.0))) return [gatherNow() ? `[E] Bring in the chilies (${Au().gathered || 0}/${AUT.showerSteps})` : '[E] Look at the chilies', gatherMats];
   if (songNow() && near(POT_AT[0], POT_AT[1], 1.5)) return ['[E] Shape songpyeon', doSong];
   if (roomAt(G.px, G.py)) return null;
   if (guestsNow() && near(PARENTS[0], PARENTS[1], 1.5)) return ['[E] Say hello', meetParents];
@@ -2623,7 +2695,9 @@ function autumnDraws(c, draws) {
     if (saltNow()) { put('gimjang_salt', GIMJANG); crowd(GIMJANG, YARD_CROWD, vFace); }
     if (gimjangNow()) { put('gimjang_table', GIMJANG); crowd(GIMJANG, YARD_CROWD, id => id === 'theo' || id === 'mayor' ? vFace(id) : vSit(id)); }
   }
+  if (G.scene === 'farm') { const a = Au(); put(!a.peppers ? 'pepper_mat' : !a.matOut ? 'pepper_basket' : (a.sun || 0) >= AUT.dryDays - 1 ? 'pepper_mat_1' : 'pepper_mat_0', MAT, a.peppers && a.matOut ? 99 : undefined); }   // F-3c
   if (G.scene !== 'market') return;
+  if (villageMats()) { for (let i = 0; i < 3; i++) { const inn = i < (Au().gathered || 0); put(inn ? 'pepper_basket' : i === 1 ? 'village_mat_1' : 'village_mat_0', [MATS[0] - 1.9 + i * 1.9, MATS[1]], inn ? undefined : 99); } if (gatherNow() && G.hour >= 13) crowd(MATS, MATS_CROWD, vFace); }
   if (songNow()) { put('songpyeon_tray', POT_AT); crowd(POT_AT, SONG_CROWD, vFace); }
   if (guestsNow()) { who(guestFace('minamom'), PARENTS, [-0.75, 0]); who(vFace('mina'), PARENTS, [0, -0.15]); who(guestFace('minadad'), PARENTS, [0.75, 0]); who(guestFace('daughter'), DAUGHTER, [0, 0]); }
   if (sonHere()) { who(guestFace('houseson'), HOUSEA, [0.15, 0.25]); if (villagerProgress('hangyeol').met) who(vFace('hangyeol'), HOUSEA, [1.0, -0.55]); }
@@ -2682,6 +2756,8 @@ function sharedPhotos() {
   if (S().season < 2) return false; const d = S().season > 2 ? 99 : sumDay(); let any = false;
   for (const [day, id] of [[SUMR.dano, 'dano'], [SUMR.rainUntil, 'pancake'], [SUMR.rice, 'rice_up'], [SUMR.dye, 'bongsunga'], [SUMR.boknal, 'boknal']])
     if (d > day && !S().photos.includes(PHOTOS.find(p => p.evt === 'rite' && p.arg === id).id)) { report('rite', id); any = true; }
+  if (isAutumn() && Au().started) for (const [day, id] of [[AUT.grave, 'grave'], [AUT.chuseok, 'moon'], [AUT.shower, 'shower'], [AUT.rice, 'rice_cut'], [AUT.gimjang, 'tteok'], [AUT.gimjang, 'gimjang']])   // F-3c
+    if (sumDay() > day && !S().photos.includes(PHOTOS.find(p => p.evt === 'rite' && p.arg === id).id)) { report('rite', id); any = true; }
   return any;
 }
 function doDye() {
@@ -2933,6 +3009,7 @@ function shopStock() {
   if (unlocked('shop_sunflower')) list.push(['Sunflower Seed', 60]);
   if (S().season >= 1) list.push(['Rice Flour', 15]); if (S().season === 1) list.push(['Pepper Seedling', 25]);   // F-1
   if (S().season === 2) list.push(['Cucumber Seedling', 20]);   // F-2c
+  if (S().season === 3) list.push(['Cabbage Seedling', 20]);   // F-3c
   if (S().season >= 3) list.push(['Pumpkin Seed', 70]);
   if (isMarketDay(G.day)) list.push(...FAIR_STOCK);
   if (!has('Mattock')) list.push(['Mattock', 150]);
@@ -3110,7 +3187,7 @@ function update(dt) {
 
   // time + needs
   const hours = dt * 3 * speed / 60;   // K-5: 3 game minutes per second (a day ~6 min)
-  G.minute += dt * 3 * speed; while (G.minute >= 60) { G.minute -= 60; G.hour++; if (G.hour === 17 && G.scene === 'market' && unlocked('bell_up')) { sfx('school_bell', 0.5); toast("(The bell. Five o'clock. Straighten your back.)", 2.5); } }
+  updateShower(); G.minute += dt * 3 * speed; while (G.minute >= 60) { G.minute -= 60; G.hour++; if (G.hour === 17 && G.scene === 'market' && unlocked('bell_up')) { sfx('school_bell', 0.5); toast("(The bell. Five o'clock. Straighten your back.)", 2.5); } }
   if (G.hour >= 24 && !G.warnedMid) { G.warnedMid = true; toast("It's midnight. You should go to bed soon."); }
   if (G.hour >= 26) { endDay(true); go('home', -2.9, 0); clearPressed(); return; }   // H-1: wake beside the bedding
   G.hunger = Math.max(0, G.hunger - 5 * hours); G.thirst = Math.max(0, G.thirst - 5 * hours);   // W-1: 7 → 5
@@ -3907,15 +3984,15 @@ $('t-summer').onclick = () => {   // F-2a: jump to the next summer rite and stan
 $('t-autumn').onclick = () => {   // F-3a: jump to the next autumn rite and stand beside it
   if (G.dead) return;
   if (S().season !== 3) { S().season = 3; S().highest = 3; unlock('season_autumn'); G.story.autumn = null; autumnBegin(G.day); G.heart = Math.max(G.heart, THRESH[3]);
-    VILLAGERS.forEach(v => { const p = villagerProgress(v.id); p.met = true; p.wish = Math.max(p.wish, v.chapters.filter(c => (c.sn || 0) < 3).length); }); hillCheckOpen(); }   // F-3b: autumn stories open from here
+    VILLAGERS.forEach(v => { const p = villagerProgress(v.id); p.met = true; p.wish = Math.max(p.wish, v.chapters.filter(c => (c.sn || 0) < 3).length); }); hillCheckOpen(); add('Red Pepper', 6); add('Napa Cabbage', 2); }   // F-3b: autumn stories open from here
   forestCheckOpen(); lakeCheckOpen(); screen = null; panel = null;
-  const d = sumDay(); let next = [4, 6, 7, 12, 19, 20].find(n => n > d) || 0, eve = false;
+  const d = sumDay(); let next = [4, 6, 7, 10, 12, 13, 19, 20].find(n => n > d) || 0, eve = false;
   if (d === AUT.chuseok && !Au().moonDone && G.hour < 18) { next = d; eve = true; }
   if (!next) { toast("Preview: that was the year's last rite.", 4); uiCanvas.focus(); return; }
   while (sumDay() < next) endDay(false);
   announce = null; dialogue = null; G.minute = 0; G.hunger = Math.max(G.hunger, 60); G.thirst = Math.max(G.thirst, 60);
   const [sc, x, y, h] = eve ? ['market', TREE_AT[0] + 0.2, TREE_AT[1] - 0.6, 18] : { 4: ['forest', GRAVE[0] + 0.4, GRAVE[1] - 1.3, 10], 6: ['market', POT_AT[0] + 0.2, POT_AT[1] - 0.5, 17], 7: ['market', HOUSEA[0] - 0.7, HOUSEA[1] - 0.5, 14],
-    12: ['farm', PLANT_AT[0], PLANT_AT[1], 9], 19: ['farm', GIMJANG[0], GIMJANG[1] - 0.5, 10], 20: ['farm', GIMJANG[0], GIMJANG[1] - 0.5, 10] }[next];
+    10: ['market', MATS[0], MATS[1] - 0.6, 13], 13: ['market', CHORES[0].x + 0.1, CHORES[0].y - 0.5, 10], 12: ['farm', PLANT_AT[0], PLANT_AT[1], 9], 19: ['farm', GIMJANG[0], GIMJANG[1] - 0.5, 10], 20: ['farm', GIMJANG[0], GIMJANG[1] - 0.5, 10] }[next];
   go(sc, x, y); G.hour = h; uiCanvas.focus();
 };
 $('t-folk').onclick = () => {   // F-3b: the next autumn story, whoever's opens first

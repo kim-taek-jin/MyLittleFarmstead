@@ -291,6 +291,13 @@ def main():
     import autumnfolk as AF                                       # F-3b: the neighbours' last stories
     for name, canvas in AF.world_sprites().items():
         export('World', name, canvas)
+    import autumnyard as AY                                       # F-3c: cabbages, chillies on the mat, new-rice tteok
+    for name, canvas in AY.item_icons().items():
+        exported['Items'].append(export('Items', name, canvas))
+    for i, fn in enumerate(AY.CROP_STAGES):
+        exported['Crops'].append(export('Crops', f'cabbage_{i}', fn()))
+    for name, canvas in AY.world_sprites().items():
+        exported['World'].append(export('World', name, canvas))
     for name, canvas in AU.guest_sprites().items():
         exported['Villagers'].append(export('Villagers', name, canvas))
     exported['Player'].append(export('Player', 'player_sit', k3.player_sit()))
@@ -379,6 +386,9 @@ def main():
 
     # ---- the album's summer page (F-2c): made last, out of the pictures above ----
     for name, img in SY.photos(OUT).items():
+        exported['Photos'].append(export_image('Photos', name, img))
+
+    for name, img in AY.photos(OUT).items():                      # F-3c: the autumn page
         exported['Photos'].append(export_image('Photos', name, img))
 
     # folder metas (Resources/, Resources/PixelArt/, groups)

@@ -350,6 +350,7 @@ public class ChoreSpot : MonoBehaviour
         ChapterDef c = Neighbors.Next(d, pr);
         if (!Neighbors.CanChoreAt(d, pr, Today, Hour, spot.id))
         {
+            if (spot.id == "steamer" && AutumnScenes.CanSteam) { AutumnScenes.Steam(); return; }   // F-3c: 햅쌀 떡
             bool mine = c != null && c.kind == ChapterKind.Pumasi && c.spot == spot.id;
             HUD.Toast(mine && !pr.invited ? Loc.T($"Talk to {d.name} first.", $"먼저 {d.name}에게 말을 걸어 봐요.")
                       : mine && !Neighbors.IsDay(Hour) ? Loc.T("It's too late for that today.", "오늘은 늦었어요. 낮에 해요.")
@@ -380,6 +381,8 @@ public class ChoreSpot : MonoBehaviour
     {
         switch (spot.id)
         {
+            case "steamer" when Autumn.IsAutumn(Data.story) && Data.story.autumn.riceDone && !Data.HasItem("New Rice") && Data.story.autumn.tteokTo.Count == 0:
+                return Loc.T("The steamer is empty and scrubbed clean. If you had New Rice...", "시루가 깨끗이 비어 있어요. 햅쌀이 있으면 좋을 텐데.");
             case "steamer": return Loc.T($"{d.name}'s rice-cake steamer.", $"{d.name}의 떡 시루.");
             case "forge": return Loc.T($"{d.name}'s forge and bellows.", $"{d.name}의 화덕과 풀무.");
             case "briquettes": return Loc.T("Coal briquettes for the village hall.", "마을회관에 들일 연탄.");

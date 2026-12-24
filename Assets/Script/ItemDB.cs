@@ -132,6 +132,13 @@ public static class ItemDB
         Register(new ItemDef { name = "New Rice", category = ItemCategory.Resource, sellPrice = 40, color = new Color(0.86f, 0.8f, 0.66f), description = "This year's rice, from the paddy you all planted." });
         Register(new ItemDef { name = "Bowl of New Rice", category = ItemCategory.Food, sellPrice = 90, hunger = 50f, heart = 3f, color = new Color(0.96f, 0.95f, 0.9f), description = "Just rice. New rice. It doesn't need anything else." });
         Register(new ItemDef { name = "Kimchi", category = ItemCategory.Food, sellPrice = 80, hunger = 14f, heart = 2f, color = new Color(0.82f, 0.28f, 0.16f), description = "This year's kimjang kimchi. It's got everybody's hands in it." });
+        // F-3c: 배추, 고춧가루, 햅쌀 떡
+        Register(new ItemDef { name = "Cabbage Seedling", category = ItemCategory.Seed, sellPrice = 8, cropId = "cabbage", color = new Color(0.45f, 0.7f, 0.3f), description = "A napa cabbage seedling. Plant it early in autumn and it's ready for kimjang." });
+        Register(new ItemDef { name = "Napa Cabbage", category = ItemCategory.Crop, sellPrice = 60, hunger = 6f, color = new Color(0.75f, 0.88f, 0.5f), description = "Heavy, with a yellow heart. Keep one for kimjang." });
+        Register(new ItemDef { name = "Gochugaru", category = ItemCategory.Resource, sellPrice = 60, color = new Color(0.8f, 0.25f, 0.1f), description = "Chili powder, dried on your own mat in three days of sun." });
+        Register(new ItemDef { name = "New Rice Tteok", category = ItemCategory.Food, sellPrice = 40, hunger = 24f, heart = 2f, color = new Color(0.6f, 0.35f, 0.32f), description = "New rice steamed between layers of red bean. Hold it and talk to a neighbor." });
+        Register(new ItemDef { name = "Cabbage Doenjang Soup", category = ItemCategory.Food, sellPrice = 150, hunger = 38f, thirst = 15f, heart = 4f, color = new Color(0.72f, 0.6f, 0.3f), description = "Autumn cabbage gone soft in doenjang broth. Sweet, if you wait for it." });
+        Register(new ItemDef { name = "Kimchi Stew", category = ItemCategory.Food, sellPrice = 200, hunger = 45f, thirst = 8f, heart = 5f, color = new Color(0.85f, 0.35f, 0.15f), description = "Kimchi, chili powder, and a pot that has been boiling a while. Needs no introduction." });
         Register(new ItemDef { name = "Compost", category = ItemCategory.Special, sellPrice = 0, color = new Color(0.4f, 0.3f, 0.2f), description = "Rich compost from the heap. Spread it on a gray, hardened plot to bring it back to life." });
         Register(new ItemDef { name = "Star Fragment", category = ItemCategory.Special, sellPrice = 50, color = new Color(1f, 0.9f, 0.4f), description = "A piece of a falling star. The dokkaebi fire loves it (all four colors)." });
 

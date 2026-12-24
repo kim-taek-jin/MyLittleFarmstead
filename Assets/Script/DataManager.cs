@@ -148,10 +148,24 @@ public class DataManager : MonoBehaviour
     // ===================================================================
     // 매 프레임: 생존 수치, 단축키, 상태 표시
     // ===================================================================
+    // F-3c: 가을 10일째 오후의 소나기 (3시에 와서 5시에 갬). 하늘·소리·장독 뚜껑은 raining을 그대로 따라감
+    void UpdateShower()
+    {
+        bool? want = timeManager != null && Time.frameCount % 15 == 0 ? Autumn.Shower(story, Today, timeManager.hour) : null;
+        if (want == null || want.Value == raining) return;
+        raining = want.Value;
+        if (!raining) HUD.Toast(Loc.T("The rain stops as suddenly as it came. Everything smells of wet dirt.", "비가 올 때처럼 갑자기 그쳐요. 온 마을에서 젖은 흙냄새가 나요."), 3f);
+        else if (Autumn.TakeInMat(story.autumn))
+            HUD.Toast(Loc.T("A shower! ...Your chilies? Somebody who ran past your gate has already put them under the eaves.", "소나기다! ...우리 집 고추는? 지나가던 누가 벌써 처마 밑에 들여놓았어요."), 4f);
+        else HUD.Toast(Loc.T("A shower! Right on time. That knee really is never wrong.", "소나기다! 딱 세 시. 이장님 무릎은 정말 틀린 적이 없네요."), 3.5f);
+        UpdateStatusUI();
+    }
+
     void Update()
     {
         HandleHotkeys();
         if (IsGameOver) return;
+        UpdateShower();
 
         float minutesPerSecond = timeManager != null ? timeManager.minutesPerSecond : 1f;
         float gameHours = Time.deltaTime * minutesPerSecond / 60f;
@@ -715,6 +729,7 @@ public class DataManager : MonoBehaviour
         story.jang.Ensure();
         if (story.jang.fireToday && !passedOut) { facts.warm = true; delta += 2f; lines.Add(Loc.T("Slept on a warm floor", "뜨끈한 방바닥에서 잤어요") + "  <color=#9dff9d>+2</color>"); }
         story.jang.AdvanceNight(raining || snowing);
+        Autumn.MatNight(story.autumn, raining || snowing);   // F-3c: 멍석의 고추
         // K-4: 대보름 소원지에 쓴 대로 산 날
         story.rites.Ensure();
         if (Rites.WishKept(story.rites.wish, facts)) { delta += 1f; facts.wishLine = Rites.WishKeptLine(story.rites.wish); }
@@ -766,6 +781,7 @@ public class DataManager : MonoBehaviour
         bool wet = Summer.ForcedRain(story, newDay) ?? Autumn.ForcedRain(story, newDay) ?? rng.NextDouble() < SeasonSystem.RainChance(after, delta);   // F-2a: 장마는 꼭 비, 여름 절기 날은 꼭 맑음
         snowing = wet && after == Season.Winter;
         raining = wet && after != Season.Winter;
+        if (raining && Autumn.TakeInMat(story.autumn)) lines.Add(Loc.T("It rained before dawn. Somebody has already moved your chilies under the eaves", "새벽부터 비가 왔어요. 누가 벌써 고추를 처마 밑에 들여놓았어요"));   // F-3c
         if (raining && after == Season.Spring) Spring.WaterSeedbed(story.spring, newDay);   // 봄비가 모판을 적심
 
         // 새로운 날
@@ -832,7 +848,9 @@ public class DataManager : MonoBehaviour
         if (forestHeadline != null) header += $"\n<size=24>{forestHeadline}</size>";
         if (raining) Album.Report("rain_morning");
         if (story.Get("hangyeol").met) Album.Report("villager_met", "hangyeol");   // F-2c: 사진첩이 바뀌기 전에 인사한 저장
-        if (Album.Share(story, Summer.SharedPhotos(story, day)))
+        var missed = Summer.SharedPhotos(story, day);
+        missed.AddRange(Autumn.SharedPhotos(story, day));                     // F-3c
+        if (Album.Share(story, missed))
             lines.Add(Loc.T("In your mailbox: a photo the neighbors took. On the back, \"You were missed, so here.\"", "우편함에 이웃들이 찍은 사진이 들어 있어요. 뒷면에 \"빠져서 섭섭했어. 자, 이거.\""));
 
         // 어제의 일기 (점수 대신 1인칭 두세 줄) + 마음의 말. 밭·숲 소식은 숫자를 빼고 아래에 작게

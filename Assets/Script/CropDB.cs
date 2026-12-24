@@ -30,6 +30,7 @@ public static class CropDB
         Register(new CropDef { id = "strawberry", seedItem = "Strawberry Seed", harvestItem = "Strawberry", daysToMature = 6, regrowDays = 3, tint = new Color(1f, 0.55f, 0.6f), minSeason = Season.Spring });
         Register(new CropDef { id = "pepper", seedItem = "Pepper Seedling", harvestItem = "Red Pepper", daysToMature = 7, harvestAmount = 2, regrowDays = 3, tint = new Color(1f, 0.4f, 0.35f), minSeason = Season.Spring });   // F-1: 고추 (가을에 말리기로)
         Register(new CropDef { id = "cucumber", seedItem = "Cucumber Seedling", harvestItem = "Cucumber", daysToMature = 4, harvestAmount = 2, regrowDays = 2, tint = new Color(0.6f, 0.85f, 0.4f), minSeason = Season.Summer });   // F-2c: 오이 (오이지)
+        Register(new CropDef { id = "cabbage", seedItem = "Cabbage Seedling", harvestItem = "Napa Cabbage", daysToMature = 7, tint = new Color(0.75f, 0.9f, 0.5f), minSeason = Season.Autumn });   // F-3c: 김장 배추
         Register(new CropDef { id = "pumpkin", seedItem = "Pumpkin Seed", harvestItem = "Pumpkin", daysToMature = 6, tint = new Color(1f, 0.7f, 0.4f), minSeason = Season.Autumn });
     }
 

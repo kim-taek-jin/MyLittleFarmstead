@@ -54,13 +54,13 @@ public static class AlbumDB
         Add(Season.Summer, "u_rice", L("Standing Again", "다시 일어선 모"), L("Stand the fallen rice up after the rain.", "비가 갠 날 쓰러진 모를 세워요."), "rite", "rice_up", "Photos/u_rice");
         Add(Season.Summer, "u_bongsunga", L("Ten Red Fingernails", "봉숭아 물든 손톱"), L("Dye your nails with balsam in your own yard.", "우리 집 마당에서 봉숭아 물을 들여요."), "rite", "bongsunga", "Photos/u_bongsunga");
         Add(Season.Summer, "u_boknal", L("Feet in the Creek", "개울에 담근 발"), L("Rest by the creek on Boknal.", "복날 개울가에서 쉬어요."), "rite", "boknal", "Photos/u_boknal");
-        // 가을: 결실
-        Add(Season.Autumn, "a_pumpkin", L("Pumpkin Harvest", "호박 거두기"), L("Harvest a Pumpkin.", "호박을 거둬요."), "harvest", "Pumpkin", "Items/pumpkin");
-        Add(Season.Autumn, "a_golden", L("Golden Harvest", "황금 수확"), L("Harvest a crop blessed by sunlight.", "햇살 조각을 받은 작물을 거둬요."), "golden", null, "Items/sunshine_shard");
-        Add(Season.Autumn, "a_koi", L("Shining Koi", "반짝이는 잉어"), L("Catch a Golden Koi.", "황금 잉어를 낚아요."), "fish", "Golden Koi", "Items/golden_koi");
-        Add(Season.Autumn, "a_restored", L("Colors Restored", "되찾은 빛깔"), L("Bring all the color back to a villager.", "마을 사람 한 명의 빛깔을 모두 되찾아요."), "restored", null, "Villagers/rosa_3");
-        Add(Season.Autumn, "a_shooting_star", L("Shooting Star", "별똥별"), L("Catch a Star Fragment.", "별 조각을 받아요."), "star", null, "Items/star_fragment");
-        Add(Season.Autumn, "a_pie", L("Porridge for Two", "둘이 먹는 호박죽"), L("Cook Pumpkin Porridge.", "호박죽을 쒀요."), "craft", "Pumpkin Porridge", "Items/pumpkin_porridge");
+        // 가을: 거두고 나누고 묻어 둠 (F-3c: 사람과 절기의 장면. 놓친 자리는 Autumn.SharedPhotos)
+        Add(Season.Autumn, "a_grave", L("The Grass on the Hill", "산소 가는 길"), L("Cut the grass on the back hill with the neighbors.", "이웃들과 뒷산 산소의 풀을 베어요."), "rite", "grave", "Photos/a_grave");
+        Add(Season.Autumn, "a_moon", L("A Full Bench", "꽉 찬 평상"), L("Watch the Chuseok moon under the zelkova.", "추석 저녁 정자나무 아래에서 달을 봐요."), "rite", "moon", "Photos/a_moon");
+        Add(Season.Autumn, "a_shower", L("Before the Rain", "소나기 오기 전에"), L("Bring in the village chilies before the shower.", "소나기가 오기 전에 마을 고추를 같이 걷어요."), "rite", "shower", "Photos/a_shower");
+        Add(Season.Autumn, "a_rice", L("What We Planted", "우리가 심은 것"), L("Cut the rice in the big paddy.", "큰 논에서 벼를 베어요."), "rite", "rice_cut", "Photos/a_rice");
+        Add(Season.Autumn, "a_tteok", L("Never an Empty Plate", "빈 접시는 없어요"), L("Take new-rice tteok to a neighbor.", "햅쌀 떡 한 접시를 이웃에게 가져가요."), "rite", "tteok", "Photos/a_tteok");
+        Add(Season.Autumn, "a_gimjang", L("Red Gloves", "빨간 고무장갑"), L("Make kimjang kimchi in your own yard.", "우리 집 마당에서 김장을 해요."), "rite", "gimjang", "Photos/a_gimjang");
     }
 
     public static List<PhotoDef> ForSeason(Season s) => All.FindAll(p => p.season == s);
