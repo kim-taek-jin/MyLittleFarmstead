@@ -24,7 +24,7 @@ const paceTop = s => s >= 3 ? 100 : THRESH[s + 1];
 const paceScale = (s, h) => PACE.gain * Math.max(PACE.minRoom, Math.min(1, (paceTop(s) - h) / (paceTop(s) - THRESH[s])));
 const color01 = h => Math.max(0, Math.min(1, (h - 10) / 90));
 const seasonDays = () => G.day - (G.story.seasonStart || 1);
-const seasonClosed = (s, day) => s === 0 ? !!(G.story.rites && G.story.rites.boreumDone) : s === 1 ? !!(G.story.spring && G.story.spring.monaegiDone) : day - (G.story.seasonStart || 1) >= PACE.days[s];   // F-1: spring closes on the rice planting
+const seasonClosed = (s, day) => s === 0 ? !!(G.story.rites && G.story.rites.boreumDone) : s === 1 ? !!(G.story.spring && G.story.spring.monaegiDone) : s === 2 ? !!(G.story.summer && G.story.summer.boknalDone) : day - (G.story.seasonStart || 1) >= PACE.days[s];   // F-1: spring closes on the rice planting
 const ARRIVAL = [
   'The world is quiet and gray.',
   'The snow is melting. Little green shoots push through the ground. You can finally breathe again.',
@@ -1346,7 +1346,7 @@ const vNext = v => vRestored(v) ? null : v.chapters[villagerProgress(v.id).wish]
 const vReady = v => { const p = villagerProgress(v.id); return p.met && !vRestored(v) && G.day >= p.lastDay + 2 && (vNext(v).sn || 0) <= S().season; };   // F-1: chapters open by season
 const vStage = v => { const n = v.chapters.length; return n ? Math.min(3, Math.round(3 * Math.min(villagerProgress(v.id).wish, n) / n)) : 0; };
 const sittingOut = v => !!v.ex && isEvening(G.hour);
-const vPos = v => sittingOut(v) ? (v.id === 'mayor' ? roomAnchor('hall', 'mayorSeat', [v.ex, v.ey]) : [v.ex, v.ey])
+const vPos = v => sumAway(v.id) ? [-999, -999] : sittingOut(v) ? (v.id === 'mayor' ? roomAnchor('hall', 'mayorSeat', [v.ex, v.ey]) : [v.ex, v.ey])
                                   : (v.id === 'rosa' ? roomAnchor('mill', 'keeper', [v.x, v.y]) : v.id === 'myeong' ? [STORE_KEEPER[0], STORE_KEEPER[1]] : [v.x, v.y]);   // F-1: Mrs. Myeongsuk at the store counter   // H-2: Grandma works inside the mill; the village head's evenings by the hall stove
 function villagerSprite(v) { const st = vStage(v); return sittingOut(v) ? `Villagers/${v.id}_sit_${st}` : `Villagers/${v.id}_${st}`; }
 function hasBubble(v) {
@@ -1645,13 +1645,14 @@ function endDay(passedOut) {
   const holdSpring = before === 0 && !Rt().boreumDone;   // K-4: spring only after the Daeboreum night
   if (holdSpring && G.heart >= 17.5 && Rt().boreumDay < 0 && G.day + 1 >= RITE.scheduleFrom) { Rt().boreumDay = Math.max(G.day + 1 + RITE.notice, RITE.earliest); lines.push(`Spring is at the door. The village will greet it on Jeongwol Daeboreum (day ${Rt().boreumDay}).`); }
   { const sl = springMorning(G.day + 1); if (sl) lines.push(sl); if (G.raining && isSpring()) waterSeedbed(G.day + 1); }   // F-1
+  { const sl = summerMorning(G.day + 1); if (sl) lines.push(sl); }   // F-2a
   if (before < 3 && seasonClosed(before, G.day + 1)) { after = before + 1; G.story.seasonStart = G.day + 1; G.heart = Math.max(G.heart, THRESH[after]); }   // F-0: after the season's last rite, one step forward
   S().season = after; S().highest = Math.max(S().highest, after); if (after >= 3) unlock('season_autumn');
   if (after > before) requestWave(true); else if (delta >= 4) requestWave(false);
   if (before === 0 && after >= 1 && Rt().boreumDone && unlock('demo_end')) demoEndPending = true;   // K-5: the demo ending
   // weather follows mood
   let chance = [0.3, 0.3, 0.15, 0.25][after]; if (delta >= 6) chance *= 0.5; else if (delta < 0) chance = Math.min(0.9, chance + 0.3);
-  const wet = Math.random() < chance; G.snowing = wet && after === 0; G.raining = wet && after !== 0;
+  const wet = sumForcedRain(G.day + 1) ?? Math.random() < chance; G.snowing = wet && after === 0; G.raining = wet && after !== 0;
   // farm growth
   const earth = perk('earth'); let matured = 0;
   for (const k in G.crops) {
@@ -1697,7 +1698,7 @@ function endDay(passedOut) {
                (notes.length ? `\n\n[#c8c0b0]${notes.join('\n')}[/]` : '') + todayPreview(after), 10);
   queueBroadcast(broadcastLines({ day: G.day, before: seasonBefore, after, raining: G.raining, snowing: G.snowing,
     forestOpened: !wasOpen[0] && F().open, lakeOpened: !wasOpen[1] && Lk().open, hillOpened: !wasOpen[2] && Hl().open,
-    mejuSeason: after === 0 && !Jg().jars.some(x => x.start >= 0) && !Jg().hung.length, lidsOpen: Jg().lidsOpen, helpWanted: helpWanted(), rite: riteBroadcast(G.day) || springBroadcast(G.day) }));
+    mejuSeason: after === 0 && !Jg().jars.some(x => x.start >= 0) && !Jg().hung.length, lidsOpen: Jg().lidsOpen, helpWanted: helpWanted(), rite: riteBroadcast(G.day) || springBroadcast(G.day) || summerBroadcast(G.day) }));
   letters();
   save();
 }
@@ -1764,6 +1765,7 @@ function gather(ob) {
 // ------------------------------------------------------------------ interaction (E)
 function near(x, y, r) { return Math.hypot(G.px - x, G.py - y) <= r; }
 function interact() {
+  { const su = summerSpot(); if (su) { su[1](); return; } }   // F-2a
   if (G.scene === 'sunset') {
     if (near(HRACK[0], HRACK[1], 1.5)) { useRack(); return; }
     if (near(HBENCH[0], HBENCH[1], 1.6)) {
@@ -1916,6 +1918,122 @@ function trySamjit() {
   return true;
 }
 function paddyOverlay() { if (!isSpring()) return null; const p = Sp(); return p.monaegiDone ? 'World/paddy_planted' : p.watered ? 'World/paddy_flooded' : null; }
+// ------------------------------------------------------------------ F-2a: summer (SummerState.cs, SummerScenes.cs)
+const SUMR = { notice: 3, dano: 5, rainFrom: 8, rainUntil: 12, rice: 13, riceSteps: 5, boknal: 18 };
+const WASH = { blame: 'blaming myself', compare: 'comparing myself to others', hurry: 'always being in a hurry' };
+const REST_LINE = { blame: "You washed the blame out of your hair, remember? So don't go blaming yourself for sitting down.", compare: "Look at the creek. It isn't racing the one in the next village.",
+  hurry: "The hurry's gone down the creek by now. Halfway to the sea. Let it go on ahead." };
+const EAVES_LINE = ['(Rain drips off the eaves in a line of little holes in the dirt.)', '(You listen. The roof, the jars, the leaves: each one has its own sound.)', '(A frog sits under the eaves too. Neither of you says anything.)',
+  "(In the city, rain meant wet socks and late trains. Here it's only rain.)", "(There's nothing to do. You keep checking. There's really nothing to do.)"];
+const PANCAKE_LINE = { theo: "Can't light the forge in this damp. ...Give me the crispy edge.", mina: 'Listen! The pancake sounds JUST like the rain!', myeong: 'No customers in this rain. I put up a sign: "Gone for pancakes."',
+  mayor: 'I came to check for leaks. ...Officially. Is there soy sauce?', rosa: 'Just us today. He used to eat three on a day like this and say he was full after one.' };
+function Su() { if (!G.story.summer) G.story.summer = { changpo: false, danoDone: false, washed: null, eavesDay: -1, pancakeDay: -1, pancakes: 0, raised: 0, riceDone: false, boknalDone: false }; return G.story.summer; }
+const isSummer = () => S().season === 2;
+const sumDay = (d = G.day) => d - (G.story.seasonStart || 1) + 1;
+const sumForcedRain = day => { if (!isSummer()) return null; const d = sumDay(day); return d >= SUMR.rainFrom && d <= SUMR.rainUntil ? true : d === SUMR.dano || d === SUMR.rice || d === SUMR.boknal ? false : null; };
+const monsoon = () => isSummer() && sumDay() >= SUMR.rainFrom && sumDay() <= SUMR.rainUntil;
+const changpoNow = () => isSummer() && !Su().changpo && !Su().danoDone && sumDay() >= SUMR.notice && sumDay() <= SUMR.dano;
+const danoNow = () => isSummer() && sumDay() === SUMR.dano && !Su().danoDone && G.hour >= 10 && G.hour < 16;
+const pancakeNow = () => monsoon() && G.hour >= 12 && G.hour < 18;
+const riceNow = () => isSummer() && sumDay() === SUMR.rice && !Su().riceDone && G.hour >= 8 && G.hour < 17;
+const boknalNow = () => isSummer() && sumDay() === SUMR.boknal && !Su().boknalDone && G.hour >= 11 && G.hour < 17;
+const eavesNow = () => isSummer() && G.raining && Su().eavesDay !== G.day;
+const rainGuest = () => { const id = monsoon() ? ['theo', 'mina', 'myeong', 'mayor', null][sumDay() - SUMR.rainFrom] : null; return id && villagerProgress(id).met ? id : null; };
+const sumAway = id => isSummer() && villagerProgress(id).met && (danoNow() || riceNow() || boknalNow() || (pancakeNow() && rainGuest() === id));
+const EAVES = [COTTAGE[0] + 1.55, COTTAGE[1] - 0.25], CHANGPO = [259.0, -0.7], TREE_AT = VANCHOR('tree', [11.6, -7.35]), CREEK_AT = VANCHOR('laundry', [9.2, -8.7]);
+const DANO_AT = [[1.6, -0.1], [-1.9, 0], [-1.0, -0.2], [-2.8, 0], [3.1, 0.45]], RICE_AT = [[-3.4, 0.1], [-2.2, 0.2], [2.2, 0.15], [3.3, 0.05], [4.4, 0.1]], CREEK_SEATS = [[1.8, -0.5], [-2.5, -0.5], [-1.7, -0.5], [2.6, -0.5], [3.5, -0.5]];
+const vSit = id => `Villagers/${id}_sit_${vStage(VILLAGERS.find(v => v.id === id))}`;
+const passTime = min => { const m = G.hour * 60 + Math.floor(G.minute) + min; if (m < 24 * 60) { G.hour = Math.floor(m / 60); G.minute = m % 60; } };
+function sitTalk(seat, name, lines, face, min, done) {
+  const stood = [G.px, G.py]; [G.px, G.py] = seat; G.sitting = true;
+  say(name, lines, face, () => { G.sitting = false; [G.px, G.py] = stood; if (min) passTime(min); done(); });
+}
+function summerMorning(newDay) {
+  if (!isSummer()) return null;
+  const p = Su(), d = sumDay(newDay); let line = null;
+  if (d > SUMR.rice && !p.riceDone) { p.riceDone = true; line = 'The neighbors stood the fallen rice back up. "Many hands," says the note on your gate.'; }
+  if (d > SUMR.boknal && !p.boknalDone) { p.boknalDone = true; line = 'Boknal went by. Someone left a jar of misugaru on your step: "Rest a little too."'; }
+  return line;
+}
+function summerBroadcast(day) {
+  if (!isSummer()) return null;
+  const d = sumDay(day), p = Su();
+  if (d === 3) return "Dano is the day after tomorrow. The sweet flag is tall by the reservoir. If you're down that way, cut an armful for the hair-washing water.";
+  if (d === 4) return 'Dano tomorrow! Under the zelkova, from late morning. Bring a towel.';
+  if (d === 5 && !p.danoDone) return 'Today is Dano. The sweet-flag water is warming under the zelkova.';
+  if (d === 7) return 'The monsoon starts tomorrow. Five days of rain, they say. Leave the fields be and stay dry.';
+  if (d === 8) return "It's the monsoon. Grandma Boksun is frying pancakes at the mill every afternoon till it stops.";
+  if (d === 13 && !p.riceDone) return "The rain's stopped! Some of the rice got knocked down. Hands to the big paddy, please.";
+  if (d === 16) return `Boknal, the dog days, is in two days (day ${(G.story.seasonStart || 1) + 17}). No work that day. That's an order.`;
+  if (d === 17) return "Boknal tomorrow. We'll put our feet in the creek by the laundry stones.";
+  if (d === 18 && !p.boknalDone) return "Boknal today! Put down whatever you're holding and come to the creek.";
+  return null;
+}
+function doDano() {
+  sfx('water', 0.7);
+  say(vName('rosa'), [Su().changpo ? "You brought sweet flag! Smell that. The whole basin's gone green." : "Come here, there's plenty. I cut some sweet flag at dawn.",
+    "Head down. Eyes shut. I've washed everybody's hair in this village at least once.", '(Warm water runs over your head. It smells like leaves after rain. Her hands are rough and careful.)',
+    "They say bad luck washes off with it. Anything you'd like to send down the creek?"], vFace('rosa'), () => choose('What will you wash away?', Object.values(WASH), i => {
+      const id = Object.keys(WASH)[i]; Su().danoDone = true; Su().washed = id; sfx('water', 0.5);
+      say('Dano', ['(The basin is tipped into the creek. A few green leaves turn once and float off.)', `You let it go: ${WASH[id]}. It might come back. You can wash it again.`, '(Mina shakes her wet hair like a puppy. Everyone gets a second bath.)'], null, () => {
+        G.log.riteNote = `Dano. Grandma Boksun washed my hair in sweet-flag water. I let go of ${WASH[id]}.`; changeHeart(4, 'Your head feels light.'); requestWave(true); });
+    }));
+}
+function sitEaves() {
+  sitTalk([EAVES[0] - 0.15, EAVES[1] + 1.0], '', ['(You sit on the edge of the porch, just out of the rain.)', EAVES_LINE[G.day % 5]], null, 40, () => { Su().eavesDay = G.day; G.log.rested = true; changeHeart(1.5, 'You listened to the rain.'); });
+}
+function eatPancake() {
+  if (Su().pancakeDay === G.day) { toast("You're full of pancake. Tomorrow, if it's still raining.", 2.5); return; }
+  const who = rainGuest() || 'rosa'; sfx('fire_whoosh', 0.3);
+  say(vName('rosa'), [Su().pancakes === 0 ? 'Rain like this, you have to fry something. Those are the rules.' : 'Here again? Good. I made the batter for you too.', '(The batter hits the iron and hisses. Outside, the rain hisses back.)'], vFace('rosa'), () =>
+    say(vName(who), [PANCAKE_LINE[who]], vFace(who), () => { Su().pancakeDay = G.day; Su().pancakes++; sfx('eat'); G.hunger = Math.min(100, G.hunger + 30); changeHeart(2, 'Pancakes on a rainy day.'); }));
+}
+function raiseRice() {
+  if (!useEnergy(2)) return; const p = Su(); p.raised++; sfx('plant');
+  toast(['You lift it by the foot and press mud around it.', 'Four stalks, one wisp of straw. Not too tight.', 'It leans. You prop it up again. It stays.'][(p.raised - 1) % 3] + `  (${p.raised}/${SUMR.riceSteps})`, 2);
+  if (p.raised >= SUMR.riceSteps) { p.riceDone = true; say(vName('mayor'), ["That's the lot. See, it wasn't broken. It was only lying down.", "Rice that's been knocked over once grows a thicker foot. Same with people, they say."], vFace('mayor'), () => {
+    G.log.riteNote = 'The rain stopped. We stood the fallen rice back up, all of us in a row.'; changeHeart(4, 'The rice is standing again.'); requestWave(false); }); }
+}
+function doBoknal() {
+  sfx('water', 0.5);
+  sitTalk([CREEK_AT[0], CREEK_AT[1] + 0.1], vName('rosa'), ["Shoes off. Feet in. ...Cold, isn't it? Good.", '(Someone hands you a bowl of misugaru with ice in it. It tastes like roasted grain and summer holidays.)',
+    '(Nobody talks for a while. A leaf goes by. Then another one.)', REST_LINE[Su().washed] || "Sitting down isn't laziness, dear. Even an ox lies down on Boknal."], vFace('rosa'), 0, () => {
+    G.thirst = 100; G.log.drank = true; sfx('gulp', 0.7);
+    ask('Boknal', 'The shade is cool and your eyes are heavy. Take a nap?', null, () => endBoknal(true), () => endBoknal(false), 'Nap', 'Just sit a while'); });
+}
+function endBoknal(nap) {
+  Su().boknalDone = true; if (nap) G.energy = maxEnergy(); passTime(nap ? 120 : 40);
+  say('Boknal', [nap ? "(You wake with a straw hat over your face. The shade has moved, and so has someone's fan, a little closer to you.)" : '(You sit until your toes are wrinkled. Nothing got done today. Nothing went wrong, either.)',
+    'Early this evening, the wind smells a little different. The hottest part is over.'], null, () => {
+    G.log.rested = true; G.log.riteNote = `Boknal. Feet in the creek, a bowl of misugaru, and ${nap ? 'a nap in the middle of the day' : 'nothing else at all'}.`; changeHeart(5, 'You rested, and nobody minded.'); requestWave(true); });
+}
+// where summer things can be used right now: [what the prompt says, what E does]
+function summerSpot() {
+  if (!isSummer()) return null;
+  if (G.scene === 'lake' && changpoNow() && near(CHANGPO[0], CHANGPO[1], 1.3)) return ['[E] Cut some sweet flag', () => { Su().changpo = true; sfx('harvest'); toast('You cut an armful of sweet flag. Your hands smell green.', 3.5); }];
+  if (G.scene === 'farm' && eavesNow() && near(EAVES[0], EAVES[1], 0.8)) return ['[E] Sit and listen to the rain', sitEaves];
+  if (G.scene === 'farm' && riceNow() && near(PLANT_AT[0], PLANT_AT[1], 1.3)) return [`[E] Stand the fallen rice up (${Su().raised}/${SUMR.riceSteps})`, raiseRice];
+  if (G.scene === 'market' && pancakeNow() && near(POT_AT[0], POT_AT[1] + 0.2, 1.4)) return ['[E] Have some pancake', eatPancake];
+  if (G.scene === 'market' && !roomAt(G.px, G.py) && danoNow() && near(TREE_AT[0], TREE_AT[1], 1.3)) return ['[E] Wash your hair in sweet-flag water', doDano];
+  if (G.scene === 'market' && !roomAt(G.px, G.py) && boknalNow() && near(CREEK_AT[0], CREEK_AT[1], 1.2)) return ['[E] Put your feet in the creek', doBoknal];
+  return null;
+}
+function summerDraws(c, draws) {
+  if (!isSummer()) return;
+  const crowd = (at, offs, face) => SPRING_CROWD.forEach((id, i) => { if (villagerProgress(id).met) draws.push([at[1] + offs[i][1], () => sprite(c, face(id), at[0] + offs[i][0], at[1] + offs[i][1] + 0.45)]); });
+  if (G.scene === 'lake' && changpoNow()) draws.push([CHANGPO[1], () => sprite(c, 'World/changpo', CHANGPO[0], CHANGPO[1], 1, 'bottom')]);
+  if (G.scene === 'farm' && riceNow()) {
+    for (let i = 0; i < SUMR.riceSteps; i++) draws.push([-996, () => sprite(c, i < Su().raised ? 'World/rice_up' : 'World/rice_down', PLANT_AT[0] - 1.6 + i * 0.8, PLANT_AT[1] - 1.2, 1, 'bottom')]);
+    crowd(PLANT_AT, RICE_AT, vFace);
+  }
+  if (G.scene !== 'market') return;
+  if (pancakeNow()) {
+    draws.push([POT_AT[1], () => sprite(c, 'World/pancake_griddle', POT_AT[0], POT_AT[1], 1, 'bottom')]);
+    const g = rainGuest(); if (g) draws.push([POT_AT[1] + 0.15, () => sprite(c, vFace(g), POT_AT[0] - 1.2, POT_AT[1] + 0.6)]);
+  }
+  if (danoNow()) { draws.push([TREE_AT[1] - 0.4, () => sprite(c, 'World/dano_basin', TREE_AT[0] + 0.5, TREE_AT[1] - 0.4, 1, 'bottom')]); crowd(TREE_AT, DANO_AT, id => id === 'mayor' ? vSit(id) : vFace(id)); }
+  if (boknalNow()) { draws.push([CREEK_AT[1] + 0.4, () => sprite(c, 'World/boknal_tray', CREEK_AT[0] + 0.9, CREEK_AT[1] + 0.4, 1, 'bottom')]); crowd(CREEK_AT, CREEK_SEATS, vSit); }
+}
 // ------------------------------------------------------------------ W-1: the village tap beside the hall
 const TAP = [4.6, -1.0];
 function useTap() {
@@ -2086,7 +2204,7 @@ function drawPanel() {
     drawRich('[C] or [Esc] Close', x + w - 24, y + h - 40, 18, 400, 'right', '#c8c0b0');
   } else if (panel.kind === 'journal') {
     const s = S(); const sp = s.spirit; const L = [];
-    L.push(`[#ffd84a]Journal[/]   Day ${G.day}   [${SEASON_COLOR[s.season]}]${SEASONS[s.season]}[/]` + (s.season === 0 ? `  (spring comes after Jeongwol Daeboreum${Rt().boreumDay > 0 ? ' (day ' + Rt().boreumDay + ')' : ''})` : s.season < 3 ? `  (${SEASONS[s.season + 1]} in about ${Math.max(0, PACE.days[s.season] - seasonDays())} day(s))` : '  (the last season of the year)'));
+    L.push(`[#ffd84a]Journal[/]   Day ${G.day}   [${SEASON_COLOR[s.season]}]${SEASONS[s.season]}[/]` + (s.season === 0 ? `  (spring comes after Jeongwol Daeboreum${Rt().boreumDay > 0 ? ' (day ' + Rt().boreumDay + ')' : ''})` : s.season === 2 ? `  (autumn comes after Boknal (day ${(G.story.seasonStart || 1) + 17}))` : s.season < 3 ? `  (${SEASONS[s.season + 1]} in about ${Math.max(0, PACE.days[s.season] - seasonDays())} day(s))` : '  (the last season of the year)'));
     L.push(`[#ff8fb1]Heart[/] ${Math.round(G.heart)}/100   Gold ${G.gold}   Album ${s.photos.length}/24`);
     L.push(''); L.push('[#ffd84a]Villagers[/]');
     VILLAGERS.forEach(v => { const p = villagerProgress(v.id), n = v.chapters.length, d = Math.min(p.wish, n); L.push(`${v.name}  [${'#'.repeat(d)}${'-'.repeat(n - d)}]  ` + (!p.met ? '[#a0a0a0]not met yet[/]' : vRestored(v) ? '[#9dff9d]colors restored[/]' : ((vNext(v).sn || 0) > S().season ? `more in ${SEASONS[vNext(v).sn]}` : 'Next: ' + vNext(v).hint + (vReady(v) ? '' : ' (give it a day or two)')))); });
@@ -2384,7 +2502,7 @@ function sndInit() {
     SND.master = SND.ctx.createGain(); SND.master.connect(SND.ctx.destination);
     SND.mus = SND.ctx.createGain(); SND.mus.gain.value = 0.7; SND.mus.connect(SND.master);
     SND.fx = SND.ctx.createGain(); SND.fx.gain.value = 0.8; SND.fx.connect(SND.master);
-    for (const a of ['amb_wind_winter', 'amb_night', 'amb_fire', 'amb_frogs', 'amb_creek']) sndLoop(a).then(n => { SND.amb[a] = n; });
+    for (const a of ['amb_wind_winter', 'amb_night', 'amb_fire', 'amb_frogs', 'amb_creek', 'amb_rain', 'amb_cicada']) sndLoop(a).then(n => { SND.amb[a] = n; });
   } catch (e) { SND.ctx = null; }
 }
 function sndBuf(name) {
@@ -2449,9 +2567,10 @@ function soundTick(dt) {
   if (!quiet && outdoors && G.scene === 'farm') {
     for (const l of nightLights()) if (l.flicker) { const r = l.r * 2.2, d = Math.hypot(G.px - l.x, G.py - l.y); fire = Math.max(fire, Math.max(0, 1 - d / r) * 0.7); }
   }
-  const frogsV = quiet || !(isSpring() && Sp().watered) || !(h >= 19.5 || h < 4) ? 0 : outdoors ? 0.5 : indoors ? 0.12 : 0;   // F-1
+  const frogsV = quiet || !((isSpring() && Sp().watered) || isSummer()) || !(h >= 19.5 || h < 4) ? 0 : outdoors ? 0.5 : indoors ? 0.12 : 0;   // F-1
   const cd = Math.max(0, Math.abs(G.py + 9.5) - 0.5), creekV = quiet || !outdoors || G.scene !== 'market' ? 0 : Math.max(0, 1 - cd / 6) * 0.55 * (winter ? 0.2 : 1);   // V-1
-  for (const [k, v] of [['amb_wind_winter', wind], ['amb_night', nightV], ['amb_fire', fire], ['amb_frogs', frogsV], ['amb_creek', creekV]]) if (SND.amb[k]) SND.amb[k].g.gain.setTargetAtTime(v, t0, 1.2);
+  const rainV = quiet || !G.raining ? 0 : outdoors ? 0.5 : indoors ? 0.2 : 0, cicadaV = quiet || G.raining || !isSummer() || sumDay() <= SUMR.rainUntil || h < 8 || h >= 18.5 ? 0 : outdoors ? 0.32 : indoors ? 0.08 : 0;   // F-2a
+  for (const [k, v] of [['amb_wind_winter', wind], ['amb_night', nightV], ['amb_fire', fire], ['amb_frogs', frogsV], ['amb_creek', creekV], ['amb_rain', rainV], ['amb_cicada', cicadaV]]) if (SND.amb[k]) SND.amb[k].g.gain.setTargetAtTime(v, t0, 1.2);
   if (quiet) return;
   if (G.day !== SND.roosterDay && hour >= 6.05 && hour < 7) { SND.roosterDay = G.day; sfx('rooster', indoors ? 0.5 : 0.85, 0.03); }
   SND.next -= dt;
@@ -2679,6 +2798,7 @@ function renderWorld() {
       if (j.lidsOpen) draws.push([-998, () => sprite(c, 'World/jangdok_open', JANGDOK[0], JANGDOK[1], 1, 'bottom')]); }
     if (starVineOpen()) draws.push([LADDER[1] - 1.1, () => sprite(c, 'World/star_ladder', LADDER[0], LADDER[1])]);
   }
+  summerDraws(c, draws);   // F-2a
   if (G.scene === 'lake') {
     for (const [x, y, item] of Lk().forage) draws.push([y + 0.3, () => sprite(c, 'World/' + item.toLowerCase().replace(/ /g, '_') + '_ground', x + 0.5, y + 0.4)]);
   }
@@ -2859,6 +2979,7 @@ function renderUI() {
   }
 }
 function promptText() {
+  { const su = summerSpot(); if (su) return su[0]; }   // F-2a
   if (G.scene === 'farm') {
     { const rp = ritePrompt(); if (rp && !VILLAGERS.some(v => v.scene === G.scene && near(...vPos(v), 1.0))) return rp;
       const v = VILLAGERS.find(v => v.scene === G.scene && near(...vPos(v), 1.0)); if (v) return sittingOut(v) && S().masilDay !== G.day ? `[E] Sit with ${v.name} (masil)` : `[E] Talk to ${v.name}`;
@@ -2974,9 +3095,20 @@ $('t-ending').onclick = () => {
   if (G.heart < 95) changeHeart(95 - G.heart, 'Preview tool');
   toast('Preview: every villager has their colors back. Go home: the ending starts there.', 5); uiCanvas.focus();
 };
+$('t-summer').onclick = () => {   // F-2a: jump to the next summer rite and stand beside it
+  if (G.dead) return;
+  if (S().season !== 2) { S().season = 2; S().highest = Math.max(S().highest, 2); G.story.seasonStart = G.day; G.story.summer = null; G.heart = Math.max(G.heart, THRESH[2]); }
+  forestCheckOpen(); lakeCheckOpen(); VILLAGERS.forEach(v => { villagerProgress(v.id).met = true; }); screen = null; panel = null;
+  const next = [3, 5, 8, 13, 18].find(d => d > sumDay()) || 0;
+  if (!next) { toast('Preview: that was the last summer rite. Go to bed: autumn comes in the morning.', 4); uiCanvas.focus(); return; }
+  while (sumDay() < next) endDay(false);
+  announce = null; dialogue = null; G.minute = 0; G.hunger = Math.max(G.hunger, 60); G.thirst = Math.max(G.thirst, 60);
+  const [sc, x, y, h] = { 3: ['lake', 258.4, -0.9, 10], 5: ['market', 11.5, -7.6, 11], 8: ['market', POT_AT[0] + 0.2, POT_AT[1] - 0.5, 13], 13: ['farm', PLANT_AT[0], PLANT_AT[1], 9], 18: ['market', CREEK_AT[0], CREEK_AT[1], 13] }[next];
+  go(sc, x, y); G.hour = h; uiCanvas.focus();
+};
 $('t-lake').onclick = () => {
   if (G.heart < 60) changeHeart(60 - G.heart, 'Preview tool');
-  if (S().season < 2) { S().season = 2; S().highest = Math.max(S().highest, 2); }
+  if (S().season < 2) { S().season = 2; S().highest = Math.max(S().highest, 2); G.story.seasonStart = G.day; }
   forestCheckOpen(); lakeCheckOpen(); if (!has('Fishing Rod')) add('Fishing Rod'); add('Minnow', 4); add('Carp', 3);
   toast('Preview: summer, the lake is open. +Fishing Rod, 4 Minnow, 3 Carp. The lake path is at the south-east of the farm.', 5); uiCanvas.focus();
 };
