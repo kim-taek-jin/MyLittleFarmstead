@@ -26,6 +26,7 @@
     <Compile Include="../.build/src/SummerState.cs" />
     <Compile Include="../.build/src/AutumnState.cs" />
     <Compile Include="../.build/src/RiteState.cs" />
+    <Compile Include="../.build/src/EndingState.cs" />
     <Compile Include="../.build/src/SoundRules.cs" />
     <Compile Include="../.build/src/VillageRumor.cs" />
     <Compile Include="../.build/src/VillageBroadcast.cs" />

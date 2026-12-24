@@ -69,6 +69,14 @@ public class DevKeys : MonoBehaviour
         else if (Input.GetKeyDown(KeyCode.F6)) Teleport();
         else if (Input.GetKeyDown(KeyCode.F7))
         {
+            if (data.story.ending.partyDay >= 0 && !data.story.ending.partyDone)      // F-4a: 한 번 더 누르면 집들이 저녁으로
+            {
+                while (data.Today < data.story.ending.partyDay) data.DevEndDay();
+                GameTimeManager t = GameTimeManager.instance;
+                if (t != null) t.SetTime(t.day, Ending.PartyFrom, 0f);
+                HUD.Toast("[DEV] Housewarming tonight. Go home.", 4f);
+                return;
+            }
             foreach (VillagerDef v in VillagerDB.All) { VillagerProgress p = data.story.Get(v.id); p.met = true; p.wishIndex = v.chapters.Length; }
             data.story.autumn.gimjangDone = true;                              // F-3a: 엔딩은 김장 뒤에
             data.heart = Mathf.Max(data.heart, 95f);

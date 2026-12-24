@@ -45,6 +45,7 @@ public class StoryState
     public SpringState spring = new SpringState();   // F-1: 논물, 모판, 삼짇날, 모내기
     public AutumnState autumn = new AutumnState();   // F-3a: 성묘 길, 송편, 추석, 벼 베기, 김장
     public SummerState summer = new SummerState();   // F-2a: 단오, 장마, 복날
+    public EndingState ending = new EndingState();   // F-4a: 답장, 한 해가 두고 간 것, 집들이
     public int masilDay = -1;
     public int sikhyeDay = -1;                    // W-1: 복순 할머니 식혜를 받은 날 (하루 한 번)
     public int saechamCount, masilCount;          // 데모 끝 "올겨울의 나"에 (K-5)        // 마지막으로 마실 간 날 (하룻저녁에 한 집, K-3)

@@ -55,11 +55,10 @@ public static class StoryEvents
         }
     }
 
-    // ---- 엔딩 A: "마지막 색은 나" ----
-    // 주민 3명 모두 색을 되찾고 마음 90 이상이면, 집에서 아침을 맞을 때 엔딩이 시작됩니다.
-    // 그때까지 내 집(오두막 밖, 집 안)만 회색으로 남아 있다가, 도시 편지에 답장을 쓰면 색이 돌아옵니다.
+    // ---- 엔딩 A: "마지막 색은 나" (F-4a: 규칙은 Ending, 장면은 EndingScenes) ----
+    // 김장까지 마친 뒤 집에 돌아오면 도시에서 온 편지가 와 있습니다. 그때까지 내 집(오두막 밖, 집 안)만 회색.
     public static bool EndingSeen => Data != null && Data.story.IsUnlocked("ending_seen");
-    public static bool EndingReady => Data != null && !EndingSeen && Data.story.AllVillagersRestored && Data.heart >= 90f && Autumn.YearDone(Data.story);   // F-3a: 엔딩은 김장까지 마친 뒤에
+    public static bool EndingReady => Data != null && Data.TimeManager != null && Ending.LetterReady(Data.story, Data.Today);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void InitEnding()
@@ -74,46 +73,7 @@ public static class StoryEvents
         {
             if (Object.FindFirstObjectByType<EndingRunner>() == null) new GameObject("Ending").AddComponent<EndingRunner>();
         }
-        else if (Data.story.Unlock("ending_hint"))
-        {
-            HUD.Toast(Loc.T("Something feels different at home... Maybe it's time to go back.", "집에 뭔가 달라진 느낌이에요... 돌아가 볼 때인가 봐요."), 5f);
-        }
-    }
-
-    public static void StartHomeEnding()
-    {
-        if (!EndingReady) return;
-        HUD.Say("", new[]
-        {
-            Loc.T("Morning light slips through the window. On the table: one more letter from the city.", "아침 햇살이 창으로 스며들어요. 상 위에 도시에서 온 편지가 하나 더 놓여 있어요."),
-            Loc.T("\"Your old desk is still empty. Come back. We'll pay double.\"", "\"네 자리 아직 비어 있어. 돌아와. 두 배 줄게.\""),
-            Loc.T("You look around the little house. Everything outside has its colors back. Only these walls are still gray.", "작은 집을 둘러봐요. 바깥은 모두 색을 되찾았는데, 이 벽들만 아직 회색이에요."),
-        }, null, () =>
-        {
-            HUD.Ask(Loc.T("A letter from the city", "도시에서 온 편지"), Loc.T("Write back?", "답장을 쓸까요?"), null, StayForGood,
-                () => HUD.Toast(Loc.T("You fold the letter away. Maybe tomorrow.", "편지를 접어 두었어요. 내일 쓸까 봐요."), 3f),
-                Loc.T("\"I'm staying. This is home now.\"", "\"저 여기 남을게요. 이제 여기가 집이에요.\""), Loc.T("Not yet", "아직"));
-        });
-    }
-
-    static void StayForGood()
-    {
-        StoryState story = Data.story;
-        story.Unlock("ending_seen");
-        story.Unlock("chose_village");
-        PixelArtWorld.RefreshSeasonal();          // 집 안이 컬러로
-        Data.ChangeHeart(5f, null);
-        HUD.Announce(
-            Loc.T("<size=46><color=#ffb6d0>The last color was yours</color></size>\n\n" +
-                  "The paper window fills with light. The quilt blushes red. The mother-of-pearl shimmers.\n" +
-                  "The gray was never the city's. It was yours, and now it's gone.\n\n" +
-                  "<size=24><color=#ff8fb1>Thank you for playing.</color>  Life in the village goes on.</size>",
-                  "<size=46><color=#ffb6d0>마지막 색은 나였어요</color></size>\n\n" +
-                  "창호지에 볕이 들고, 이불이 발그레해지고, 자개장이 반짝여요.\n" +
-                  "잿빛은 도시의 것이 아니었어요. 내 것이었고, 이제 사라졌어요.\n\n" +
-                  "<size=24><color=#ff8fb1>플레이해 주셔서 고마워요.</color>  마을의 삶은 계속돼요.</size>"),
-            20f);
-        Data.SaveGame();
+        else if (Data.story.Unlock("ending_hint")) HUD.Toast(Loc.T("Hangyeol says there's a letter waiting for you at home.", "한결이 그러는데, 집에 편지가 와 있대요."), 5f);
     }
 
     // J키: 생활 일지
@@ -125,7 +85,7 @@ public static class StoryEvents
         int day = Data.TimeManager != null ? Data.TimeManager.day : 1;
         sb.Append("<size=40>" + Loc.T("Journal", "생활 일지") + "</size>   <size=24>" + Loc.T($"Day {day}", $"{day}일째") + "</size>\n\n");
         Season season = Data.CurrentSeason;
-        string nextLine = SeasonPacing.NextText(season, story, day);   // F-0: 다음 계절은 절기를 지나야
+        string nextLine = Ending.NextText(story, day) ?? SeasonPacing.NextText(season, story, day);   // F-0: 다음 계절은 절기를 지나야
         sb.Append("<color=#ff8fb1>" + Loc.T("Heart", "마음") + $"</color> {Data.heart:0}/{Data.maxHeart:0}    " + Loc.T("Gold", "골드") + $" {Data.gold}    " +
                   $"<color={SeasonSystem.Color(season)}>{SeasonSystem.Name(season)}</color>" +
                   " <size=22>(" + nextLine + ")</size>" +
@@ -203,7 +163,7 @@ public class EndingRunner : MonoBehaviour
         wait -= Time.deltaTime;
         if (wait > 0f) return;
         enabled = false;
-        StoryEvents.StartHomeEnding();
+        EndingScenes.ReadLetter();
         Destroy(gameObject);
     }
 }

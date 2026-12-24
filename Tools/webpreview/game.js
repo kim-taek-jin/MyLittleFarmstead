@@ -1795,16 +1795,155 @@ function panoramaLayers() {
   const mark = (ok, n) => ok ? `[#ffd84a]${n}[/]` : `[#8a8a92]${n}[/]`;
   return [L, [mark(farm, 'The old field'), mark(forest, 'The forest'), mark(lake, 'The lake'), mark(village, 'The village'), mark(orchard, 'The orchard'), mark(home, 'Home')].join('   ')];
 }
-// ending A: the last color is yours. When every villager has their colors back and Heart is 90+, the ending starts at home.
-const endingReady = () => !unlocked('ending_seen') && allVillagers() && G.heart >= 90 && !!Au().gimjangDone;   // F-3a: only after kimjang
+// F-4a: the ending at home and the housewarming (EndingState.cs, EndingScenes.cs, Credits.cs)
+const ET = {
+  letter1: "Morning light slips through the window. On the desk: one more letter from the city. The handwriting is your old team lead's.",
+  letter2: "\"I knew you were having a hard time back then, and I pretended not to see it. I'm sorry. I should have said so first.\"",
+  letter3: "\"Your desk is still empty. I'm not telling you to come back. I just wanted to know how you are. Are you eating?\"",
+  letter4: "You read it twice. Your stomach doesn't drop the way it used to. You take out a pen.",
+  ask: "What will you write back?",
+  opt_stay: "I'm staying here.",
+  opt_visit: "I'll come up now and then.",
+  opt_unsure: "I don't know yet.",
+  rep_stay: "\"I'm staying here. Please give my desk to someone who needs it. I'm eating well. Don't skip your meals either.\"",
+  rep_visit: "\"I'll come up now and then. Two days a month, for work that doesn't mind being done slowly. My home is here.\"",
+  rep_unsure: "\"I don't know yet. I'll think about it again in spring. It's strange, but writing 'I don't know' doesn't scare me at all.\"",
+  sealed: "You seal the envelope and look up. There are things in this room you never noticed arriving. When did they all get here?",
+  look: "Five things a year left behind. [E] Look at each of them",
+  crock_name: "A small crock",
+  prints_name: "Photographs on a string",
+  balsam_name: "A jar of seeds",
+  chilies_name: "A rope of chilies",
+  rice_name: "A sack of rice",
+  crock_yes: "The first doenjang you made yourself. You were so sure it had gone wrong that you called Grandma Boksun over at night. \"That's not rot, dear. That's how it lives.\"",
+  crock_no: "Doenjang from Grandma Boksun. \"Eat this until you make your own.\" She never said when that had to be.",
+  prints_yes: "In the first ones there's a carrot, a bowl, a bed. Further along the string there are people. You don't remember when that changed.",
+  prints_no: "The neighbors gave you these, one at a time. You look for yourself in the pictures and find a place left open at the edge of every one.",
+  balsam_yes: "Balsam seeds, and the thread from that night. The color on your nails is down to a thin moon now. Until the first snow: \"{0}\".",
+  balsam_no: "Balsam seeds from Mina, and a roll of red thread. \"Next summer. You promised.\" You don't remember promising. You will, though.",
+  chilies_yes: "Three days of sun on your own mat. And one shower, and somebody running past your gate to save them.",
+  chilies_no: "Somebody hung these here while you were out. Nobody will say who. They're all looking at Mr. Dongsu.",
+  rice_yes: "Rice from the big paddy. With the seedlings you planted one more thing that day: \"{0}\". It took all year, and it came up slowly.",
+  rice_no: "Your share of the big paddy. \"I didn't do anything,\" you said, and the village head wrote your name on the sack anyway.",
+  left: "The color comes back around it. ({0}/5)",
+  done: "[#ffb6d0]The last color was yours[/]\n\nThe paper window fills with light. The quilt blushes red. The mother-of-pearl shimmers.\nNobody painted these walls. You lived here for a year, that's all.\n\nThere will be gray days again. But now you know where to sit down.",
+  hint_home: "Hangyeol says there's a letter waiting for you at home.",
+  heart_done: "You're home.",
+  cast_first: "Good news from Hangyeol: the house by the field has its color back. That calls for a housewarming! Tonight from five. Nobody bring anything fancy. Mrs. Myeongsuk, that means you.",
+  cast_again: "The housewarming at the house by the field is still on. Tonight from five. The table isn't going anywhere.",
+  j_letter: "A letter is waiting at home",
+  j_look: "At home: look at what the year left ({0}/5)",
+  j_party: "Housewarming at home, from five in the evening",
+  party_hint: "Everyone is already sitting down. [E] Sit with them",
+  p_mayor: "There's the owner of the house! Here. Toilet paper! So your life unrolls smoothly. That's how it's done!",
+  p_myeong: "Laundry soap, so your luck bubbles over. ...What? Yes, it's from my shop. Of course it's from my shop. Where else would I buy it?",
+  p_theo: "(He puts up a shelf. It fits the wall to the millimeter.) ...When did I measure it? A while ago. I was passing by.",
+  p_mina: "I drew us! That's Grandma, that's me, that's Uncle. And this one's you. I ran out of paper so you're holding my hand.",
+  p_hangyeol: "In my delivery book this house has always said \"empty\". I crossed it out this morning and wrote your name. I practiced first, so the writing's nice.",
+  p_rosa: "You own one table for one person, so I brought mine. (The village head, who carried it, says nothing.) Sit, sit. It's getting cold.",
+  r_stay: "So you're staying. (He's quiet for a bit, which is rare.) Good. I already put you on the snow-shoveling list. For three winters.",
+  r_visit: "Two days a month? Then tell me the day before and I'll pack you something for the train. And bring back city bread. That's the fare.",
+  r_unsure: "Not knowing is fine. I've lived here seventy years and I still don't know. You eat, you sleep, and one day you notice you've stayed.",
+  toast_ask: "Everyone looks at you. They want you to say something.",
+  t_thanks: "Thank you for coming.",
+  t_more: "There's more rice. Eat up.",
+  t_none: "(Nothing comes out.)",
+  ta_thanks: "Thank you for having us, dear. It's been a long time since there was a light in this house. We could see it from the lane.",
+  ta_more: "Listen to that! \"Eat up,\" they say! (She laughs until she has to wipe her eyes.) That's my line. You've been here too long.",
+  ta_none: "(Nobody hurries you. Somebody puts a piece of pancake on your rice. Then somebody else does.) That's all right. Eat first.",
+  p_photo: "(Hangyeol props a phone against the stew pot and runs back. Three, two...) \"Wait, my eyes were closed!\" \"They're always closed.\" \"One more!\"",
+  note: "Housewarming. Seven people around one table. When they left, the room stayed warm for a long time.",
+  again: "Look through the year again?",
+  yes: "Look",
+  no: "Not now",
+  c_winter: "Winter",
+  cw_yes: "You got off the last bus with one bag.\nTo the moon house you tied: \"{0}\".",
+  cw_no: "You got off the last bus with one bag.\nSomeone had already lit the floor.",
+  c_spring: "Spring",
+  cs_yes: "You planted a paddy, one handful at a time.\nAnd in yourself: \"{0}\".",
+  cs_no: "The neighbors planted the paddy, one handful at a time.\nYou learned the way to the back hill.",
+  c_summer: "Summer",
+  cu: "It rained for days, and nobody asked you to hurry.\nYou put your feet in the creek.",
+  c_autumn: "Autumn",
+  ca: "What everyone planted, everyone cut.\nThere is a letter in the ground, next to the kimchi.",
+  e_rosa: "The mill starts at six. She says good morning to the old machine first.",
+  e_theo: "The forge is lit three days a week. On Sundays the phone rings, and he picks up on the first ring.",
+  e_mina: "She is teaching the dokkaebi fire to read. It is not going well.",
+  e_myeong: "Happy Mart is closed on some Wednesdays. The sign says why, every time, with a drawing of a wave.",
+  e_mayor: "He rings the bell at five. Some days he is the first to stop working.",
+  e_hangyeol: "No longer gets lost. Takes the long way anyway.",
+  c_me: "And you",
+  m_stay: "You're on the snow-shoveling list for three winters.",
+  m_visit: "Two days a month you take the train. You always come back with bread.",
+  m_unsure: "You still don't know. You bought a second pair of rubber boots, though.",
+  c_made: "My Little Farmstead",
+  c_fonts: "Fonts: Galmuri11, Pixelify Sans (SIL Open Font License 1.1)\nMade with Unity",
+  c_maker: "Made by {0}",
+  c_end: "Thank you for playing",
+  c_end2: "Life in the village goes on.\nTomorrow morning there will be a broadcast again.",
+  c_next: "[E] / Space / click: next",
+};
+const et = (k, a) => ET[k].replace('{0}', a);
+const En = () => { if (!S().ending) S().ending = { reply: null, kept: [], partyDay: -1, partyDone: false }; return S().ending; };
+const THINGS = ['crock', 'prints', 'balsam', 'chilies', 'rice'], hpx = (x, y) => [(x - 144) / 32, (81 - y) / 32];
+const THING_AT = [hpx(59, 56), hpx(112, 44), hpx(145, 44), hpx(177, 44), hpx(242, 58)], MY_SEAT = hpx(150, 112), TABLE_AT = hpx(150, 108);
+const HOME_SEATS = { rosa: [121, 75], myeong: [140, 73], mayor: [160, 73], hangyeol: [179, 75], theo: [100, 90], mina: [201, 91] };
+const endingReady = () => !unlocked('ending_seen') && !En().reply && !!Au().gimjangDone && (allVillagers() || sumDay() >= 25);
+const lookingHome = () => !!En().reply && En().kept.length < 5;
+const partyNow = () => En().partyDay >= 0 && !En().partyDone && G.day >= En().partyDay && G.hour >= 17 && G.hour < 22;
 function startHomeEnding() {
-  say('', ['Morning light slips through the window. On the table: one more letter from the city.',
-    '"Your old desk is still empty. Come back. We\'ll pay double."',
-    'You look around the little house. Everything outside has its colors back. Only these walls are still gray.'], null, () =>
-    ask('A letter from the city', 'Write back?', null, () => {
-      unlock('ending_seen'); unlock('chose_village'); changeHeart(5);
-      showAnnounce('[#ffb6d0]The last color was yours[/]\n\nThe walls warm up. The curtains blush. The kettle shines.\nThe gray was never the city\'s. It was yours, and now it\'s gone.\n\n[#ff8fb1]Thank you for playing.[/]  Life in the village goes on.', 20); save();
-    }, () => toast('You fold the letter away. Maybe tomorrow.'), '"I\'m staying. This is home now."', 'Not yet'));
+  say('', [ET.letter1, ET.letter2, ET.letter3, ET.letter4], null, () => choose(ET.ask, [ET.opt_stay, ET.opt_visit, ET.opt_unsure], i => {
+    const id = ['stay', 'visit', 'unsure'][i]; En().reply = id; if (id === 'stay') unlock('chose_village'); sfx('page', 0.8);
+    say('', [ET['rep_' + id], ET.sealed], null, () => { toast(ET.look, 5); save(); });
+  }));
+}
+function thingLine(id) {
+  const yes = { crock: (Jg().madeD || 0) > 0, prints: S().photos.length >= 12, balsam: !!Su().dyeWish, chilies: !!Au().matUsed, rice: !!Sp().hope }[id];
+  return et(id + (yes ? '_yes' : '_no'), id === 'balsam' ? DYE_WISH[Su().dyeWish] : HOPES[Sp().hope]);
+}
+function lookAt(id) {
+  const e = En(), first = !e.kept.includes(id); if (first) e.kept.push(id); const all = first && e.kept.length === 5;
+  if (all) e.partyDay = G.day + 1; if (first) { sfx('harvest'); requestWave(all); }
+  say(ET[id + '_name'], [thingLine(id)], null, () => {
+    if (id === 'prints' && e.partyDone) { ask(ET.prints_name, ET.again, null, showCredits, null, ET.yes, ET.no); return; }
+    if (!first) return; if (!all) { toast(et('left', e.kept.length), 2.5); return; }
+    unlock('ending_seen'); changeHeart(5, ET.heart_done); showAnnounce(ET.done, 20); save();
+  });
+}
+function homeSpot() {   // [text, use] at home
+  if (partyNow() && near(MY_SEAT[0], MY_SEAT[1], 1.5)) return [ET.party_hint, party];
+  if (!En().reply) return null; let b = -1, bd = 0.75;
+  THING_AT.forEach(([x, y], i) => { const d = Math.hypot(G.px - x, G.py - y); if (d < bd) { bd = d; b = i; } });
+  return b < 0 ? null : ['[E] ' + ET[THINGS[b] + '_name'], () => lookAt(THINGS[b])];
+}
+function party() {
+  const e = En(); [G.px, G.py] = MY_SEAT; G.sitting = true; const w = { stay: 'mayor', visit: 'myeong', unsure: 'rosa' }[e.reply];
+  talkChain([...['rosa', 'mayor', 'myeong', 'theo', 'mina', 'hangyeol'].map(id => [vName(id), [ET['p_' + id]], vFace(id)]), [vName(w), [ET['r_' + e.reply]], vFace(w)]], () =>
+    choose(ET.toast_ask, [ET.t_thanks, ET.t_more, ET.t_none], i => { e.toast = ['thanks', 'more', 'none'][i];
+      talkChain([[vName('rosa'), [ET['ta_' + e.toast]], vFace('rosa')], ['', [ET.p_photo], null]], () => {
+        G.sitting = false; [G.px, G.py] = hpx(150, 122); e.partyDone = true; passTime(120); G.hunger = 100; G.log.meals = (G.log.meals || 0) + 1; G.log.riteNote = ET.note; changeHeart(5); save(); showCredits(); }); }));
+}
+function showCredits() {
+  const w = Rt().wish, h = Sp().hope, n = vName;
+  panel = { kind: 'credits', page: 0, left: 7, pages: [['World/bg_farmmap_winter', ET.c_winter, w ? et('cw_yes', WISH[w][0]) : ET.cw_no], ['World/bg_farmmap_spring', ET.c_spring, h ? et('cs_yes', HOPES[h]) : ET.cs_no],
+    ['Photos/u_boknal', ET.c_summer, ET.cu], ['Photos/a_rice', ET.c_autumn, ET.ca], ['Photos/a_grave', n('rosa'), ET.e_rosa], ['Photos/a_tteok', n('theo'), ET.e_theo], ['Photos/u_bongsunga', n('mina'), ET.e_mina],
+    ['Photos/u_pancake', n('myeong'), ET.e_myeong], ['Photos/a_shower', n('mayor'), ET.e_mayor], ['Photos/u_mail', n('hangyeol'), ET.e_hangyeol], ['Photos/a_moon', ET.c_me, ET['m_' + En().reply]],
+    [null, ET.c_made, ET.c_fonts.split('\n')[0]], ['Photos/e_party', ET.c_end, ET.c_end2]] };
+}
+function creditsNext() { if (panel.page >= panel.pages.length - 1) panel = null; else { panel.page++; panel.left = 7; sfx('page', 0.6); } }
+function drawCredits() {
+  ctx.fillStyle = '#0d0a0a'; ctx.fillRect(0, 0, CW, CH); ctx.imageSmoothingEnabled = false;
+  const [pic, t, b] = panel.pages[panel.page], im = pic && IMG[pic];
+  if (im) { const k = Math.min(816 / im.width, 516 / im.height); ctx.drawImage(im, CW / 2 - im.width * k / 2, 20 + (516 - im.height * k) / 2, im.width * k, im.height * k); }
+  const y = im ? 552 : 280; drawRich(`[#ffd84a]${t}[/]`, CW / 2, y, 28, 900, 'center'); drawRich(b, CW / 2, y + 46, 19, 1100, 'center');
+  drawRich(ET.c_next, CW - 130, CH - 26, 13, 260, 'center', '#c8c0b0'); hit(0, 0, CW, CH, creditsNext);
+}
+function homeDraws(c, draws) {
+  const full = (k, z) => draws.push([z, () => sprite(c, 'World/' + k, 0, 0)]);
+  if (lookingHome()) full('home_keep_gray', 99); THINGS.forEach((t, i) => { if (En().kept.includes(t)) full('home_c_' + i, 98); }); if (En().partyDone) full('home_gifts', 97);
+  if (!partyNow()) return;
+  draws.push([TABLE_AT[1] + 0.3, () => sprite(c, 'World/home_table', TABLE_AT[0], TABLE_AT[1], 1, 'bottom')]);
+  for (const id in HOME_SEATS) { if (!villagerProgress(id).met) continue; const [x, y] = hpx(...HOME_SEATS[id]); draws.push([y > 0 ? 5 : TABLE_AT[1] + 0.2, () => sprite(c, vSit(id), x, y)]); }
 }
 
 // ------------------------------------------------------------------ spirit
@@ -2237,7 +2376,7 @@ function endDay(passedOut) {
                (notes.length ? `\n\n[#c8c0b0]${notes.join('\n')}[/]` : '') + todayPreview(after), 10);
   queueBroadcast(broadcastLines({ day: G.day, before: seasonBefore, after, raining: G.raining, snowing: G.snowing,
     forestOpened: !wasOpen[0] && F().open, lakeOpened: !wasOpen[1] && Lk().open, hillOpened: !wasOpen[2] && Hl().open,
-    mejuSeason: after === 0 && !Jg().jars.some(x => x.start >= 0) && !Jg().hung.length, lidsOpen: Jg().lidsOpen, helpWanted: helpWanted(), rite: riteBroadcast(G.day) || springBroadcast(G.day) || summerBroadcast(G.day) || autumnBroadcast(G.day) || (shopClosed() ? 'Happy Mart is closed today. The owner has gone to the sea. I repeat: to the sea!' : null) }));
+    mejuSeason: after === 0 && !Jg().jars.some(x => x.start >= 0) && !Jg().hung.length, lidsOpen: Jg().lidsOpen, helpWanted: helpWanted(), rite: riteBroadcast(G.day) || springBroadcast(G.day) || summerBroadcast(G.day) || autumnBroadcast(G.day) || (En().partyDay >= 0 && !En().partyDone && G.day >= En().partyDay ? (G.day === En().partyDay ? ET.cast_first : ET.cast_again) : null) || (shopClosed() ? 'Happy Mart is closed today. The owner has gone to the sea. I repeat: to the sea!' : null) }));
   letters();
   save();
 }
@@ -2345,6 +2484,7 @@ function interact() {
     if (starVineOpen() && near(LADDER[0], LADDER[1] - 1.0, 1.2)) { go('hill', 0, -3.1); return; }
     if (near(POND[0], POND[1], 1.9)) { fish(); return; }
   } else if (G.scene === 'home') {
+    { const h = homeSpot(); if (h) { h[1](); return; } }
     if (onBedding()) { trySleep(); return; }
   } else if (G.scene === 'market') {
     { const v = VILLAGERS.find(v => vIn(v) && near(...vPos(v), 1.0) && !(v.id === 'mina' && gathering())); if (v) { if (!riteTalk(v)) talk(v); return; } const ch = choreNear(); if (ch) { useChore(ch); return; }
@@ -2729,7 +2869,7 @@ const balsamNow = () => isSummer(), canPetals = () => isSummer() && !Su().petals
 const dyeNow = () => isSummer() && sumDay() === SUMR.dye && !Su().dyeDay && G.hour >= 18 && G.hour < 22;
 const eavesNow = () => isSummer() && G.raining && Su().eavesDay !== G.day;
 const rainGuest = () => { const id = monsoon() ? ['theo', 'mina', 'myeong', 'mayor', null][sumDay() - SUMR.rainFrom] : null; return id && villagerProgress(id).met ? id : null; };
-const sumAway = id => isSummer() && villagerProgress(id).met && (danoNow() || riceNow() || boknalNow() || (pancakeNow() && rainGuest() === id) || (dyeNow() && DYE_GUESTS.includes(id))) || autAway(id);
+const sumAway = id => isSummer() && villagerProgress(id).met && (danoNow() || riceNow() || boknalNow() || (pancakeNow() && rainGuest() === id) || (dyeNow() && DYE_GUESTS.includes(id))) || autAway(id) || (partyNow() && villagerProgress(id).met);
 const EAVES = [COTTAGE[0] + 1.55, COTTAGE[1] - 0.25], CHANGPO = [259.0, -0.7], BALSAM = [4.6, -2.3], DYE_AT = [-2.0, -1.65], TREE_AT = VANCHOR('tree', [11.6, -7.35]), CREEK_AT = VANCHOR('laundry', [9.2, -8.7]);
 const DANO_AT = [[1.6, -0.1], [-1.9, 0], [-1.0, -0.2], [-2.8, 0], [3.1, 0.45], [-3.7, 0.05]], RICE_AT = [[-3.4, 0.1], [-2.2, 0.2], [2.2, 0.15], [3.3, 0.05], [4.4, 0.1], [-4.5, 0]], CREEK_SEATS = [[1.8, -0.5], [-2.5, -0.5], [-1.7, -0.5], [2.6, -0.5], [3.5, -0.5], [4.4, -0.5]];
 const vSit = id => `Villagers/${id}_sit_${vStage(VILLAGERS.find(v => v.id === id))}`;
@@ -3077,6 +3217,7 @@ function drawPanel() {
     { let size = 20; while (size > 14 && richLines(L.join('\n'), size, 840, '#f6efe2').length * size * 1.3 > h - 64) size--; drawRich(L.join('\n'), x + 30, y + 24, size, 840); }   // F-2c: shrinks to fit once the village is full
     drawRich('[J] or [Esc] Close', x + w - 24, y + h - 40, 18, 400, 'right', '#c8c0b0');
   } else if (panel.kind === 'demoEnd') { drawDemoEnd();
+  } else if (panel.kind === 'credits') { drawCredits();
   } else if (panel.kind === 'choice') {
     ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, CW, CH);
     const bw = 760, bh = 420, bx = (CW - bw) / 2, by = (CH - bh) / 2; box(bx, by, bw, bh);
@@ -3149,6 +3290,10 @@ function update(dt) {
     } else if (pressed.KeyE || pressed.Space || pressed.Enter) {
       dialogue.i++; if (dialogue.i >= dialogue.lines.length) { const d = dialogue.done; dialogue = null; d && d(); }
     }
+    clearPressed(); return;
+  }
+  if (panel && panel.kind === 'credits') {
+    panel.left -= dt; if (pressed.KeyE || pressed.Space || pressed.Enter || (panel.left <= 0 && panel.page < panel.pages.length - 1)) creditsNext();
     clearPressed(); return;
   }
   if (panel && panel.kind === 'demoEnd') {
@@ -3318,7 +3463,7 @@ function clampPlayer() {
     }
   }
   const solids = [];
-  if (G.scene === 'home') { for (const x of [-4.0, -3.6]) solids.push([x, 1.25, 0.32]); for (const x of [3.6, 4.0]) solids.push([x, 1.3, 0.32]); for (const x of [2.1, 2.6]) solids.push([x, 1.12, 0.3]); solids.push([0.2, -0.4, 0.3]); }
+  if (G.scene === 'home') { for (const x of [-4.0, -3.6]) solids.push([x, 1.25, 0.32]); for (const x of [3.6, 4.0]) solids.push([x, 1.3, 0.32]); for (const x of [2.1, 2.6]) solids.push([x, 1.12, 0.3]); solids.push([0.2, -0.4, 0.3]); if (partyNow() && !G.sitting) for (let x = -1.5; x <= 1.9; x += 0.4) solids.push([x, -0.35, 0.4]); }
   if (G.scene === 'farm') {
     solids.push([WELL[0], WELL[1] - 0.45, 0.55]);
     if (isSpring() && !Sp().monaegiDone && springDay() >= SPR.notice) for (const dx of [-0.45, 0, 0.45]) solids.push([SEEDBED[0] + dx, SEEDBED[1] + 0.2, 0.3]);
@@ -3386,7 +3531,7 @@ async function sndLoop(name, out = null, when = 0) {
 }
 const smoothstep = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 function musicPiece(hour) {
-  if (panel && panel.kind === 'demoEnd') return 'spring';
+  if (panel && (panel.kind === 'demoEnd' || panel.kind === 'credits')) return 'spring';
   if (screen && (screen.kind === 'title' || screen.kind === 'opening')) return 'title';
   if (G.scene === 'farm' && S().season === 0 && gathering() && !Rt().boreumDone) return 'boreum';
   if (hour >= 19 || hour < 6) return null;
@@ -3421,7 +3566,7 @@ function soundTick(dt) {
   const t0 = SND.ctx.currentTime, color = color01(G.heart), mday = isMarketDay(G.day);
   if (SND.music) SND.music.layers.forEach((l, i) => { if (!l) return; const v = SND.on ? (SND.test ? 1 : musicLevel(SND.music.id, hour, indoors) * layerVol(SND.music.id, i, color, mday)) : 0; l.g.gain.setTargetAtTime(v, t0, 0.8); });
   // outdoor sounds
-  const quiet = !SND.on || !!screen || (panel && panel.kind === 'demoEnd') || G.scene === 'hill' || !!SND.test, winter = S().season === 0, h = hour % 24, night = h >= 19 || h < 5;
+  const quiet = !SND.on || !!screen || (panel && (panel.kind === 'demoEnd' || panel.kind === 'credits')) || G.scene === 'hill' || !!SND.test, winter = S().season === 0, h = hour % 24, night = h >= 19 || h < 5;
   const wind = quiet || !winter || night ? 0 : outdoors ? (G.snowing ? 0.55 : 0.32) : indoors ? 0.08 : 0;
   const nightV = quiet || !night ? 0 : outdoors ? 0.45 : indoors ? 0.1 : 0;
   let fire = 0;
@@ -3661,6 +3806,7 @@ function renderWorld() {
       j.jars.forEach((x, i) => { if (x.oiji && x.start >= 0) draws.push([-997, () => sprite(c, 'World/oiji_stone', JANGDOK[0] + [-0.69, 0.03, 0.73][i], JANGDOK[1] + [1.24, 1.31, 1.21][i], 1, 'bottom')]); }); }
     if (starVineOpen()) draws.push([LADDER[1] - 1.1, () => sprite(c, 'World/star_ladder', LADDER[0], LADDER[1])]);
   }
+  if (G.scene === 'home') homeDraws(c, draws);
   summerDraws(c, draws); autumnDraws(c, draws);   // F-2a, F-3a
   if (G.scene === 'lake') {   // F-2b
     if (minaAtSteps()) draws.push([LSTEPS[1] + 0.3, () => sprite(c, vFace('mina'), LSTEPS[0] + 0.9, LSTEPS[1] + 0.75)]);
@@ -3872,7 +4018,7 @@ function promptText() {
     if (debrisAt(Math.floor(G.px), Math.floor(G.py - 0.4)) === 'g' || ['k', 'o'].some(ch => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => debrisAt(Math.floor(G.px) + dx, Math.floor(G.py - 0.4) + dy) === ch))) {
       const it = ITEMS[selectedItem()] || {}; return it.tool === 'hoe' || it.tool === 'scythe' ? 'Click to clear the old field' : 'The old field: clear it with a hoe or scythe';
     }
-  } else if (G.scene === 'home') { if (onBedding()) return '[E] Lie down on the bedding and end the day'; if (G.py < -1.0 && G.px > 2.1 && G.px < 3.4) return 'Out to the porch';
+  } else if (G.scene === 'home') { const h = homeSpot(); if (h) return h[0]; if (onBedding()) return '[E] Lie down on the bedding and end the day'; if (G.py < -1.0 && G.px > 2.1 && G.px < 3.4) return 'Out to the porch';
   } else if (G.scene === 'market') {
     { const rp = ritePrompt(); if (rp && !VILLAGERS.some(v => vIn(v) && near(...vPos(v), 1.0))) return rp;
       const v = VILLAGERS.find(v => vIn(v) && near(...vPos(v), 1.0)); if (v) return sittingOut(v) && S().masilDay !== G.day ? `[E] Sit with ${v.name} (masil)` : `[E] Talk to ${v.name}`;
@@ -3963,11 +4109,13 @@ $('t-hill2').onclick = () => {
   forestCheckOpen(); lakeCheckOpen(); hillCheckOpen(); add("Earth's Breath", 6); add('Persimmon', 4);
   toast('Preview: autumn, Sunset Hill is open (south lane of the farm). +6 Earth\'s Breath, 4 Persimmons.', 5); uiCanvas.focus();
 };
-$('t-ending').onclick = () => {
+$('t-ending').onclick = () => {   // F-4a: the letter at home; press again (after looking at all five) for the housewarming evening
+  if (G.dead) return; screen = null; panel = null; dialogue = null; announce = null;
+  if (S().season !== 3) $('t-autumn').onclick();
+  if (En().partyDay >= 0 && !En().partyDone) { while (G.day < En().partyDay) endDay(false); announce = null; dialogue = null; G.hour = 17; G.minute = 30; go('home', 2.4, -1.4); uiCanvas.focus(); return; }
   VILLAGERS.forEach(v => { const p = villagerProgress(v.id); p.met = true; p.wish = v.chapters.length; });
-  Au().gimjangDone = true;
-  if (G.heart < 95) changeHeart(95 - G.heart, 'Preview tool');
-  toast('Preview: every villager has their colors back. Go home: the ending starts there.', 5); uiCanvas.focus();
+  Object.assign(Au(), { gimjangDone: true, riceDone: true, saltDone: true }); G.heart = Math.max(G.heart, 95);
+  go('home', 2.4, -1.4); uiCanvas.focus();
 };
 $('t-summer').onclick = () => {   // F-2a: jump to the next summer rite and stand beside it
   if (G.dead) return;

@@ -879,7 +879,7 @@ public class DataManager : MonoBehaviour
             mejuSeason = after == Season.Winter && story.jang.Fermenting() == 0 && story.jang.hung.Count == 0,
             lidsOpen = story.jang.lidsOpen,
             helpWanted = Neighbors.HelpWanted(story, VillagerDB.All, day),
-            rite = Rites.Broadcast(story.rites, day) ?? Spring.Broadcast(story, day) ?? Summer.Broadcast(story, day) ?? Autumn.Broadcast(story, day),   // F-1, F-2a, F-3a: 절기 소식
+            rite = Rites.Broadcast(story.rites, day) ?? Spring.Broadcast(story, day) ?? Summer.Broadcast(story, day) ?? Autumn.Broadcast(story, day) ?? Ending.Broadcast(story, day),   // F-1, F-2a, F-3a: 절기 소식
             forestOpened = !forestWas && story.forest != null && story.forest.open,
             lakeOpened = !lakeWas && story.lake != null && story.lake.open,
             hillOpened = !hillWas && story.hill != null && story.hill.open,
@@ -1101,6 +1101,7 @@ public class DataManager : MonoBehaviour
         if (story.spring == null) story.spring = new SpringState();   // F-1: 봄 이전 저장
         if (story.summer == null) story.summer = new SummerState();   // F-2a: 여름 이전 저장
         if (story.autumn == null) story.autumn = new AutumnState();
+        Ending.Migrate(story, data.day);                              // F-4a
         Autumn.Begin(story, data.day);                                // F-3a: 이미 가을인 저장은 오늘부터 가을 1일째
         raining = data.raining;
         snowing = data.snowing;

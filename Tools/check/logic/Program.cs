@@ -94,6 +94,7 @@ static class Program
         Section("가을 절기", AutumnTests);
         Section("가을 이웃", AutumnFolk);
         Section("가을 살림", AutumnYard);
+        Section("엔딩과 집들이", EndingTests);
         Section("절기", RiteTests);
         Section("소리 규칙", Sounds);
         Section("맵 파일", Maps);
@@ -491,6 +492,55 @@ static class Program
         Check(Autumn.PlanClosed(st, D(5)) == D(8) && Autumn.PlanClosed(st, D(18)) == D(21), "추석과 김장은 피해서");
         InLang(Autumn.Broadcast(st, D(21)), "쉬는 날 방송"); Check(Autumn.Broadcast(st, D(21)).Contains(Loc.Ko ? "행복슈퍼" : "Happy Mart"), "방송에 나옴");
         Neighbors.SeasonNow = now0; Neighbors.Cap = cap0; Neighbors.SeasonDay = sd0;
+    }
+
+    // ---------------------------------------------------------------- F-4a: 답장, 한 해가 두고 간 것, 집들이, 크레딧
+    static void EndingTests()
+    {
+        StoryState New() { var x = new StoryState { season = 3, seasonStartDay = 60 }; Autumn.Begin(x, 60); return x; }
+        var st = New(); int D(int d) => Autumn.DateOf(st, d);
+        Check(!Ending.LetterReady(st, D(30)), "김장 전에는 편지가 없음");
+        Autumn.FinishGimjang(st.autumn, "rest", D(20));
+        Check(!Ending.LetterReady(st, D(24)) && Ending.LetterReady(st, D(25)), "이웃 이야기를 다 못 봐도 닷새 뒤에는");
+        foreach (VillagerDef v in VillagerDB.All) { VillagerProgress p = st.Get(v.id); p.met = true; p.wishIndex = v.chapters.Length; }
+        Check(Ending.LetterReady(st, D(21)), "다 봤으면 바로"); InLang(Ending.NextText(st, D(21)), "일지: 편지");
+        foreach (string l in Ending.Letter()) InLang(l, "편지");
+        Check(!Ending.Keep(st, "crock", D(21)) && st.ending.kept.Count == 0, "답장 전에는 못 봄");
+        st.ending.reply = "unsure";
+        Check(!Ending.LetterReady(st, D(21)) && Ending.Looking(st) && Ending.Broadcast(st, D(22)) == null, "답장 뒤에는 둘러보기"); InLang(Ending.NextText(st, D(21)), "일지: 둘러보기");
+        for (int i = 0; i < 5; i++) Check(Ending.Keep(st, Ending.Things[i], D(21)) == (i == 4) && !Ending.Keep(st, Ending.Things[i], D(21)), "하나씩 " + Ending.Things[i]);
+        Check(st.ending.partyDay == D(22) && !Ending.Looking(st) && !Ending.PartyNow(st, D(21), 18), "집들이는 다음 날"); InLang(Ending.NextText(st, D(22)), "일지: 집들이");
+        Check(!Ending.PartyNow(st, D(22), 16) && Ending.PartyNow(st, D(22), 17) && Ending.PartyNow(st, D(22), 21) && !Ending.PartyNow(st, D(22), 22) && Ending.PartyNow(st, D(27), 18), "저녁 다섯 시부터, 못 가도 다음 날 또");
+        Check(VillagerDB.All.All(v => Ending.Away(st, v.id, D(22), 18)) && !Ending.Away(st, "rosa", D(22), 12), "이웃은 우리 집에");
+        InLang(Ending.Broadcast(st, D(22)), "방송"); InLang(Ending.Broadcast(st, D(23)), "방송 (다음 날)"); Check(Ending.Broadcast(st, D(22)) != Ending.Broadcast(st, D(23)), "방송이 다름");
+        // 글: 한 일과 안 한 일이 다르고, 세 답장이 다 다름
+        var bare = New();
+        st.jang.madeDoenjang = 2; for (int i = 0; i < 12; i++) st.photos.Add("p" + i); st.summer.dyeWish = "stay"; st.autumn.matUsed = true; st.spring.hope = "ask"; st.rites.wish = "sleep";
+        foreach (string id in Ending.Things)
+        {
+            InLang(Ending.ThingName(id), "물건 " + id); InLang(Ending.ThingLine(st, id), "물건 (함) " + id); InLang(Ending.ThingLine(bare, id), "물건 (안 함) " + id);
+            Check(Ending.ThingLine(st, id) != Ending.ThingLine(bare, id), "한 일에 따라 다름 " + id);
+        }
+        var said = new System.Collections.Generic.HashSet<string>();
+        foreach (string id in Ending.Replies)
+        {
+            InLang(Ending.ReplyOption(id), "답 " + id); InLang(Ending.ReplyLetter(id), "답장 " + id);
+            st.ending.reply = id; var lines = Ending.PartyLines(st);
+            Check(lines.Count == 7 && VillagerDB.All.All(v => lines.Any(l => l.Key == v.id)), "여섯 이웃이 다 말함"); foreach (var l in lines) InLang(l.Value, "집들이 " + l.Key);
+            said.Add(lines[6].Value); said.Add(Ending.ReplyLetter(id)); said.Add(Ending.Credits(st)[10].text);
+        }
+        Check(said.Count == 9, "답마다 다른 말");
+        foreach (string id in Ending.Toasts) { InLang(Ending.ToastText(id), "한마디 " + id); InLang(Ending.ToastAnswer(id), "대답 " + id); }
+        foreach (StoryState s in new[] { st, bare }) foreach (CreditPage c in Ending.Credits(s))
+        {
+            InLang(c.text, "크레딧 " + c.title); Check(!c.text.Contains("''") && !c.text.Contains("\"\""), "빈 말이 없음 " + c.title);
+            if (c.picture != null) Check(File.Exists($"{root}/Resources/PixelArt/{c.picture}.png"), "크레딧 그림 " + c.picture);
+        }
+        foreach (string f in new[] { "home_keep_gray", "home_gifts", "home_table", "home_c_0", "home_c_1", "home_c_2", "home_c_3", "home_c_4" }) Check(File.Exists($"{root}/Resources/PixelArt/World/{f}.png"), "그림 " + f);
+        // 예전 저장
+        var old = New(); old.Unlock("ending_seen"); old.ending = null; Ending.Migrate(old, 90);
+        Check(old.ending.reply == "stay" && Ending.AllKept(old) && old.ending.partyDay == 91 && !Ending.LetterReady(old, 95), "엔딩을 본 예전 저장은 집들이만 새로");
+        var none = New(); none.ending = null; Ending.Migrate(none, 90); Check(none.ending != null && !Ending.Replied(none), "엔딩 전 저장은 그대로");
     }
 
     // ---------------------------------------------------------------- F-3c: 고추, 소나기, 햅쌀 떡, 배추, 사진첩

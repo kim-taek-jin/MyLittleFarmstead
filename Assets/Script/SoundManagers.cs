@@ -120,7 +120,7 @@ public class MusicManager : MonoBehaviour
         marketDay = d != null && MarketState.IsMarketDay(d.Today);
         bool title = TitleScreen.Open || Opening.Open;
         bool boreum = d != null && time != null && scene == "Farm" && d.CurrentSeason == Season.Winter && Rites.Night(d.story.rites, time.day, time.hour);
-        return SoundRules.Piece(scene, title, DemoEnd.Open, boreum, hour);
+        return SoundRules.Piece(scene, title, DemoEnd.Open || Credits.Open, boreum, hour);
     }
 }
 
@@ -158,7 +158,7 @@ public class Ambience : MonoBehaviour
         DataManager d = DataManager.instance;
         GameTimeManager time = GameTimeManager.instance;
         string scene = SceneManager.GetActiveScene().name;
-        bool quiet = d == null || time == null || TitleScreen.Open || Opening.Open || DemoEnd.Open || StarHill.Active;
+        bool quiet = d == null || time == null || TitleScreen.Open || Opening.Open || DemoEnd.Open || Credits.Open || StarHill.Active;
         bool outdoors = (scene == "Farm" || scene == "Market") && !InteriorRooms.Inside;
         bool indoors = scene == "Home" || InteriorRooms.Inside;
         float hour = time != null ? time.hour + time.minute / 60f : 12f;

@@ -31,7 +31,7 @@ public static class SummerScenes
     static string Name(string id) => VillagerDB.Get(id)?.name ?? id;
 
     // 이웃이 절기 자리에 가 있는 동안 평소 자리에서는 숨김 (Villager)
-    public static bool Away(string id) => Data != null && (Summer.Away(Story, id, Today, Hour) || Autumn.Away(Story, id, Today, Hour));   // F-3a: 가을 절기도
+    public static bool Away(string id) => Data != null && (Summer.Away(Story, id, Today, Hour) || Autumn.Away(Story, id, Today, Hour) || Ending.Away(Story, id, Today, Hour));   // F-3a: 가을 절기도
 
     public static void Create(Scene scene, Material mat)
     {
