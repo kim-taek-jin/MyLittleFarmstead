@@ -93,7 +93,24 @@
 - **HaggleGame**: 막대나 글자가 없으면 바로 돌아감
 - **FarmMap**: 나무·돌·사과 복제 원본이 없으면 경고 로그 (3단계에서 하나씩은 꼭 남겨야 함)
 
-## 3단계에서 지키는 것
+## 3단계 — 씬 정리 (끝, 35차 작업)
+
+에디터 메뉴 대신 저장소에서 씬 파일을 바로 정리함 (맥에서 씬을 저장하고 올릴 필요가 없게).
+
+| 씬 | 부품 수 | 지운 것 |
+|---|---|---|
+| Farm | 279 → 130 | ✂ 표시 전부. 나무·돌·사과는 복제 원본 하나씩 남김 |
+| Home | 130 → 23 | 예전 Canvas 통째로, TimeText, Exit_0 |
+| Market | 155 → 76 | 예전 상태 막대·글자, 꺼진 상점 칸, EventSystem |
+| MiniGame | 69 → 52 | 겹친 두 번째 막대, EventSystem |
+
+- 남긴 물체는 원본과 글자까지 같음. 지운 것을 가리키던 칸 11개(UIManager 2, DataManager 9)만 비움
+- EventSystem은 이제 ScreenUI가 만드는 하나뿐 ("There can be only one active Event System" 경고가 없어짐)
+- `Tools/check/scenes.py`가 끊긴 연결과 꼭 있어야 할 물체를 확인 (`check.sh`에 들어 있음)
+- SampleScene은 남겨 둠 (빌드에서 꺼져 있어 게임에는 영향 없음)
+- 되돌리기: 이 커밋의 `Assets/Scenes`만 되돌리면 됨. 이제 하는 일이 없는 스크립트: UIManager, IntroManager, PixelHUD.HideOldUI의 이름 목록
+
+## 3단계에서 지키는 것 (처음 계획)
 
 - 이름이 같은 물체가 많으므로 "경로 + 컴포넌트"로 찾고, 찾은 것이 표와 다르면 지우지 않고 로그만
 - 지운 목록을 Console과 `Logs/scene_cleanup.txt`에 남김. 되돌리기는 `git checkout -- Assets/Scenes`

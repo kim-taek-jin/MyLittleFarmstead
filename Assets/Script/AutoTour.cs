@@ -138,6 +138,7 @@ public class AutoTour : MonoBehaviour
         yield return Window("지도", KeyCode.M, KeyCode.Escape);
         yield return Window("일지", KeyCode.J, KeyCode.J);
         yield return Window("앨범", KeyCode.P, KeyCode.P);
+        yield return Menus();
         Meet();
         yield return Card("첫 아침 요약");
 
@@ -364,6 +365,56 @@ public class AutoTour : MonoBehaviour
         yield return Wait(0.3f);
     }
 
+    // 씬 파일에 들어 있는 창들: 만들기, 궤짝, 쓰러짐, 장보기, 흥정
+    IEnumerator Menus()
+    {
+        yield return Go("Farm", new Vector2(2f, -2f), 10);
+        CraftingManager craft = FindFirstObjectByType<CraftingManager>();
+        yield return Menu("만들기 창", () => KeyInput.Press(KeyCode.C), craft != null ? craft.craftingPanel : null);
+
+        Storage box = FindFirstObjectByType<Storage>();
+        if (box != null) yield return Go("Farm", (Vector2)box.transform.position + new Vector2(0f, -0.3f), 10);
+        yield return Menu("궤짝 창", () => KeyInput.Press(KeyCode.E), box != null ? box.storagePanel : null);
+
+        label = "쓰러짐 화면";                                       // 그림만 (정말 쓰러지지는 않음)
+        GameObject over = D.gameOverPanel;
+        if (over == null) Fail(label + ": 장면에 없음");
+        else { over.SetActive(true); yield return Wait(0.4f); yield return Shot(label); over.SetActive(false); }
+
+        yield return Go("Market", InteriorRooms.Anchor("store", "arrive", Vector2.zero), 11);
+        Shop shop = Shop.Current;
+        yield return Menu("장보기 창", () => Shop.OpenNow(), shop != null ? shop.shopPanel : null, () => { if (shop.sellButton != null) shop.sellButton.onClick.Invoke(); });
+
+        label = "흥정";
+        HaggleGame.ReturnScene = "Market";
+        HaggleGame.ReturnPosition = new Vector2(0f, -4.6f);
+        yield return Load("MiniGame", Vector2.zero);
+        yield return Shot(label);
+        KeyInput.Press(KeyCode.Space);
+        yield return Wait(0.6f);
+        yield return Shot(label + " 결과");
+        yield return Until(() => SceneManager.GetActiveScene().name == "Market", 10f, "흥정 뒤에 마을로 돌아오지 않음");
+        yield return Wait(0.6f);
+        yield return Clear();
+    }
+
+    // second = 창 안의 다른 쪽 (팔기)
+    IEnumerator Menu(string name, System.Action open, GameObject panel, System.Action second = null)
+    {
+        label = name;
+        if (panel == null) { Fail(name + ": 장면에 없음"); yield break; }
+        open();
+        yield return Wait(0.5f);
+        if (!panel.activeInHierarchy) Fail(name + ": 열리지 않음");
+        yield return Shot(name);
+        if (second != null) { second(); yield return Wait(0.4f); yield return Shot(name + " 둘째"); }
+        KeyInput.Press(KeyCode.Escape);
+        yield return Wait(0.3f);
+        if (panel.activeInHierarchy) { Fail(name + ": Esc로 닫히지 않음"); panel.SetActive(false); }
+        if (PauseMenu.Open) { KeyInput.Press(KeyCode.Escape); yield return Wait(0.3f); }
+        Time.timeScale = 1f;
+    }
+
     // 하루를 넘긴 뒤의 요약 카드
     IEnumerator Card(string name)
     {
@@ -459,6 +510,8 @@ public class AutoTour : MonoBehaviour
         yield return null;
         yield return Until(() => SceneManager.GetActiveScene().name == scene && PlayerAction.instance != null, 20f, scene + " 장면이 열리지 않음");
         yield return Wait(0.6f);
+        int clicks = FindObjectsByType<UnityEngine.EventSystems.EventSystem>(FindObjectsSortMode.None).Length;
+        if (clicks != 1 || UnityEngine.EventSystems.EventSystem.current == null) Fail($"{scene}: 클릭을 받는 EventSystem이 {clicks}개 (하나여야 함)");
     }
 
     IEnumerator NextDay(bool clear = true)

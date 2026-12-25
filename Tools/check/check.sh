@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# 게임 스크립트 검사: 1) Unity 없이 컴파일  2) 로직 테스트
-#   bash Tools/check/check.sh          둘 다
+# 게임 스크립트 검사: 1) Unity 없이 컴파일  2) 씬 파일  3) 로직 테스트
+#   bash Tools/check/check.sh          모두
 #   bash Tools/check/check.sh compile  컴파일만
 # 필요한 것: .NET 8 SDK (Ubuntu: apt-get install dotnet-sdk-8.0, 맥: brew install dotnet@8)
 set -euo pipefail
@@ -29,8 +29,10 @@ echo "오류 0 (경고 $(printf '%s' "$w" | grep -c . || true))"
 [ -z "$w" ] || echo "$w"
 
 [ "${1:-}" = "compile" ] && exit 0
+ok=0
+echo "== 씬 파일"
+python3 "$HERE/scenes.py" || ok=1
 echo "== 로직 테스트"
 out="$(dotnet build "$HERE/logic/Logic.csproj" -nologo -clp:NoSummary -v q 2>&1)" || { echo "$out" | grep -E 'error' | sed "s#$BUILD/src/#Assets/Script/#" | sort -u; echo "테스트 빌드 실패"; exit 1; }
-ok=0
 for lang in ko en; do dotnet "$BUILD/bin/Logic/Logic.dll" "$lang" || ok=1; done
 exit $ok
