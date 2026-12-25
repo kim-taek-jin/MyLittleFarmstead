@@ -40,6 +40,7 @@ public class CameraFit : MonoBehaviour
         cam.orthographicSize = halfH;
         float halfW = halfH * cam.aspect;
         Vector3 p = basePos;
+        if (PlayerAction.instance != null) p.x = PlayerAction.instance.transform.position.x;   // 화면이 방보다 좁으면(16:10 등) 옆으로 따라감
         p.x = Mathf.Clamp(p.x, background.xMin + halfW, background.xMax - halfW);
         p.y = Mathf.Clamp(p.y, background.yMin + halfH, background.yMax - halfH);
         transform.position = p;

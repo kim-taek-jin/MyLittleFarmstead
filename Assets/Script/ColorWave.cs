@@ -12,6 +12,7 @@ using UnityEngine.UI;
 public class ColorWave : MonoBehaviour
 {
     static ColorWave instance;
+    public static bool Playing => pending || (instance != null && instance.playing);
     static bool pending, pendingBig;
 
     RectTransform root, maskRT, worldRT, sparkRoot;
@@ -45,7 +46,7 @@ public class ColorWave : MonoBehaviour
 
     void Build()
     {
-        root = ScreenUI.Canvas("ColorWaveCanvas", 300);          // 세상 위, HUD(500) 아래
+        root = ScreenUI.Canvas("ColorWaveCanvas", -30);          // 세상 위, 정보 상자와 핫바(PixelHUD, -10) 아래
         root.SetParent(transform, false);
         Destroy(root.GetComponent<GraphicRaycaster>());          // 클릭은 그대로 아래로
 

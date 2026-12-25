@@ -311,7 +311,7 @@ public class Villager : MonoBehaviour
                 break;
             case ChapterKind.Saecham:
                 if (!string.IsNullOrEmpty(c.needItem) && !Data.HasItem(c.needItem))
-                    lines.Add("<color=#c8c0b0>" + Loc.T($"(Hold a {ItemNames.Display(c.needItem)} and talk to them.)", $"({ItemNames.Display(c.needItem)}을(를) 손에 들고 말을 걸어요.)") + "</color>");
+                    lines.Add("<color=#c8c0b0>" + Loc.T($"(Hold a {ItemNames.Display(c.needItem)} and talk to them.)", $"({ItemNames.Display(c.needItem)}{ItemNames.Josa(ItemNames.Display(c.needItem), "을", "를")} 손에 들고 말을 걸어요.)") + "</color>");
                 break;
         }
         lines[lines.Count - 1] += "\n<color=#c8c0b0>" + c.hint + "</color>";
@@ -322,7 +322,7 @@ public class Villager : MonoBehaviour
     {
         if (!other.CompareTag("Player")) return;
         InRange = this;
-        if (def != null) HUD.Toast(Loc.T($"Press E to talk to {def.name}.", $"E: {def.name}와(과) 이야기하기"), 2f);
+        if (def != null) HUD.Toast(Loc.T($"Press E to talk to {def.name}.", $"E: {def.name}{ItemNames.Josa(def.name, "과", "와")} 이야기하기"), 2f);
     }
 
     void OnTriggerExit2D(Collider2D other)

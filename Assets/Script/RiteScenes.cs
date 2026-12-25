@@ -13,6 +13,8 @@ public static class RiteScenes
     public static RiteState R { get { RiteState r = Data.story.rites; r.Ensure(); return r; } }
     public static int Today => GameTimeManager.instance != null ? GameTimeManager.instance.day : 1;
     public static int Hour => GameTimeManager.instance != null ? GameTimeManager.instance.hour : 12;
+    // 이야기나 고르기가 이어지는 중 (장면에 모인 이웃을 치우지 않음)
+    public static bool Talking => HUD.DialogueOpen || ChoiceMenu.Open || PixelHUD.ViewOpen;
     public static bool Helped => Data != null && Data.story.IsUnlocked("favor_hands");   // 이장님 품앗이
 
     public static Vector2 PotAt => InteriorRooms.Anchor("mill", "pot", new Vector2(-7.6f, -0.55f));   // H-2: 방앗간 안 (동지 팥죽 솥)
@@ -188,7 +190,7 @@ public static class RiteScenes
             r.wish = Rites.WishIds[i];
             Rites.Finish(r);
             Data.NoteRite(Loc.T($"I put {LowerFirst(Rites.BurnText(r.burned))} in the moon house fire, and wrote \"{Rites.WishText(r.wish)}\" on a wish paper.",
-                                $"달집에 {Rites.BurnText(r.burned)}을(를) 넣었다. 소원지에는 '{Rites.WishText(r.wish)}'라고 적었다."));
+                                $"달집에 {Rites.BurnText(r.burned)}{ItemNames.Josa(Rites.BurnText(r.burned), "을", "를")} 넣었다. 소원지에는 '{Rites.WishText(r.wish)}'라고 적었다."));
             HUD.Say(Name("rosa"), new[]
             {
                 Loc.T($"Tied your wish on? \"{Rites.WishText(r.wish)}\"... good. The fire will carry it up.", $"소원지 매달았제? '{Rites.WishText(r.wish)}'... 좋다. 불이 다 가지고 올라갈 거여."),
@@ -263,7 +265,7 @@ public class RiteSpot : MonoBehaviour
         if (feet != null) feet.enabled = key != null;
         if (kind == Kind.Daljip)
         {
-            bool gathered = Rites.Gathering(r, RiteScenes.Today, RiteScenes.Hour, RiteScenes.Helped) && !r.boreumDone;
+            bool gathered = Rites.Gathering(r, RiteScenes.Today, RiteScenes.Hour, RiteScenes.Helped) && RiteScenes.Today == r.boreumDay && Data.CurrentSeason == Season.Winter;   // 태운 뒤에도 그날 밤은 불가에
             for (int i = 0; i < crowd.Count; i++)
             {
                 crowd[i].enabled = gathered;
@@ -281,6 +283,7 @@ public class RiteSpot : MonoBehaviour
         if (Time.frameCount % 10 == 0) Refresh();
         PlayerAction p = PlayerAction.instance;
         if (p == null || SecondWinter.On(Data.story) || Vector2.Distance(p.transform.position, at + new Vector2(0f, kind == Kind.Daljip ? -0.2f : 0.3f)) > Reach) return;
+        if (kind != Kind.Gate && view.sprite == null) return;       // 솥과 달집은 눈에 보일 때만 (여름 부침개, 가을 송편 자리와 겹침)
         if (Villager.InRange != null || !AreaKit.PressedE()) return;
         Use();
         Refresh();

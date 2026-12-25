@@ -2760,7 +2760,7 @@ const samjitNow = () => isSpring() && springDay() === SPR.samjit && !Sp().samjit
 const monaegiNow = () => isSpring() && springDay() >= SPR.monaegi && !Sp().monaegiDone && G.hour >= 8 && G.hour < 17;
 const SEEDBED = ANCHOR('seedbed', 5.3, -1.1), SLUICE = ANCHOR('sluice', 2.7, -7.25), PLANT_AT = ANCHOR('monaegi', 7.0, -6.6);
 const SPRING_CROWD = ['rosa', 'theo', 'mina', 'myeong', 'mayor'];
-const PLANT_CROWD_AT = [[-3.4, 0.1], [-2.2, 0.2], [2.2, 0.15], [3.3, 0.05], [4.6, -1.2]], SAMJIT_AT = [[-1.2, 0.3], [1.3, 0.35], [-0.6, -0.7], [0.7, -0.75], [2.1, -0.2]];
+const PLANT_CROWD_AT = [[-3.95, 0.1], [-3.25, 0.2], [2.2, 0.15], [3.3, 0.05], [4.6, -1.2]], SAMJIT_AT = [[-1.1, 1.2], [-2.1, 1.0], [-2.3, 0.1], [-0.2, 1.1], [-3.1, 0.6]];
 const GIVE_LINE = {
   rosa: 'For me? ...He always gave me the last one too. (She eats it very slowly.)', theo: "Hmph. ...I'll save half. For when she visits.",
   mina: "For me?! I'm going to take it to Grandpa. He can have one bite.", myeong: "Me? I'm the one who sells things. Nobody gives me things. ...Thank you.",
@@ -3119,7 +3119,7 @@ const eavesNow = () => isSummer() && G.raining && Su().eavesDay !== G.day;
 const rainGuest = () => { const id = monsoon() ? ['theo', 'mina', 'myeong', 'mayor', null][sumDay() - SUMR.rainFrom] : null; return id && villagerProgress(id).met ? id : null; };
 const sumAway = id => isSummer() && villagerProgress(id).met && (danoNow() || riceNow() || boknalNow() || (pancakeNow() && rainGuest() === id) || (dyeNow() && DYE_GUESTS.includes(id))) || autAway(id) || (partyNow() && villagerProgress(id).met) || w2Away(id);
 const EAVES = [COTTAGE[0] + 1.55, COTTAGE[1] - 0.25], CHANGPO = [259.0, -0.7], BALSAM = [4.6, -2.3], DYE_AT = [-2.0, -1.65], TREE_AT = VANCHOR('tree', [11.6, -7.35]), CREEK_AT = VANCHOR('laundry', [9.2, -8.7]);
-const DANO_AT = [[1.6, -0.1], [-1.9, 0], [-1.0, -0.2], [-2.8, 0], [3.1, 0.45], [-3.7, 0.05]], RICE_AT = [[-3.4, 0.1], [-2.2, 0.2], [2.2, 0.15], [3.3, 0.05], [4.4, 0.1], [-4.5, 0]], CREEK_SEATS = [[1.8, -0.5], [-2.5, -0.5], [-1.7, -0.5], [2.6, -0.5], [3.5, -0.5], [4.4, -0.5]];
+const DANO_AT = [[1.6, -0.1], [-1.9, 0], [-1.0, -0.2], [-2.8, 0], [3.1, 0.45], [-3.7, 0.05]], RICE_AT = [[-3.95, 0.1], [-3.25, 0.2], [2.2, 0.15], [3.3, 0.05], [4.4, 0.1], [-4.65, 0]], CREEK_SEATS = [[1.8, -0.5], [-2.5, -0.5], [-1.7, -0.5], [2.6, -0.5], [3.5, -0.5], [4.4, -0.5]];
 const vSit = id => `Villagers/${id}_sit_${vStage(VILLAGERS.find(v => v.id === id))}`;
 const passTime = min => { const m = G.hour * 60 + Math.floor(G.minute) + min; if (m < 24 * 60) { G.hour = Math.floor(m / 60); G.minute = m % 60; } };
 function sitTalk(seat, name, lines, face, min, done) {
@@ -3843,6 +3843,7 @@ const NIGHT_KEYS = [
   [21, .06, .08, .20, NIGHT_A], [24, .06, .08, .20, NIGHT_A]];
 const smooth01 = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 function nightness(hour) { const h = ((hour % 24) + 24) % 24; if (h >= 20.5 || h < 4.5) return 1; if (h >= 18) return smooth01((h - 18) / 2.5); if (h >= 6.5) return 0; return 1 - smooth01((h - 4.5) / 2); }
+const eveningHour = h => h <= 13 || h >= 24 ? h : Math.min(23.99, h + [1.25, 0, 0, 0.5][S().season] * smooth01((h - 13) / 2));   // winter and autumn get dark earlier (NightCurve.Evening)
 function nightSample(hour, weather, moon) {
   const h = ((hour % 24) + 24) % 24; let i = 0; while (i < NIGHT_KEYS.length - 2 && h >= NIGHT_KEYS[i + 1][0]) i++;
   const A = NIGHT_KEYS[i], B = NIGHT_KEYS[i + 1], t = smooth01((h - A[0]) / (B[0] - A[0]));
@@ -3885,7 +3886,7 @@ const NIGHTCV = document.createElement('canvas');
 let NIGHT_DIM = 0;   // how dark the outdoors is right now (snow and rain dim with it)
 function drawNight(c) {
   NIGHT_DIM = 0;
-  const hour = G.hour + G.minute / 60, night = nightness(hour), s = sc();
+  const hour = eveningHour(G.hour + G.minute / 60), night = nightness(hour), s = sc();
   const indoors = G.scene === 'home' || !!roomAt(G.px, G.py);
   if (indoors) { if (night > 0) { c.fillStyle = `rgba(255,184,107,${(0.10 * night).toFixed(3)})`; c.fillRect(0, 0, CW, CH); } return; }
   if (!s.outdoor) return;
@@ -4079,7 +4080,7 @@ function renderWorld() {
     }
     for (const [x, y, item] of f.forage) draws.push([y + 0.3, () => sprite(c, 'World/' + item.toLowerCase().replace(/ /g, '_') + '_ground', x + 0.5, y + 0.4)]);
     if (samjitNow()) {   // F-1: Samjitnal by the spring
-      draws.push([FSEAT[1] - 0.45, () => sprite(c, 'World/hwajeon_lid', FSEAT[0] + 0.1, FSEAT[1] - 0.45, 1, 'bottom')]);
+      draws.push([FSEAT[1] + 0.15, () => sprite(c, 'World/hwajeon_lid', FSEAT[0] - 1.1, FSEAT[1] + 0.15, 1, 'bottom')]);
       SPRING_CROWD.forEach((id, i) => { if (villagerProgress(id).met) draws.push([FSEAT[1] + SAMJIT_AT[i][1], () => sprite(c, vFace(id), FSEAT[0] + SAMJIT_AT[i][0], FSEAT[1] + SAMJIT_AT[i][1] + 0.45)]); });
     }
   }

@@ -150,10 +150,10 @@ public static class SpringScenes
                     Loc.T("(The planted paddy shines. Rows of tiny green, all the way to the far levee.)", "(모를 심은 논이 반짝여요. 조그만 초록 줄이 저 끝 논두렁까지.)"),
                 };
                 if (mine) lines.Add(Loc.T("Some of those seedlings came from your seedbed. You can't tell which. That's fine.", "저 중엔 내 모판에서 키운 모도 있어요. 어느 건지는 몰라요. 그래도 좋아요."));
-                lines.Add(Loc.T($"You planted \"{Spring.HopeText(hope)}\" with the rice. You'll see what grew in autumn.", $"모와 함께 '{Spring.HopeText(hope)}'을(를) 심었어요. 무엇이 자랐는지는 가을에."));
+                lines.Add(Loc.T($"You planted \"{Spring.HopeText(hope)}\" with the rice. You'll see what grew in autumn.", $"모와 함께 '{Spring.HopeText(hope)}'{ItemNames.Josa(Spring.HopeText(hope), "을", "를")} 심었어요. 무엇이 자랐는지는 가을에."));
                 HUD.Say(Loc.T("Rice planting", "모내기"), lines.ToArray(), null, () =>
                 {
-                    Data.NoteRite(Loc.T($"Rice planting with the whole village. I planted \"{Spring.HopeText(hope)}\" with it.", $"온 마을이 모를 심었다. 나는 '{Spring.HopeText(hope)}'을(를) 같이 심었다."));
+                    Data.NoteRite(Loc.T($"Rice planting with the whole village. I planted \"{Spring.HopeText(hope)}\" with it.", $"온 마을이 모를 심었다. 나는 '{Spring.HopeText(hope)}'{ItemNames.Josa(Spring.HopeText(hope), "을", "를")} 같이 심었다."));
                     Data.ChangeHeart(mine ? 6f : 5f, Loc.T("The paddy is planted. Summer is close.", "논에 모가 다 들어갔어요. 여름이 가까워요."));
                     ColorWave.Request(true);
                     Album.Report("rite", "monaegi");
@@ -174,6 +174,7 @@ public class SpringSpot : MonoBehaviour
     readonly List<SpriteRenderer> crowd = new List<SpriteRenderer>();
     readonly List<SpriteRenderer> tufts = new List<SpriteRenderer>();
     Material mat;
+    bool wasOn;
     const float Reach = 1.3f;
 
     static DataManager Data => DataManager.instance;
@@ -182,7 +183,7 @@ public class SpringSpot : MonoBehaviour
     static int Hour => SpringScenes.Hour;
     Vector2 Center => kind == Kind.Plant ? at : at + new Vector2(0f, 0.35f);
 
-    static readonly Vector2[] CrowdAt = { new Vector2(-3.4f, 0.1f), new Vector2(-2.2f, 0.2f), new Vector2(2.2f, 0.15f), new Vector2(3.3f, 0.05f), new Vector2(4.6f, -1.2f) };
+    static readonly Vector2[] CrowdAt = { new Vector2(-3.95f, 0.1f), new Vector2(-3.25f, 0.2f), new Vector2(2.2f, 0.15f), new Vector2(3.3f, 0.05f), new Vector2(4.6f, -1.2f) };
 
     public void MakeCrowd(Material material)
     {
@@ -216,7 +217,8 @@ public class SpringSpot : MonoBehaviour
                 if (spring) key = "sluice";
                 break;
             case Kind.Plant:
-                bool now = Spring.MonaegiNow(s, Today, Hour);
+                bool now = Spring.MonaegiNow(s, Today, Hour) || (wasOn && RiteScenes.Talking);
+                wasOn = now;
                 key = now ? "monaegi_line" : null;
                 for (int i = 0; i < crowd.Count; i++)
                 {
@@ -369,8 +371,9 @@ public class SamjitCrowd : MonoBehaviour
 {
     readonly List<SpriteRenderer> people = new List<SpriteRenderer>();
     SpriteRenderer lid;
+    bool wasOn;
     Vector2 at;
-    static readonly Vector2[] Around = { new Vector2(-1.2f, 0.3f), new Vector2(1.3f, 0.35f), new Vector2(-0.6f, -0.7f), new Vector2(0.7f, -0.75f), new Vector2(2.1f, -0.2f) };
+    static readonly Vector2[] Around = { new Vector2(-1.1f, 1.2f), new Vector2(-2.1f, 1.0f), new Vector2(-2.3f, 0.1f), new Vector2(-0.2f, 1.1f), new Vector2(-3.1f, 0.6f) };   // 샘 서쪽 빈터 (동쪽은 물, 남쪽은 나무)
 
     public static void Create(Transform parent, Vector2 seat, Material mat)
     {
@@ -378,7 +381,7 @@ public class SamjitCrowd : MonoBehaviour
         go.transform.SetParent(parent, false);
         SamjitCrowd c = go.AddComponent<SamjitCrowd>();
         c.at = seat;
-        c.lid = AreaKit.SpriteAt(go.transform, "Lid", null, seat + new Vector2(0.1f, -0.45f), 6, mat);
+        c.lid = AreaKit.SpriteAt(go.transform, "Lid", null, seat + new Vector2(-1.1f, 0.15f), 6, mat);
         for (int i = 0; i < SpringScenes.Crowd.Length; i++)
         {
             var p = new GameObject("P_" + SpringScenes.Crowd[i]);
@@ -397,8 +400,9 @@ public class SamjitCrowd : MonoBehaviour
     {
         if (Time.frameCount % 30 != 0 || DataManager.instance == null) return;
         StoryState s = DataManager.instance.story;
-        bool on = Spring.SamjitNow(s, SpringScenes.Today, SpringScenes.Hour);
-        if (on) AreaKit.SetSprite(lid, "hwajeon_lid", at + new Vector2(0.1f, -0.45f)); else lid.sprite = null;
+        bool on = Spring.SamjitNow(s, SpringScenes.Today, SpringScenes.Hour) || (wasOn && RiteScenes.Talking);   // 이야기가 끝날 때까지 그대로
+        wasOn = on;
+        if (on) AreaKit.SetSprite(lid, "hwajeon_lid", at + new Vector2(-1.1f, 0.15f)); else lid.sprite = null;
         for (int i = 0; i < people.Count; i++)
         {
             string id = SpringScenes.Crowd[i];

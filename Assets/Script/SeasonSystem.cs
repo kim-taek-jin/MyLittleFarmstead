@@ -62,6 +62,9 @@ public static class SeasonSystem
         }
     }
 
+    // 밝은 종이(앨범) 위에 쓰는 진한 계절 빛깔
+    public static string InkColor(Season s) => s == Season.Spring ? "#b8436f" : s == Season.Summer ? "#2f7d32" : s == Season.Autumn ? "#b0600f" : "#3f5f9e";
+
     public static string Color(Season s)
     {
         switch (s)

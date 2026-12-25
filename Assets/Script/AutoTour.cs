@@ -184,7 +184,7 @@ public class AutoTour : MonoBehaviour
         yield return Morning("여름");
         yield return Places("여름");
         yield return Look("저수지", "Farm", new Vector2(255f, 0f), 11);
-        yield return Look("저수지 안쪽", "Farm", new Vector2(263f, 1.5f), 15);
+        yield return Look("저수지 안쪽", "Farm", new Vector2(267.5f, -1.1f), 15);
         yield return Talk("hangyeol", 11);
         Meet();
         yield return Window("앨범 여름", KeyCode.P, KeyCode.P);
@@ -299,7 +299,7 @@ public class AutoTour : MonoBehaviour
     {
         yield return Look(season + " 농장 마당", "Farm", new Vector2(2f, -3.2f), 10);
         yield return Look(season + " 농장 논밭", "Farm", new Vector2(17f, -7f), 10);
-        yield return Look(season + " 마을 서쪽", "Market", new Vector2(-1f, -4.6f), 11);
+        yield return Look(season + " 마을 서쪽", "Market", new Vector2(0.8f, -4.6f), 11);
         yield return Look(season + " 마을 가운데", "Market", new Vector2(10f, -4.6f), 11);
         yield return Look(season + " 마을 동쪽", "Market", new Vector2(21f, -4.6f), 11);
     }
@@ -446,6 +446,7 @@ public class AutoTour : MonoBehaviour
         yield return Wait(0.3f);
         if (clear) yield return Clear();
         Clock.SetTime(Clock.day, hour, 0f);
+        for (float end = Time.realtimeSinceStartup + 5f; clear && ColorWave.Playing && Time.realtimeSinceStartup < end;) yield return null;   // 색 물결이 지나간 뒤
         yield return Frames(35);                                    // 자리마다 30프레임에 한 번 그림을 바꿈
         yield return Wait(0.3f);
     }

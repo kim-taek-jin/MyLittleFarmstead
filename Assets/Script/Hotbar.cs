@@ -80,7 +80,7 @@ public class Hotbar : MonoBehaviour
         int keyCount = Mathf.Min(9, slots.Count);
         for (int i = 0; i < keyCount; i++)
         {
-            if (KeyInput.Down(KeyCode.Alpha1 + i)) SelectVisibleSlot(i);
+            if (!ChoiceMenu.UsingKeys && KeyInput.Down(KeyCode.Alpha1 + i)) SelectVisibleSlot(i);   // 고르기 창의 [1]~[4]는 거기서만
         }
 
         float scroll = Input.mouseScrollDelta.y;

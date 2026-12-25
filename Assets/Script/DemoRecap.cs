@@ -10,9 +10,9 @@ public static class DemoRecap
         RiteState r = s.rites;
         if (r != null && !string.IsNullOrEmpty(r.dongjiMemory))
             lines.Add(Loc.T($"On the solstice, rolling rice balls, you remembered \"{Rites.MemoryText(r.dongjiMemory)}\".",
-                            $"동짓날 새알심을 빚으며 '{Rites.MemoryText(r.dongjiMemory)}'을(를) 떠올렸어요."));
+                            $"동짓날 새알심을 빚으며 '{Rites.MemoryText(r.dongjiMemory)}'{ItemNames.Josa(Rites.MemoryText(r.dongjiMemory), "을", "를")} 떠올렸어요."));
         if (r != null && !string.IsNullOrEmpty(r.burned))
-            lines.Add(Loc.T($"You let the moon house fire take {Yours(Rites.BurnText(r.burned))}.", $"달집에 {Rites.BurnText(r.burned)}을(를) 태워 보냈어요."));
+            lines.Add(Loc.T($"You let the moon house fire take {Yours(Rites.BurnText(r.burned))}.", $"달집에 {Rites.BurnText(r.burned)}{ItemNames.Josa(Rites.BurnText(r.burned), "을", "를")} 태워 보냈어요."));
         if (r != null && !string.IsNullOrEmpty(r.wish))
             lines.Add(Loc.T($"Your wish paper said: \"{Rites.WishText(r.wish)}\".", $"소원지에는 '{Rites.WishText(r.wish)}'라고 적었어요."));
 

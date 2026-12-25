@@ -148,6 +148,7 @@ public class NightLight : MonoBehaviour
         bool hidden = cam == null || !cam.orthographic || time == null || StarHill.Active || TitleScreen.Open || Opening.Open || (!outdoors && !indoors);
 
         float hour = time != null ? time.hour + time.minute / 60f : 12f;
+        if (data != null) hour = NightCurve.Evening(hour, (int)data.CurrentSeason);
         bool weather = data != null && (data.raining || data.snowing);
         bool moon = data != null && time != null && (MoonTonight(data.story.rites, time.day, time.hour) || Autumn.MoonNight(data.story, time.day, time.hour));
         NightCurve.Sample(hour, weather, moon, out float nr, out float ng, out float nb, out float a);
@@ -168,9 +169,12 @@ public class NightLight : MonoBehaviour
         float step = 1f / TexelsPerUnit;
         float ox = Mathf.Floor((cp.x - halfW) / step) * step - 4f * step, oy = Mathf.Floor((cp.y - halfH) / step) * step - 4f * step;
 
+        bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
         if (indoors)
         {
-            Color32 c = new Color(IndoorColor.r, IndoorColor.g, IndoorColor.b, IndoorWarm * night);
+            float ir = IndoorColor.r, ig = IndoorColor.g, ib = IndoorColor.b, ia = IndoorWarm * night;
+            if (linear) NightCurve.ForLinear(ref ir, ref ig, ref ib, ref ia);
+            Color32 c = new Color(ir, ig, ib, ia);
             for (int i = 0; i < pixels.Length; i++) pixels[i] = c;
         }
         else
@@ -198,6 +202,7 @@ public class NightLight : MonoBehaviour
                     warm = NightCurve.Band(tw[i] > 1f ? 1f : tw[i]) * WarmMax * night;
                 }
                 NightCurve.Mix(nr, ng, nb, a, l, r, gg, b, warm, out float cr, out float cg, out float cb, out float ca);
+                if (linear) NightCurve.ForLinear(ref cr, ref cg, ref cb, ref ca);
                 pixels[i] = new Color32((byte)(cr * 255f), (byte)(cg * 255f), (byte)(cb * 255f), (byte)(ca * 255f));
             }
         }

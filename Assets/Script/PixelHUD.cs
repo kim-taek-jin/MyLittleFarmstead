@@ -29,7 +29,7 @@ public class PixelHUD : MonoBehaviour
     static readonly string[] OldUI = { "WoodText", "StoneText", "GoldText", "DayText", "TimeText",
         "HealthSlider", "HungerSlider", "ThirstSlider", "EnergySlider", "SpecialItemPanel1", "ToggleCraftingButton" };
 
-    private RectTransform root;
+    private RectTransform root, infoBox;
     private TextMeshProUGUI infoLine1, infoLine2, heldName;
     private readonly List<RectTransform> barFills = new List<RectTransform>();
     private RectTransform hotbarRoot;
@@ -108,6 +108,7 @@ public class PixelHUD : MonoBehaviour
 
         // 왼쪽 위 정보 상자
         RectTransform info = Box("Info", root, new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(440f, 104f));
+        infoBox = info;
         infoLine1 = Label("Line1", info, 34f, TextAlignmentOptions.Left);
         Place(infoLine1.rectTransform, 22f, -12f, 400f, 44f);
         infoLine2 = Label("Line2", info, 28f, TextAlignmentOptions.Left);
@@ -332,6 +333,17 @@ public class PixelHUD : MonoBehaviour
         bag.SetActive(false);
     }
 
+    // 날짜가 두 자리가 되고 장날 표시까지 붙으면 상자가 글에 맞춰 넓어짐 (줄이 넘어가지 않게)
+    string fitted;
+    void FitInfo()
+    {
+        if (infoLine1.text == fitted) return;
+        fitted = infoLine1.text;
+        float need = Mathf.Max(400f, Mathf.Ceil(infoLine1.GetPreferredValues(fitted, 2000f, 0f).x) + 4f);
+        Place(infoLine1.rectTransform, 22f, -12f, need, 44f);
+        infoBox.sizeDelta = new Vector2(need + 40f, infoBox.sizeDelta.y);
+    }
+
     // ---------------------------------------------------------------- 매 프레임
     void Update()
     {
@@ -345,7 +357,8 @@ public class PixelHUD : MonoBehaviour
             string clock = time != null ? time.FormattedTime : "";
             int day = time != null ? time.day : 1;
             infoLine1.text = $"<color={SeasonSystem.Color(s)}>{SeasonSystem.Name(s)}</color> " + Loc.T($"Day {day}", $"{day}일째") + $"  {clock}"
-                + (MarketState.IsMarketDay(day) ? "  <color=#8fd0ff>" + Loc.T("Market day", "장날") + "</color>" : "");
+                + (MarketState.IsMarketDay(day) ? "  <size=28><color=#8fd0ff>" + Loc.T("Market day", "장날") + "</color></size>" : "");
+            FitInfo();
             string weather = data.snowing ? "<color=#dfe8ff>" + Loc.T("Snow", "눈") + "</color>"
                 : data.raining ? "<color=#8fd0ff>" + Loc.T("Rain", "비") + "</color>"
                 : "<color=#ffd84a>" + Loc.T("Sunny", "맑음") + "</color>";

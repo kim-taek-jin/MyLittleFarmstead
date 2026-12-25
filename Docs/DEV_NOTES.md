@@ -1334,6 +1334,15 @@ Unity 없이 게임을 볼 수 있게, 같은 픽셀 아트와 규칙을 자바�
 - **새 장면을 만들면**: 그 계절 순서에 `yield return Act("이름", "장면", 자리, 시각, () => 끝난 조건, E를 누를 횟수)` 한 줄. 끝나지 않으면 기록에 `[안 됨]`.
 - 한 계절에서 점검 코드가 넘어져도 다음 계절로 이어 감 (`Guard`).
 
+### 첫 자동 점검에서 고친 것
+
+- **화면 순서**: 색 물결(-30), 눈·비(-20), 정보 상자·핫바(PixelHUD, -10), 장면 메뉴(0~), 알림·대화(HUD, 500). 물결과 날씨가 정보 상자를 덮던 문제.
+- **밤 밝기**: 프로젝트가 Linear 색 공간이라 밤 덮개가 옅게 섞였음 → `NightCurve.ForLinear`. 겨울과 가을은 해가 일찍 짐 → `NightCurve.Evening`.
+- **모인 이웃**: 일이 끝나는 순간 사라지지 않고 이야기(`RiteScenes.Talking`)가 끝날 때까지 남음.
+- **솥과 달집**: 보일 때만 [E]에 답함 (여름 부침개, 가을 송편 때 겨울 팥죽 글이 나오던 문제).
+- **한국어**: 줄바꿈은 띄어쓰기에서만 (TMP Settings), 조사는 `ItemNames.Josa`로. `을(를)`, `와(과)`는 쓰지 않기.
+- **방**: 화면이 16:9보다 좁으면 카메라가 옆으로 주인공을 따라감.
+
 ## F-4b: 두 번째 겨울
 
 규칙은 `SecondWinter.cs`, 글은 `SecondWinterText.cs`, 장면은 `SecondWinterScenes.cs`(`SecondWinterSpot`), 그림은 `Tools/pixelart/secondwinter.py`. 검사는 `Program.cs`의 `SecondWinterTests`.

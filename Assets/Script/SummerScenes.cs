@@ -328,7 +328,7 @@ public class SummerSpot : MonoBehaviour
 
     // Crowd 순서: 할머니, 동수, 미나, 명숙, 이장님, 한결
     static readonly Vector2[] DanoAt = { new Vector2(1.6f, -0.1f), new Vector2(-1.9f, 0f), new Vector2(-1.0f, -0.2f), new Vector2(-2.8f, 0f), new Vector2(3.1f, 0.45f), new Vector2(-3.7f, 0.05f) };
-    static readonly Vector2[] RiceAt = { new Vector2(-3.4f, 0.1f), new Vector2(-2.2f, 0.2f), new Vector2(2.2f, 0.15f), new Vector2(3.3f, 0.05f), new Vector2(4.4f, 0.1f), new Vector2(-4.5f, 0f) };
+    static readonly Vector2[] RiceAt = { new Vector2(-3.95f, 0.1f), new Vector2(-3.25f, 0.2f), new Vector2(2.2f, 0.15f), new Vector2(3.3f, 0.05f), new Vector2(4.4f, 0.1f), new Vector2(-4.65f, 0f) };
     static readonly Vector2[] CreekSeats = { new Vector2(1.8f, -0.5f), new Vector2(-2.5f, -0.5f), new Vector2(-1.7f, -0.5f), new Vector2(2.6f, -0.5f), new Vector2(3.5f, -0.5f), new Vector2(4.4f, -0.5f) };
 
     // F-2c: 평상에 앉은 이웃 (동수 아저씨는 옆에 서서). 할머니와 이장님은 오지 않음
@@ -377,11 +377,13 @@ public class SummerSpot : MonoBehaviour
         }
     }
 
+    bool wasOn;
     void Refresh()
     {
         if (Data == null) return;
         StoryState s = Data.story;
-        bool now = Now();
+        bool now = Now() || (wasOn && crowd.Count > 0 && RiteScenes.Talking);   // 일이 끝나도 이야기하는 동안은 이웃들이 그대로
+        wasOn = now;
         string key = !now ? null : kind == Kind.Changpo ? "changpo" : kind == Kind.Griddle ? "pancake_griddle" : kind == Kind.Dano ? "dano_basin" : kind == Kind.Boknal ? "boknal_tray"
             : kind == Kind.Dye ? "balsam_tray" : kind == Kind.Balsam ? "balsam_" + Summer.BalsamStage(s, Today) : null;
         Vector2 bottom = at + (kind == Kind.Dano ? new Vector2(0.5f, -0.4f) : kind == Kind.Boknal ? new Vector2(0.9f, 0.4f) : kind == Kind.Dye ? new Vector2(0f, -0.8f) : Vector2.zero);

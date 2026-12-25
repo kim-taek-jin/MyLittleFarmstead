@@ -10,6 +10,7 @@
   <!-- Unity 없이 도는 게임 파일만 (check.sh가 만든 복사본에서). 테스트가 새 파일을 쓰면 여기에 더함 -->
   <ItemGroup>
     <Compile Include="../.build/src/ItemDB.cs" />
+    <Compile Include="../.build/src/NightCurve.cs" />
     <Compile Include="../.build/src/ItemNames.cs" />
     <Compile Include="../.build/src/CropDB.cs" />
     <Compile Include="../.build/src/CropData.cs" />

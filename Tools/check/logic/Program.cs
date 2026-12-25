@@ -102,8 +102,38 @@ static class Program
         Section("마을 V-1", Village);
         Section("그림·소리 파일", AssetRefs);
 
+        Evenings();
+        LinearNight();
         Console.WriteLine(fails == 0 ? $"ALL PASSED ({lang}, {passes})" : $"{fails} FAILED ({lang}, {passes} passed)");
         return fails == 0 ? 0 : 1;
+    }
+
+    // ---------------------------------------------------------------- 저녁: 겨울과 가을은 일찍 어두워짐
+    static void Evenings()
+    {
+        float Dark(float hour, int season) { NightCurve.Sample(NightCurve.Evening(hour, season), false, false, out _, out _, out _, out float a); return a; }
+        Check(Dark(19f, 0) > 0.4f && Dark(19f, 2) < 0.35f, "겨울 저녁 7시는 어둡고 여름은 아직 어스름");
+        Check(Dark(14f, 0) == 0f && Dark(12f, 3) == 0f, "낮은 어느 계절이나 밝음");
+        for (int season = 0; season < 4; season++)
+            for (float h = 13f; h < 25.9f; h += 0.1f)
+                Check(Dark(h + 0.1f, season) >= Dark(h, season) - 0.02f, $"저녁은 점점 어두워짐 {season} {h:0.0}");
+    }
+
+    // 유니티의 Linear 색 공간에서 섞어도 그림판에서 정한 밤빛과 같은지
+    static void LinearNight()
+    {
+        for (float h = 0f; h < 24f; h += 0.5f)
+        {
+            NightCurve.Sample(h, false, false, out float r, out float g, out float b, out float a);
+            float r2 = r, g2 = g, b2 = b, a2 = a;
+            NightCurve.ForLinear(ref r2, ref g2, ref b2, ref a2);
+            foreach (float s in new[] { 0.3f, 0.5f, 0.8f })
+                foreach (var (c, c2) in new[] { (r, r2), (g, g2), (b, b2) })
+                {
+                    double want = s * (1 - a) + c * a, got = Math.Pow(Math.Pow(s, 2.2) * (1 - a2) + Math.Pow(c2, 2.2) * a2, 1 / 2.2);
+                    Check(Math.Abs(want - got) < 0.075, $"밤빛 {h}시 밝기 {s}: {want:0.00} / {got:0.00}");
+                }
+        }
     }
 
     // ---------------------------------------------------------------- 아이템, 작물

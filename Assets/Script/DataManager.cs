@@ -448,7 +448,7 @@ public class DataManager : MonoBehaviour
         if (def.thirst > 0f) today.drankWater = true;
 
         if (def.category == ItemCategory.Food && def.heart > 0f) Album.Report("eat_cooked", def.name);
-        string msg = Loc.T($"Ate {def.name}.", $"{ItemNames.Display(def.name)}을(를) 먹었어요.");
+        string msg = Loc.T($"Ate {def.name}.", $"{ItemNames.Display(def.name)}{ItemNames.Josa(ItemNames.Display(def.name), "을", "를")} 먹었어요.");
         if (def.heart > 0f)
         {
             ChangeHeart(def.heart, null);

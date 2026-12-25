@@ -26,6 +26,15 @@ public static class NightCurve
         { 24.00f, 0.06f, 0.08f, 0.20f, NightA },
     };
 
+    // 해 지는 때는 계절마다: 겨울은 1시간 15분, 가을은 30분 일찍 어두워짐. 오후 시각을 그만큼 앞당겨 읽음 (한밤과 새벽은 그대로)
+    public static float Evening(float hour, int season)
+    {
+        float early = season == 0 ? 1.25f : season == 3 ? 0.5f : 0f;
+        if (hour <= 13f || hour >= 24f) return hour;
+        float shifted = hour + early * Smooth((hour - 13f) / 2f);
+        return shifted > 23.99f ? 23.99f : shifted;
+    }
+
     // hour: 0~26 (24 이상은 자정 넘긴 새벽)
     public static void Sample(float hour, bool weather, bool moon, out float r, out float g, out float b, out float a)
     {
@@ -68,6 +77,29 @@ public static class NightCurve
         if (t < 0f) t = 0f; else if (t > 1f) t = 1f;
         return t * t * (3f - 2f * t);
     }
+
+    // 이 프로젝트는 Linear 색 공간이라, 같은 a로 덮어도 그림판(감마)에서 정한 것보다 훨씬 옅게 섞임.
+    // 중간 밝기의 그림 위에서 감마로 섞은 것과 같은 결과가 나오도록 색과 a를 바꿔 줌.
+    public static void ForLinear(ref float r, ref float g, ref float b, ref float a)
+    {
+        if (a <= 0f) return;
+        float keep = Table(toLinear, 1f - a), outA = 1f - keep;
+        r = Channel(r, a, keep, outA); g = Channel(g, a, keep, outA); b = Channel(b, a, keep, outA);
+        a = outA;
+    }
+
+    static float Channel(float c, float a, float keep, float outA) =>
+        Table(toGamma, (Table(toLinear, 0.5f * (1f - a) + c * a) - Table(toLinear, 0.5f) * keep) / outA);
+
+    const int TableSize = 2048;
+    static readonly float[] toLinear = Powers(2.2), toGamma = Powers(1.0 / 2.2);   // 칸마다 거듭제곱을 다시 셈하지 않게
+    static float[] Powers(double p)
+    {
+        var t = new float[TableSize + 1];
+        for (int i = 0; i <= TableSize; i++) t[i] = (float)System.Math.Pow(i / (double)TableSize, p);
+        return t;
+    }
+    static float Table(float[] t, float v) => t[v <= 0f ? 0 : v >= 1f ? TableSize : (int)(v * TableSize + 0.5f)];
 
     // 불빛 세기를 띠로 나눕니다 (부드러운 번짐 대신 픽셀 그림 같은 동그란 띠).
     public const int Bands = 6;

@@ -128,7 +128,7 @@ public class HUD : MonoBehaviour
         Stretch(statusText.rectTransform);
 
         // 공지 패널
-        RectTransform panel = CreatePanel("Announcement", root, new Color(0.05f, 0.05f, 0.08f, 0.82f));
+        RectTransform panel = CreatePanel("Announcement", root, new Color(0.05f, 0.05f, 0.08f, 0.93f));
         SetAnchors(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(820f, 440f));
         announcePanel = panel.gameObject;
         announceGroup = announcePanel.AddComponent<CanvasGroup>();
@@ -242,8 +242,8 @@ public class HUD : MonoBehaviour
         bool reached = extra || albumPage <= story.season || albumPage <= story.highestSeason;
         var photos = extra ? AlbumDB.Second : AlbumDB.ForSeason(page);
 
-        albumTitle.text = $"<color={SeasonSystem.Color(page)}>{SeasonSystem.Name(page)}</color>   <size=26>{Album.Count(story, page)}/{AlbumDB.PerSeason}</size>";
-        if (extra) albumTitle.text = $"<color=#ffd84a>{SecondWinterText.T("a_page")}</color>   <size=26>{Album.SecondCount(story)}/{photos.Count}</size>";
+        albumTitle.text = $"<color={SeasonSystem.InkColor(page)}>{SeasonSystem.Name(page)}</color>   <size=26>{Album.Count(story, page)}/{AlbumDB.PerSeason}</size>";
+        if (extra) albumTitle.text = $"<color=#9a6410>{SecondWinterText.T("a_page")}</color>   <size=26>{Album.SecondCount(story)}/{photos.Count}</size>";
         albumFooter.text = reached
             ? Loc.T($"[<-] [->] Season    [P] Close        Total {Album.Total(story)}/{AlbumDB.YearCount}", $"[<-] [->] 계절    [P] 닫기        모두 {Album.Total(story)}/{AlbumDB.YearCount}")
             : Loc.T("This season hasn't come yet. Keep living well.    [<-] [->]  [P]", "아직 오지 않은 계절이에요. 잘 지내다 보면 와요.    [<-] [->]  [P]");
@@ -325,7 +325,7 @@ public class HUD : MonoBehaviour
     void ShowLine()
     {
         dialogueText.text = dialogueLines[dialogueIndex];
-        if (!isChoice) dialogueHint.text = dialogueIndex < dialogueLines.Length - 1 ? "[E] Next" : "[E] Close";
+        if (!isChoice) dialogueHint.text = dialogueIndex < dialogueLines.Length - 1 ? Loc.T("[E] Next", "[E] 다음") : Loc.T("[E] Close", "[E] 닫기");
     }
 
     void CloseDialogue()
@@ -388,7 +388,7 @@ public class HUD : MonoBehaviour
             toasts.RemoveAt(0);
         }
 
-        RectTransform bg = CreatePanel("Toast", root, new Color(0f, 0f, 0f, 0.6f));
+        RectTransform bg = CreatePanel("Toast", root, new Color(0.08f, 0.06f, 0.05f, 0.9f));
         SetAnchors(bg, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(900f, ToastHeight - 6f));
         TextMeshProUGUI text = CreateText("Text", bg, 24f);
         Stretch(text.rectTransform, 8f);

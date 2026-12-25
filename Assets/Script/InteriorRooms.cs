@@ -92,7 +92,9 @@ public static class InteriorRooms
         Rect rect = r.WorldRect;
         float halfH = Mathf.Min(rect.height * 0.5f, rect.width * 0.5f / Mathf.Max(0.01f, cam.aspect));
         cam.orthographicSize = halfH;
-        cam.transform.position = new Vector3(rect.center.x, rect.center.y, cam.transform.position.z);
+        float slack = Mathf.Max(0f, rect.width * 0.5f - halfH * cam.aspect);                    // 화면이 방보다 좁으면(16:10 등) 옆으로 따라감
+        float x = PlayerAction.instance != null ? PlayerAction.instance.transform.position.x : rect.center.x;
+        cam.transform.position = new Vector3(Mathf.Clamp(x, rect.center.x - slack, rect.center.x + slack), rect.center.y, cam.transform.position.z);
     }
 
     // ---------------------------------------------------------------- 장면을 열 때

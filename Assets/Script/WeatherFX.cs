@@ -29,7 +29,7 @@ public class WeatherFX : MonoBehaviour
     {
         Canvas canvas = gameObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 400;   // HUD(500) 아래, 게임 화면 위
+        canvas.sortingOrder = -20;   // 정보 상자와 핫바(PixelHUD, -10) 아래, 게임 화면 위
         CanvasScaler scaler = gameObject.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);

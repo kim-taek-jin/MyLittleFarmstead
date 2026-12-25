@@ -17,6 +17,9 @@ public class ChoiceMenu : MonoBehaviour
     System.Action<int> onPick;
     int count, openedFrame;
 
+    static int closedFrame = -1;
+    public static bool UsingKeys => Open || Time.frameCount == closedFrame;   // 고른 바로 그 프레임까지
+
     public static void Show(string question, string[] options, System.Action<int> pick)
     {
         if (instance == null)
@@ -73,6 +76,7 @@ public class ChoiceMenu : MonoBehaviour
     void Choose(int i)
     {
         if (!Open || i < 0 || i >= count) return;
+        closedFrame = Time.frameCount;
         root.gameObject.SetActive(false);
         System.Action<int> pick = onPick;
         onPick = null;
