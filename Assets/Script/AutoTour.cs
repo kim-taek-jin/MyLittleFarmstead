@@ -377,9 +377,11 @@ public class AutoTour : MonoBehaviour
         yield return Menu("궤짝 창", () => KeyInput.Press(KeyCode.E), box != null ? box.storagePanel : null);
 
         label = "쓰러짐 화면";                                       // 그림만 (정말 쓰러지지는 않음)
-        GameObject over = D.gameOverPanel;
-        if (over == null) Fail(label + ": 장면에 없음");
-        else { over.SetActive(true); yield return Wait(0.4f); yield return Shot(label); over.SetActive(false); }
+        CollapseScreen over = CollapseScreen.Show(null);
+        yield return Wait(0.5f);
+        yield return Shot(label);
+        over.Close();
+        yield return Wait(0.2f);
 
         yield return Go("Market", InteriorRooms.Anchor("store", "arrive", Vector2.zero), 11);
         Shop shop = Shop.Current;

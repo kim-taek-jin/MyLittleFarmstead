@@ -25,7 +25,7 @@
 | well_0, Storage | 우물, 궤짝 (FarmMap이 자리를 옮김) | 쓰임 | |
 | CraftingManager + Canvas/CraftingPanel | C키 만들기 창 | 지금은 코드가 만듦 (S-1) → 장면에서 뺌 | ✂ |
 | Canvas/StoragePanel (+자식) | 궤짝 창 | 지금은 코드가 만듦 (S-1) → 장면에서 뺌 | ✂ |
-| Canvas/GameOverPanel (+자식) | 쓰러졌을 때 화면 | 쓰임 | |
+| Canvas/GameOverPanel (+자식) | 쓰러졌을 때 화면 | 지금은 코드가 만듦 (S-1) → 장면에서 뺌 | ✂ |
 | Canvas/HotbarPanel | 단축칸 논리 (Hotbar). 예전 그림만 숨김 | 쓰임 | |
 | Canvas | 위 창들의 바탕. 붙은 UIManager는 시간 글자가 숨겨져 하는 일이 없음 | 쓰임 | |
 | EventSystem | 클릭 받기 | 쓰임 → 코드가 대신 만듦 (2단계) | ✂ |
@@ -69,6 +69,8 @@
 | Canvas/TextMeshPro - Text (UI) (ShopSlot 프리팹) | 꺼진 채 남은 상점 칸 하나 | 안 쓰임 | ✂ |
 
 ## MiniGame (18개)
+
+S-1 뒤: Canvas와 그 안의 흥정 창은 모두 뺐고, `HaggleGame`이 실행 중에 만듭니다. 남은 것은 카메라, MiniGameManager, 배경 그림.
 
 장날 장터의 흥정(MarketFair)에서 씁니다.
 

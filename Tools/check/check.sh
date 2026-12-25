@@ -38,7 +38,7 @@ both() {   # 한국어와 영어를 같이 돌리고, 결과는 차례로 보여
   wait $a || ok=1; wait $b || ok=1
   cat "$BUILD/ko.log" "$BUILD/en.log"
 }
-echo "== 창 (만들기, 궤짝, 장보기)"
+echo "== 창 (만들기, 궤짝, 장보기, 흥정, 쓰러짐)"
 out="$(dotnet build "$HERE/ui/Ui.csproj" -nologo -clp:NoSummary -v q 2>&1)" || { echo "$out" | grep -E 'error' | sed "s#$BUILD/src/#Assets/Script/#" | sort -u; echo "창 빌드 실패"; exit 1; }
 rm -rf "$BUILD/windows"
 window_check() {   # 그림은 .build/windows/ko, en

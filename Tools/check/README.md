@@ -24,7 +24,7 @@ bash Tools/check/check.sh compile  # 컴파일만
 
 ## 1-2. 창 그려 보기 (ui/)
 
-만들기, 궤짝, 장보기 창의 진짜 코드를 작은 대역 엔진(`ui/Engine.cs`) 위에서 돌립니다.
+만들기, 궤짝, 장보기, 흥정, 쓰러짐 창의 진짜 코드를 작은 대역 엔진(`ui/Engine.cs`) 위에서 돌립니다.
 - `ui/Program.cs`: 열기, 사고팔기, 만들기, 옮기기, 닫기를 실제로 눌러 봄
 - `ui/render.js`: 그 창을 게임의 글꼴과 그림으로 그려 `.build/windows/ko`, `en`에 PNG로 남기고, 칸을 넘친 글과 없는 그림을 잡음 (node와 playwright가 있을 때만)
 

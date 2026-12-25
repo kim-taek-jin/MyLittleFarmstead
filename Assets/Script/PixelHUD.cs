@@ -85,12 +85,6 @@ public class PixelHUD : MonoBehaviour
             {
                 if (OldUI.Contains(t.name)) t.gameObject.SetActive(false);
                 if (t.name == "IntroPanel") introPanel = t.gameObject;
-                if (t.name == "GameOverPanel")
-                    foreach (TMP_Text text in t.GetComponentsInChildren<TMP_Text>(true))
-                    {
-                        if (text.text.Trim() == "GAME OVER") text.text = Loc.T("You collapsed...", "쓰러졌어요...");
-                        else if (text.text.Trim() == "RESTART") text.text = Loc.T("Try again", "다시 하기");
-                    }
             }
     }
 
@@ -351,7 +345,7 @@ public class PixelHUD : MonoBehaviour
     // ---------------------------------------------------------------- 매 프레임
     void Update()
     {
-        bool intro = (introPanel != null && introPanel.activeInHierarchy) || TitleScreen.Blocking;
+        bool intro = (introPanel != null && introPanel.activeInHierarchy) || TitleScreen.Blocking || HaggleGame.Showing;
         if (canvas != null && canvas.enabled == intro) canvas.enabled = !intro;
         DataManager data = DataManager.instance;
         GameTimeManager time = GameTimeManager.instance;

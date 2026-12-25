@@ -6,7 +6,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 만들기, 궤짝, 장보기 창의 바탕: 뒤를 어둡게 덮고 가운데에 창 하나. 장면에 놓지 않고 실행 중에 만들며, 장면이 바뀌면 같이 사라집니다.
+// 만들기, 궤짝, 장보기, 흥정, 쓰러짐 창의 바탕: 뒤를 어둡게 덮고 가운데에 창 하나. 장면에 놓지 않고 실행 중에 만들며, 장면이 바뀌면 같이 사라집니다.
 // 창이 열려 있는 동안(Busy) 주인공은 걷지 않고, 다른 창을 여는 키도 듣지 않습니다.
 public class MenuWindow
 {
@@ -19,7 +19,8 @@ public class MenuWindow
     public readonly RectTransform Frame;    // 창 (왼쪽 위 기준으로 MenuKit.Place)
 
     public bool IsOpen => Panel != null && Panel.activeInHierarchy;
-    public bool Listening => IsOpen && Time.frameCount > openedFrame;      // 연 바로 그 키([E])로 다시 닫히지 않게
+    // 키를 듣는지: 맨 나중에 연 창만, 그리고 연 바로 그 키([E])로 다시 닫히지 않게 다음 프레임부터
+    public bool Listening => IsOpen && Time.frameCount > openedFrame && all.FindLast(w => w.IsOpen) == this;
     int openedFrame;
 
     // 열려 있거나, 바로 이 프레임에 닫힘 (Esc 한 번에 창도 닫히고 멈춤 메뉴도 열리는 일이 없게)
@@ -38,12 +39,12 @@ public class MenuWindow
     public static bool Blocked => TitleScreen.Blocking || PauseMenu.Open || HUD.DialogueOpen || HUD.AlbumOpen || HUD.AnnouncementOpen
                                   || PixelHUD.BagOpen || PixelHUD.ViewOpen || ChoiceMenu.Open || Busy;
 
-    public MenuWindow(string name, GameObject owner, Vector2 size, Color border, Color fill)
+    public MenuWindow(string name, GameObject owner, Vector2 size, Color border, Color fill, float dim = 0.5f, int order = Order)
     {
         all.RemoveAll(w => w.Panel == null);        // 지난 장면의 창
-        RectTransform canvas = ScreenUI.Canvas(name, Order);
+        RectTransform canvas = ScreenUI.Canvas(name, order);
         SceneManager.MoveGameObjectToScene(canvas.gameObject, owner.scene);
-        RectTransform shade = ScreenUI.Rect("Shade", canvas, new Color(0f, 0f, 0f, 0.5f), true);     // 뒤쪽 클릭을 막음
+        RectTransform shade = ScreenUI.Rect("Shade", canvas, new Color(0f, 0f, 0f, dim), true);     // 뒤쪽 클릭을 막음
         ScreenUI.Stretch(shade);
         Panel = shade.gameObject;
         Frame = ScreenUI.Box("Frame", shade, border, fill);
@@ -56,6 +57,7 @@ public class MenuWindow
     {
         if (IsOpen) return;
         openedFrame = Time.frameCount;
+        all.Remove(this); all.Add(this);
         Panel.SetActive(true);
         Sfx.Play("open", 0.8f);
     }

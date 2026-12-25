@@ -10,11 +10,11 @@ REF = re.compile(r'\{fileID: (-?\d+)\}')          # guid가 없는 것 = 같은 
 # 코드가 이름으로 찾거나 씬에만 있는 것 (Docs/SCENE_AUDIT.md의 "쓰임")
 NEED = {
     'Farm': ['Main Camera', 'GameManager', 'AudioManager', 'Player', 'Grid', 'Global Light 2D', 'Directional Light', 'BackGroundFarm_0',
-             'HomePortal', 'MarketPortal', 'well_0', 'Storage', 'CraftingManager', 'Canvas', 'GameOverPanel',
+             'HomePortal', 'MarketPortal', 'well_0', 'Storage', 'CraftingManager', 'Canvas',
              'HotbarPanel', 'Wood', 'Stone', 'Apple'],
     'Home': ['Main Camera', 'BackGroundHome_0', 'Bed', 'FarmPortal'],
     'Market': ['Main Camera', 'BackGroundMarket_0', 'Shopkeeper', 'FarmPortal', 'Exit_0'],
-    'MiniGame': ['Main Camera', 'BGMG_0', 'MiniGameManager', 'Canvas', 'HagglePanel', 'ResultText', 'SuccessZone'],
+    'MiniGame': ['Main Camera', 'BGMG_0', 'MiniGameManager'],
 }
 
 

@@ -1149,6 +1149,8 @@ BACKGROUNDS = {
     'bg_farm': farm,
     'bg_home': home,
     'bg_market': market,
-    'bg_minigame': lambda: __import__('haggle').scene(),
+    'bg_minigame': lambda: __import__('hagglestall').scene(),
+    'bg_minigame_good': lambda: __import__('hagglestall').scene('good'),
+    'bg_minigame_no': lambda: __import__('hagglestall').scene('no'),
     'bg_city': city,
 }

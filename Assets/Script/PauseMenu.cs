@@ -69,7 +69,7 @@ public class PauseMenu : MonoBehaviour
 
     bool OtherUIOpen()
     {
-        if (HUD.DialogueOpen || HUD.AlbumOpen || HUD.AnnouncementOpen || PixelHUD.BagOpen || PixelHUD.ViewOpen || MenuWindow.Busy) return true;
+        if (HUD.DialogueOpen || HUD.AlbumOpen || HUD.AnnouncementOpen || PixelHUD.BagOpen || PixelHUD.ViewOpen || (MenuWindow.Busy && !HaggleGame.Showing)) return true;
         if (TitleScreen.Blocking) return true;     // 타이틀 화면, 오프닝 (ESC는 오프닝 건너뛰기에 씀)
         if (Time.frameCount - HUD.DialogueClosedFrame <= 1) return true;
         return false;

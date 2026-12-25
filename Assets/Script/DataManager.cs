@@ -35,7 +35,6 @@ public class DataManager : MonoBehaviour
     public Slider energySlider;
     public Transform specialItemContentParent;
     public GameObject specialItemSlotPrefab;
-    public GameObject gameOverPanel;
 
     // --- 플레이어 상태 변수 ---
     public float health = 100f;
@@ -265,18 +264,6 @@ public class DataManager : MonoBehaviour
         thirstSlider = FindInScene<Slider>(scene, "ThirstSlider");
         energySlider = FindInScene<Slider>(scene, "EnergySlider");
         specialItemContentParent = FindInScene<Transform>(scene, "SpecialItemPanel1");
-        gameOverPanel = FindInScene<Transform>(scene, "GameOverPanel")?.gameObject;
-
-        // 씬에 저장된 RESTART 버튼은 '씬에 있던(곧 파괴되는) DataManager'를 가리키므로
-        // 살아있는 DataManager의 RestartGame을 런타임에 다시 연결합니다.
-        if (gameOverPanel != null)
-        {
-            foreach (Button button in gameOverPanel.GetComponentsInChildren<Button>(true))
-            {
-                button.onClick.RemoveListener(RestartGame);
-                button.onClick.AddListener(RestartGame);
-            }
-        }
         UpdateAllUI();
     }
 
@@ -965,27 +952,11 @@ public class DataManager : MonoBehaviour
         PlayerAction player = PlayerAction.instance;
         if (player != null) player.enabled = false;
 
-        if (gameOverPanel != null)
-        {
-            gameOverPanel.SetActive(true);
-            Time.timeScale = 0f;
-        }
-        else
-        {
-            // 게임오버 패널이 없는 씬(집, 시장 등)에서는 잠시 후 자동 재시작
-            HUD.Announce(Loc.T("<size=42>You collapsed...</size>\n\nTake better care of yourself.\nWaking up from your last save.", "<size=42>쓰러졌어요...</size>\n\n몸을 좀 더 아껴 줘요.\n마지막 저장에서 다시 깨어나요."), 3f);
-            Time.timeScale = 0f;
-            StartCoroutine(AutoRestart());
-        }
+        Time.timeScale = 0f;
+        CollapseScreen.Show(RestartGame);
     }
 
-    IEnumerator AutoRestart()
-    {
-        yield return new WaitForSecondsRealtime(3f);
-        RestartGame();
-    }
-
-    // 게임오버 화면의 RESTART 버튼: 마지막 저장(마지막 아침)에서 다시 시작합니다.
+    // 쓰러짐 화면의 [일어나기]: 마지막 저장(마지막 아침)에서 다시 시작합니다.
     public void RestartGame()
     {
         // 버튼에 리스너가 중복 연결되어 있어도 한 번만 실행되도록

@@ -17,7 +17,7 @@ namespace UnityEngine
         public override bool Equals(object o) => o is Object u ? this == u : o is null && destroyed;
         public override int GetHashCode() => base.GetHashCode();
         public static void DontDestroyOnLoad(Object o) { }
-        public static void Destroy(Object o) { if (o is GameObject g) g.Kill(); else if (!(o is null)) o.destroyed = true; }
+        public static void Destroy(Object o, float t = 0f) { if (o is GameObject g) g.Kill(); else if (!(o is null)) o.destroyed = true; }
         public static T FindFirstObjectByType<T>() where T : class => GameObject.All.Where(g => g.activeInHierarchy).SelectMany(g => g.parts).OfType<T>().FirstOrDefault();
         public static T[] FindObjectsByType<T>(FindObjectsInactive i, FindObjectsSortMode s) where T : class => GameObject.All.SelectMany(g => g.parts).OfType<T>().ToArray();
     }
@@ -64,7 +64,12 @@ namespace UnityEngine
         public bool CompareTag(string t) => false;
     }
     public class Behaviour : Component { public bool enabled = true; }
-    public class MonoBehaviour : Behaviour { }
+    public class MonoBehaviour : Behaviour
+    {
+        internal string invoked;                 // Invoke: 기다리지 않고 이름만 기억 (테스트가 직접 부름)
+        public void Invoke(string method, float after) { invoked = method; }
+    }
+    public class SpriteRenderer : Component { public Sprite sprite; }
     public class Collider2D : Behaviour { }
 
     public class Transform : Component, IEnumerable
@@ -101,7 +106,7 @@ namespace UnityEngine
     public enum RenderMode { ScreenSpaceOverlay }
     public class Canvas : Behaviour { public RenderMode renderMode; public int sortingOrder; }
     public class Sprite : Object { }
-    public static class Time { public static int frameCount = 1; public static float unscaledTime, time, timeScale = 1f; }
+    public static class Time { public static int frameCount = 1; public static float deltaTime, unscaledTime, time, timeScale = 1f; }
     public enum KeyCode { None, A, C, D, E, S, W, Space, Return, KeypadEnter, Escape, LeftShift, RightShift, UpArrow, DownArrow, LeftArrow, RightArrow }
     public static class Input { public static readonly HashSet<KeyCode> held = new HashSet<KeyCode>(); public static bool GetKey(KeyCode k) => held.Contains(k); }
 }
@@ -113,6 +118,8 @@ namespace UnityEngine.SceneManagement
     public static class SceneManager
     {
         public static event Action<Scene, LoadSceneMode> sceneLoaded { add { } remove { } }
+        public static string Loaded;
+        public static void LoadScene(string n) { Loaded = n; }
         public static void MoveGameObjectToScene(GameObject g, Scene s) { }
     }
 }

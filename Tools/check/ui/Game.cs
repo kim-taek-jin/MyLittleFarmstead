@@ -7,6 +7,8 @@ public class DataManager
 {
     public static DataManager instance;
     public int gold, Today = 6;
+    public float hunger = 50f, thirst = 50f;
+    public void ApplyHaggleResult(float b) { market.haggledToday = true; market.haggleBonus = Mathf.Max(market.haggleBonus, b); }
     public Dictionary<string, int> inventory = new Dictionary<string, int>(), storage = new Dictionary<string, int>();
     public MarketState market = new MarketState();
     public StoryState story = new StoryState();
@@ -47,7 +49,14 @@ public class Villager { public static Villager InRange; public string villagerId
 public static class Album { public static void Report(string k, string v = null) { } }
 public static class Sfx { public static void Play(string n, float v = 1f) { } }
 public static class UIScale { public static readonly Vector2 Reference = new Vector2(1920f, 1080f); }
-public static class PixelArt { public static Sprite Load(string k) => new Sprite { name = k }; }
+public static class PixelArt
+{
+    static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
+    public static Sprite Load(string k) => cache.TryGetValue(k, out Sprite s) ? s : cache[k] = new Sprite { name = k };
+}
+public static class SaveSystem { public static bool Has = true; public static bool HasSave() => Has; }
+public static class SceneData { public static Vector2 nextPlayerPosition; public static bool hasNextPlayerPosition; }
+public static class FarmMap { public static void ReturnFrom(string s) { } }
 public static class ItemAssets { public static Sprite SpriteFor(string n) { ItemDef d = ItemDB.Get(n); return new Sprite { name = "Items/" + Key(d != null ? d.name : n) + "|" + "Items/" + Key(d?.iconFallback ?? "") }; } static string Key(string n) => n.ToLowerInvariant().Replace(' ', '_').Replace("'", ""); }
 public static class KeyInput
 {

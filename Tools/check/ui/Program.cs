@@ -9,6 +9,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 static class Program
 {
@@ -23,7 +24,7 @@ static class Program
         Loc.Set(args[0] == "ko" ? Lang.Ko : Lang.En);
         folder = args.Length > 1 ? args[1] : null;
         if (folder != null) Directory.CreateDirectory(folder);
-        Cursor(); Crafting(); Chest(); Market();
+        Cursor(); Crafting(); Chest(); Market(); Haggle(); Collapse();
         Console.WriteLine(failed == 0 ? $"창 통과 ({args[0]}, {passed})" : $"창 실패 {failed} / {passed + failed} ({args[0]})");
         return failed == 0 ? 0 : 1;
     }
@@ -162,10 +163,73 @@ static class Program
         Check(!MenuWindow.AnyOpen, "[E]로 닫힘");
     }
 
+    // ---------------------------------------------------------------- 흥정
+    static HaggleGame HaggleAt(float stop, out SpriteRenderer back)
+    {
+        Fresh();
+        back = new GameObject("BGMG_0").AddComponent<SpriteRenderer>();
+        back.sprite = PixelArt.Load("World/bg_minigame");
+        HaggleGame.ReturnScene = "Market";
+        var h = Make<HaggleGame>();
+        Time.deltaTime = stop / h.barSpeed;
+        return h;
+    }
+
+    static void Haggle()
+    {
+        foreach (var (stop, bonus, face, name) in new[] { (0.5f, 0.5f, "good", "haggle_perfect"), (0.42f, 0.25f, "good", "haggle_deal"), (0.2f, 0f, "no", "haggle_low"), (0.8f, 0f, "no", "haggle_high") })
+        {
+            HaggleGame h = HaggleAt(stop, out SpriteRenderer back);
+            GameObject panel = GameObject.All.Last(g => g.name == "Shade");
+            Check(HaggleGame.Showing && MenuWindow.Busy, "흥정하는 동안 다른 창은 안 열림");
+            if (bonus == 0.5f)
+            {
+                Dump(panel, "haggle_start", back.sprite.name);
+                PauseMenu.Open = true; Press(h, KeyCode.Space); PauseMenu.Open = false;
+                Check(!D.market.haggledToday, "멈춤 메뉴에서 누른 [Space]는 흥정이 아님");
+            }
+            Press(h, KeyCode.Space);
+            Check(D.market.haggledToday && D.market.haggleBonus == bonus, $"{stop}에서 멈추면 +{bonus}");
+            Check(back.sprite.name == "World/bg_minigame_" + face, "표정이 바뀜");
+            Dump(panel, name, back.sprite.name);
+            Press(h, KeyCode.Space);
+            Check(D.market.haggleBonus == bonus, "한 번만");
+            Check(h.invoked == "ReturnToFarm", "조금 뒤에 돌아감");
+            Call(h, "ReturnToFarm");
+            Check(UnityEngine.SceneManagement.SceneManager.Loaded == "Market", "장터로 돌아감");
+            Call(h, "OnDestroy"); Object.Destroy(panel.transform.parent.gameObject); Object.Destroy(h.gameObject); Object.Destroy(back.gameObject);
+        }
+        Check(!HaggleGame.Showing && !MenuWindow.AnyOpen, "장면을 떠나면 끝");
+    }
+
+    // ---------------------------------------------------------------- 쓰러짐
+    static void Collapse()
+    {
+        Fresh(); D.hunger = 0f;
+        int rises = 0;
+        Time.unscaledTime = 10f;
+        CollapseScreen s = CollapseScreen.Show(() => rises++);
+        GameObject panel = GameObject.All.Last(g => g.name == "Shade");
+        Dump(panel, "collapse");
+        Press(s, KeyCode.Space);
+        Check(rises == 0 && MenuWindow.AnyOpen, "쓰러지자마자 누른 키로는 넘어가지 않음");
+        Time.unscaledTime = 11f;
+        Press(s, KeyCode.Space);
+        Check(rises == 1 && !MenuWindow.AnyOpen, "[Space]로 일어남");
+        D.thirst = 0f; SaveSystem.Has = false;
+        CollapseScreen.Show(() => rises++);
+        panel = GameObject.All.Last(g => g.name == "Shade");
+        Dump(panel, "collapse_nosave");
+        Time.unscaledTime = 13f;
+        Click(Under(panel).First(g => g.name == "Rise").GetComponent<MenuHit>());
+        Check(rises == 2, "눌러서 일어남");
+    }
+
     // ---------------------------------------------------------------- 자리 적기 (render.js가 그림으로)
-    static void Dump(GameObject panel, string name)
+    static void Dump(GameObject panel, string name, string back = null)
     {
         var items = new List<object>();
+        if (back != null) items.Add(new { kind = "box", path = "Back", x = -40f, y = -20f, w = 2000f, h = 1118f, color = "rgba(255,255,255,1)", sprite = back });
         Walk(panel.transform, 0f, 0f, 1920f, 1080f, items);
         if (folder != null) File.WriteAllText(Path.Combine(folder, name + ".json"), JsonSerializer.Serialize(items));
     }
