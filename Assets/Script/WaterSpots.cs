@@ -23,7 +23,7 @@ public class MarketTap : MonoBehaviour
     {
         DataManager data = DataManager.instance;
         PlayerAction p = PlayerAction.instance;
-        if (data == null || p == null || data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen) return;
+        if (data == null || p == null || data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen || MenuWindow.Busy) return;
         if (InteriorRooms.Inside) return;
         if (Vector2.Distance(p.transform.position, At + new Vector2(0f, 0.3f)) > Reach || !AreaKit.PressedE()) return;
 

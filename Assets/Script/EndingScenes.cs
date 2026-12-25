@@ -195,7 +195,7 @@ public class EndingRoom : MonoBehaviour
 
     void Update()
     {
-        if (Data == null || Data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen) return;
+        if (Data == null || Data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen || MenuWindow.Busy) return;
         if (Time.frameCount % 20 == 0) Refresh();
         PlayerAction p = PlayerAction.instance;
         if (p == null || HUD.DialogueOpen || HUD.AnnouncementOpen) return;

@@ -316,7 +316,7 @@ public class ChoreSpot : MonoBehaviour
 
     void Update()
     {
-        if (Data == null || Data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen) return;
+        if (Data == null || Data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen || MenuWindow.Busy) return;
         if (Time.frameCount % 30 == 0) Refresh();
         if (spot.id == "schoolbell" && lastHour != Hour)      // F-3b: 저녁 다섯 시, 허리 펴라는 종
         {

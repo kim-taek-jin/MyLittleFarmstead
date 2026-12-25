@@ -26,7 +26,6 @@ public class PauseMenu : MonoBehaviour
     private float timeScaleBefore = 1f;
     private bool otherUIOpenAtFrameStart;
     private float statusUntil;
-    private readonly List<GameObject> scenePanels = new List<GameObject>();
     // 언어가 바뀌면 다시 쓰는 글자들
     private readonly List<KeyValuePair<TextMeshProUGUI, System.Func<string>>> localized = new List<KeyValuePair<TextMeshProUGUI, System.Func<string>>>();
 
@@ -47,7 +46,6 @@ public class PauseMenu : MonoBehaviour
         panel.SetActive(false);
         SceneManager.sceneLoaded += OnSceneLoaded;
         Loc.Changed += Relabel;
-        FindScenePanels();
     }
 
     void OnDestroy() { SceneManager.sceneLoaded -= OnSceneLoaded; Loc.Changed -= Relabel; }
@@ -67,24 +65,13 @@ public class PauseMenu : MonoBehaviour
     void OnSceneLoaded(Scene s, LoadSceneMode m)
     {
         if (Open) Close();
-        FindScenePanels();
-    }
-
-    // 장면에 있는 메뉴 창들 (ESC로 각자 닫힘)
-    void FindScenePanels()
-    {
-        scenePanels.Clear();
-        foreach (Shop x in FindObjectsByType<Shop>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (x.shopPanel) scenePanels.Add(x.shopPanel);
-        foreach (Storage x in FindObjectsByType<Storage>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (x.storagePanel) scenePanels.Add(x.storagePanel);
-        foreach (CraftingManager x in FindObjectsByType<CraftingManager>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (x.craftingPanel) scenePanels.Add(x.craftingPanel);
     }
 
     bool OtherUIOpen()
     {
-        if (HUD.DialogueOpen || HUD.AlbumOpen || HUD.AnnouncementOpen || PixelHUD.BagOpen || PixelHUD.ViewOpen) return true;
+        if (HUD.DialogueOpen || HUD.AlbumOpen || HUD.AnnouncementOpen || PixelHUD.BagOpen || PixelHUD.ViewOpen || MenuWindow.Busy) return true;
         if (TitleScreen.Blocking) return true;     // 타이틀 화면, 오프닝 (ESC는 오프닝 건너뛰기에 씀)
         if (Time.frameCount - HUD.DialogueClosedFrame <= 1) return true;
-        foreach (GameObject p in scenePanels) if (p != null && p.activeInHierarchy) return true;
         return false;
     }
 

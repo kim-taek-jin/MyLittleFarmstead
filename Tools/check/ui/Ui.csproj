@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 창 그려 보기: 게임의 창 코드를 작은 대역 엔진(Engine.cs) 위에서 실제로 돌려, 자리와 글을 JSON으로 적음 -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <DefineConstants>UI_CHECK</DefineConstants>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../logic/shim/UnityShim.cs" />
+    <Compile Include="../.build/src/ScreenUI.cs" />
+    <Compile Include="../.build/src/MenuWindow.cs" />
+    <Compile Include="../.build/src/ListCursor.cs" />
+    <Compile Include="../.build/src/Craftingmanager.cs" />
+    <Compile Include="../.build/src/Recipe.cs" />
+    <Compile Include="../.build/src/Storage.cs" />
+    <Compile Include="../.build/src/Shop.cs" />
+    <Compile Include="../.build/src/ItemDB.cs;../.build/src/ItemNames.cs;../.build/src/CropDB.cs;../.build/src/CropData.cs;../.build/src/Loc.cs;../.build/src/SpiritDB.cs" />
+    <Compile Include="../.build/src/WaterRules.cs;../.build/src/MarketState.cs;../.build/src/VillagerDB.cs;../.build/src/Neighbors.cs;../.build/src/StoryState.cs" />
+    <Compile Include="../.build/src/SeasonSystem.cs;../.build/src/SeasonPacing.cs;../.build/src/SpringState.cs;../.build/src/SummerState.cs;../.build/src/AutumnState.cs" />
+    <Compile Include="../.build/src/RiteState.cs;../.build/src/EndingState.cs;../.build/src/SecondWinter.cs;../.build/src/SecondWinterText.cs;../.build/src/ForestState.cs" />
+    <Compile Include="../.build/src/LakeState.cs;../.build/src/HillState.cs;../.build/src/JangState.cs;../.build/src/Forage.cs;../.build/src/VillageRumor.cs;../.build/src/DayDiary.cs" />
+  </ItemGroup>
+  <Target Name="NoUnityRefs" AfterTargets="UnityRefs">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="$([System.String]::Copy('%(Identity)').Contains('UnityEngine'))" />
+    </ItemGroup>
+  </Target>
+</Project>

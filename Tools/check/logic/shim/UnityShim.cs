@@ -133,8 +133,9 @@ namespace UnityEngine
 }
 
 // 순수 로직 파일이 부르는, 테스트에 넣지 않은 게임 쪽 (아무 일도 안 함)
-public static class PixelFont { public static void Refresh() { } }
+public static class PixelFont { public static void Refresh() { } public static void Apply(object text) { } }
 
+#if !UI_CHECK
 // Shop.cs(MonoBehaviour 파일)에 들어 있는 작은 데이터 클래스. 모양은 Shop.cs와 같게
 [System.Serializable]
 public class ItemForSale
@@ -142,3 +143,4 @@ public class ItemForSale
     public string itemName;
     public int price;
 }
+#endif

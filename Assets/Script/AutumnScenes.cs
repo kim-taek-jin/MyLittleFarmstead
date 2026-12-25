@@ -608,7 +608,7 @@ public class AutumnSpot : MonoBehaviour
 
     void Update()
     {
-        if (Data == null || Data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen) return;
+        if (Data == null || Data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen || MenuWindow.Busy) return;
         if (Time.frameCount % 30 == 0) Refresh();
         if (kind == Kind.Son || kind == Kind.Moon || kind == Kind.HouseLight) return;       // [E]는 VillageSpots가 넘겨줌
         PlayerAction p = PlayerAction.instance;

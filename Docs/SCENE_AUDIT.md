@@ -23,8 +23,8 @@
 | BackGroundFarm_0 | 농장 맵 그림이 놓이는 자리 (PixelArtWorld) | 쓰임 | |
 | HomePortal, MarketPortal | 집·마을로 가는 문 (FarmMap이 자리를 옮김) | 쓰임 | |
 | well_0, Storage | 우물, 궤짝 (FarmMap이 자리를 옮김) | 쓰임 | |
-| CraftingManager + Canvas/CraftingPanel | C키 만들기 창 | 쓰임 | |
-| Canvas/StoragePanel (+자식) | 궤짝 창 | 쓰임 | |
+| CraftingManager + Canvas/CraftingPanel | C키 만들기 창 | 지금은 코드가 만듦 (S-1) → 장면에서 뺌 | ✂ |
+| Canvas/StoragePanel (+자식) | 궤짝 창 | 지금은 코드가 만듦 (S-1) → 장면에서 뺌 | ✂ |
 | Canvas/GameOverPanel (+자식) | 쓰러졌을 때 화면 | 쓰임 | |
 | Canvas/HotbarPanel | 단축칸 논리 (Hotbar). 예전 그림만 숨김 | 쓰임 | |
 | Canvas | 위 창들의 바탕. 붙은 UIManager는 시간 글자가 숨겨져 하는 일이 없음 | 쓰임 | |
@@ -60,10 +60,10 @@
 | Main Camera | 카메라 (마을에서는 CameraFollow) | 쓰임 | |
 | BackGroundMarket_0 | 마을 그림 자리 (MarketMap.PlaceGround) | 쓰임 | |
 | Shopkeeper | 상점 논리 (그림은 숨기고 행복슈퍼 계산대로) | 쓰임 | |
-| Canvas/ShopPanel (+자식 전부) | 상점 창 | 쓰임 | |
+| Canvas/ShopPanel (+자식 전부) | 상점 창 | 지금은 코드가 만듦 (S-1) → 장면에서 뺌 | ✂ |
 | FarmPortal | 농장으로 | 쓰임 | |
 | Exit_0 | 출구 표지판 그림 | 쓰임 | |
-| Canvas | 상점 창의 바탕 | 쓰임 | |
+| Canvas | 상점 창의 바탕 | 지금은 코드가 만듦 (S-1) → 장면에서 뺌 | ✂ |
 | EventSystem | 클릭 받기 | 쓰임 → 코드가 대신 만듦 (2단계) | ✂ |
 | Canvas의 상태 막대·글자·SpecialItemPanel1 | 예전 HUD. PixelHUD가 숨김 | 가려짐 | ✂ |
 | Canvas/TextMeshPro - Text (UI) (ShopSlot 프리팹) | 꺼진 채 남은 상점 칸 하나 | 안 쓰임 | ✂ |

@@ -383,7 +383,7 @@ public class AutoTour : MonoBehaviour
 
         yield return Go("Market", InteriorRooms.Anchor("store", "arrive", Vector2.zero), 11);
         Shop shop = Shop.Current;
-        yield return Menu("장보기 창", () => Shop.OpenNow(), shop != null ? shop.shopPanel : null, () => { if (shop.sellButton != null) shop.sellButton.onClick.Invoke(); });
+        yield return Menu("장보기 창", () => Shop.OpenNow(), shop != null ? shop.shopPanel : null, () => shop.ShowTab(false));
 
         label = "흥정";
         HaggleGame.ReturnScene = "Market";
@@ -477,7 +477,8 @@ public class AutoTour : MonoBehaviour
         int presses = 0;
         while (idle < 0.4f && Time.realtimeSinceStartup - start < 40f)
         {
-            if (HUD.AlbumOpen) KeyInput.Press(KeyCode.P);
+            if (MenuWindow.AnyOpen) KeyInput.Press(KeyCode.Escape);
+            else if (HUD.AlbumOpen) KeyInput.Press(KeyCode.P);
             else if (PixelHUD.BagOpen) KeyInput.Press(KeyCode.Escape);
             else if (ChoiceMenu.Open) KeyInput.Press(KeyCode.Alpha1);
             else if (HUD.DialogueOpen || HUD.AnnouncementOpen || PixelHUD.ViewOpen || Credits.Open || BroadcastBanner.Showing)

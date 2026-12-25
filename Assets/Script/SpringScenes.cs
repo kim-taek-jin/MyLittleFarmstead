@@ -250,7 +250,7 @@ public class SpringSpot : MonoBehaviour
 
     void Update()
     {
-        if (Data == null || Data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen) return;
+        if (Data == null || Data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen || MenuWindow.Busy) return;
         if (Time.frameCount % 30 == 0) Refresh();
         PlayerAction p = PlayerAction.instance;
         if (p == null || Vector2.Distance(p.transform.position, Center) > Reach || !AreaKit.PressedE() || Villager.InRange != null) return;

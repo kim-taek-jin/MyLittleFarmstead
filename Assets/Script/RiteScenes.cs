@@ -279,7 +279,7 @@ public class RiteSpot : MonoBehaviour
 
     void Update()
     {
-        if (Data == null || Data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen) return;
+        if (Data == null || Data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen || MenuWindow.Busy) return;
         flicker += Time.deltaTime;
         if (Time.frameCount % 10 == 0) Refresh();
         PlayerAction p = PlayerAction.instance;

@@ -409,7 +409,7 @@ public class PixelHUD : MonoBehaviour
         if (MapOpen && mapPin != null)
             mapPin.anchoredPosition = mapPinBase + new Vector2(0f, Mathf.Round(Mathf.Abs(Mathf.Sin(Time.unscaledTime * 3f)) * 3f) * 2f);
         UpdateGuide();
-        if (TitleScreen.Blocking) return;
+        if (TitleScreen.Blocking || MenuWindow.Busy) return;
         if (KeyInput.Down(KeyCode.M) && !ViewOpen && !BagOpen && !PauseMenu.Open && !HUD.DialogueOpen && !HUD.AlbumOpen
             && !HUD.AnnouncementOpen && Time.timeScale > 0f)
         {

@@ -77,6 +77,7 @@ public class Hotbar : MonoBehaviour
 
     void Update()
     {
+        if (MenuWindow.Busy) { if (Time.frameCount % 30 == 0) Refresh(); return; }      // 휠과 숫자 키는 열린 창의 것
         int keyCount = Mathf.Min(9, slots.Count);
         for (int i = 0; i < keyCount; i++)
         {

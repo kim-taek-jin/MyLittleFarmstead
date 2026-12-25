@@ -11,20 +11,11 @@ public class ItemForSale
     public int price;
 }
 
-// 시장 상점. E키로 열고, 구매/판매 탭을 전환합니다.
+// 행복슈퍼 장보기. E키로 열고, [사기] / [팔기]를 넘깁니다.
 // 판매 가격은 '살아있는 시장'(오늘의 수요, 많이 팔면 하락, 흥정 보너스)에 따라 변합니다.
+// 창은 실행 중에 만듦: 칸이 아니라, 줄 쳐진 장부에 물건과 값을 한 줄씩.
 public class Shop : MonoBehaviour
 {
-    [Header("UI")]
-    public GameObject shopPanel;
-    public GameObject buyItemGrid;
-    public GameObject sellItemGrid;
-    public Button buyButton;
-    public Button sellButton;
-
-    [Header("Shop Settings")]
-    public GameObject shopSlotPrefab;
-
     [Header("판매할 아이템 목록")]
     public List<ItemForSale> itemsForSale = new List<ItemForSale>();
 
@@ -32,9 +23,27 @@ public class Shop : MonoBehaviour
     private bool isBuyMode = true;
     private DataManager dataManager;
 
+    private const int Rows = 9;
+    private static readonly Color Paper = new Color(0.95f, 0.91f, 0.81f, 1f), Ink = new Color(0.27f, 0.18f, 0.11f, 1f), Faded = new Color(0.44f, 0.34f, 0.25f, 1f),
+        Rule = new Color(0.76f, 0.8f, 0.78f, 1f), Red = new Color(0.8f, 0.45f, 0.4f, 1f), Cover = new Color(0.24f, 0.33f, 0.3f, 1f), Marked = new Color(1f, 0.9f, 0.55f, 1f);
+    private const string RedInk = "#b0402c";
+
+    private MenuWindow window;
+    private readonly ListCursor cursor = new ListCursor(Rows);
+    private readonly List<Entry> entries = new List<Entry>();
+    private readonly Row[] rows = new Row[Rows];
+    private TextMeshProUGUI title, money, news, info, hint, empty, buyText, sellText;
+    private RectTransform buyTab, sellTab;
+    private MenuTrack track;
+
+    private struct Entry { public string item; public int price, have; }
+    private class Row { public Image back, icon; public TextMeshProUGUI name, note, price; }
+
+    public GameObject shopPanel => window != null ? window.Panel : null;
+
     // F-1: 명숙 아주머니(Villager)에게 말을 걸면 할 이야기가 없을 때 장 보기가 열림
     public static Shop Current { get; private set; }
-    void Awake() { Current = this; }
+    void Awake() { Current = this; BuildWindow(); }
     void OnDestroy() { if (Current == this) Current = null; }
 
     // F-3b: 명숙 아주머니가 바다에 간 날
@@ -48,79 +57,173 @@ public class Shop : MonoBehaviour
 
     public static bool OpenNow()
     {
-        if (Current == null || Current.shopPanel == null) return false;
-        if (ClosedToday()) return true;
-        Current.shopPanel.SetActive(true);
-        Current.ShowBuyPanel();
+        if (Current == null) return false;
+        if (MenuWindow.Busy || ClosedToday()) return true;
+        Current.window.Open();
+        Current.ShowTab(true);
         return true;
     }
 
     void Start()
     {
         dataManager = DataManager.instance;
-        if (buyButton != null) buyButton.onClick.AddListener(ShowBuyPanel);
-        if (sellButton != null) sellButton.onClick.AddListener(ShowSellPanel);
-        if (shopPanel != null) shopPanel.SetActive(false);
     }
 
     void Update()
     {
-        if (shopPanel == null) return;
-
-        bool talkFirst = Villager.InRange != null && Villager.InRange.villagerId == "myeong" && !shopPanel.activeSelf;   // 아주머니가 먼저 받음
-        if (isPlayerInRange && !talkFirst && KeyInput.Down(KeyCode.E))
+        if (!window.IsOpen)
         {
-            if (!shopPanel.activeSelf && ClosedToday()) return;
-            bool isActive = !shopPanel.activeSelf;
-            shopPanel.SetActive(isActive);
-            if (isActive) ShowBuyPanel();
+            bool talkFirst = Villager.InRange != null && Villager.InRange.villagerId == "myeong";   // 아주머니가 먼저 받음
+            if (isPlayerInRange && !talkFirst && KeyInput.Down(KeyCode.E) && !MenuWindow.Blocked) OpenNow();
+            return;
         }
-        if (shopPanel.activeSelf && KeyInput.Down(KeyCode.Escape))
-        {
-            shopPanel.SetActive(false);
-        }
+        if (!window.Listening) return;
+        if (KeyInput.Down(KeyCode.E) || KeyInput.Down(KeyCode.Escape)) { window.Close(); return; }
+        int side = MenuWindow.LeftRight(), move = MenuWindow.UpDown();
+        if (side != 0 && isBuyMode != side < 0) { Sfx.Play("click", 0.5f); ShowTab(side < 0); }
+        if (move != 0) { cursor.Move(move); Sfx.Play("click", 0.5f); Draw(); }
+        if (MenuWindow.Accept()) Trade(cursor.Index);
     }
 
-    void ShowBuyPanel()
+    public void ShowTab(bool buy)
     {
-        isBuyMode = true;
-        if (buyItemGrid != null) buyItemGrid.SetActive(true);
-        if (sellItemGrid != null) sellItemGrid.SetActive(false);
-        UpdateShopUI(true);
+        isBuyMode = buy;
+        ReadEntries();
+        cursor.Reset();
+        Draw();
     }
 
-    void ShowSellPanel()
+    // ---------------------------------------------------------------- 창 (장부)
+    void BuildWindow()
     {
-        isBuyMode = false;
-        if (buyItemGrid != null) buyItemGrid.SetActive(false);
-        if (sellItemGrid != null) sellItemGrid.SetActive(true);
-        UpdateShopUI(false);
+        window = new MenuWindow("ShopWindow", gameObject, new Vector2(1060f, 760f), Cover, Paper);
+        RectTransform f = window.Frame;
+        MenuKit.Place(ScreenUI.Rect("Spine", f, Cover), 0f, 0f, 34f, 760f);
+        for (int i = 0; i < 9; i++) MenuKit.Place(ScreenUI.Rect("Stitch", f, Paper), 15f, 32f + i * 82f, 4f, 40f);
+        title = MenuKit.Line("Title", f, 36f, TextAlignmentOptions.Left, Ink, 64f, 20f, 480f, 48f);
+        buyTab = MenuKit.Place(ScreenUI.Box("BuyTab", f, Faded, Paper, 3f), 700f, 18f, 160f, 52f);
+        buyText = MenuKit.Line("Label", buyTab, 26f, TextAlignmentOptions.Center, Ink, 4f, 4f, 152f, 44f);
+        MenuKit.Hit(buyTab, () => { Sfx.Play("click", 0.5f); ShowTab(true); });
+        sellTab = MenuKit.Place(ScreenUI.Box("SellTab", f, Faded, Paper, 3f), 868f, 18f, 160f, 52f);
+        sellText = MenuKit.Line("Label", sellTab, 26f, TextAlignmentOptions.Center, Ink, 4f, 4f, 152f, 44f);
+        MenuKit.Hit(sellTab, () => { Sfx.Play("click", 0.5f); ShowTab(false); });
+        money = MenuKit.Line("Money", f, 25f, TextAlignmentOptions.Left, Ink, 64f, 78f, 300f, 38f);
+        news = MenuKit.Line("News", f, 23f, TextAlignmentOptions.Right, Faded, 370f, 78f, 658f, 38f);
 
-        if (dataManager != null)
+        for (int i = 0; i < Rows; i++)
         {
-            MarketState m = dataManager.market;
-            string bonus = m.haggleBonus > 0f ? "  |  " + Loc.T("Haggle bonus", "흥정 덤") + $" +{m.haggleBonus * 100f:0}%" : "";
-            HUD.Toast(Loc.T("Today's demand", "오늘 잘 팔리는 것") + $": {ItemNames.Display(m.demandItem)} (+{MarketState.DemandBonus * 100f:0}%){bonus}", 4f);
+            int at = i;
+            float y = 122f + i * 58f;
+            Row r = rows[i] = new Row();
+            RectTransform line = MenuKit.Place(ScreenUI.Rect("Row" + i, f, Paper), 38f, y, 984f, 56f);
+            r.back = line.GetComponent<Image>();
+            MenuKit.Place(ScreenUI.Rect("Rule", f, Rule), 38f, y + 56f, 984f, 2f);
+            r.icon = MenuKit.Icon(line, 34f, 6f, 44f);
+            r.name = MenuKit.Line("Name", line, 27f, TextAlignmentOptions.Left, Ink, 112f, 5f, 420f, 46f);
+            r.note = MenuKit.Line("Note", line, 21f, TextAlignmentOptions.Right, Faded, 540f, 5f, 270f, 46f);
+            r.price = MenuKit.Line("Price", line, 27f, TextAlignmentOptions.Right, Ink, 820f, 5f, 144f, 46f);
+            MenuKit.Hit(line, () => Trade(cursor.Top + at), () => { cursor.Select(cursor.Top + at); Draw(); }, Wheel);
         }
+        MenuKit.Place(ScreenUI.Rect("Margin", f, Red), 132f, 122f, 2f, 522f);      // 장부의 빨간 세로줄
+        track = new MenuTrack(f, 1030f, 122f, 522f, Rule, Faded);
+        empty = MenuKit.Line("Empty", f, 25f, TextAlignmentOptions.Center, Faded, 150f, 296f, 860f, 56f);
+        info = MenuKit.Line("Info", f, 22f, TextAlignmentOptions.Left, Ink, 64f, 656f, 964f, 38f);
+        hint = MenuKit.Line("Hint", f, 20f, TextAlignmentOptions.Right, Faded, 64f, 706f, 964f, 34f);
     }
 
-    public void UpdateShopUI(bool buyMode)
+    void Wheel(int by) { cursor.Scroll(by); Draw(); }
+
+    void Draw()
+    {
+        MarketState m = dataManager.market;
+        title.text = Loc.T("Happy Mart ledger", "행복슈퍼 장부");
+        buyText.text = Loc.T("Buy", "사기");
+        sellText.text = Loc.T("Sell", "팔기");
+        PaintTab(buyTab, buyText, isBuyMode);
+        PaintTab(sellTab, sellText, !isBuyMode);
+        money.text = Loc.T("Your money: ", "가진 돈 ") + $"{dataManager.gold}G";
+        news.text = Loc.T("Wanted today: ", "오늘 잘 팔리는 것: ") + $"<color={RedInk}>{ItemNames.Display(m.demandItem)} +{MarketState.DemandBonus * 100f:0}%</color>"
+            + (m.haggleBonus > 0f ? "   " + Loc.T("Haggle bonus", "흥정 덤") + $" +{m.haggleBonus * 100f:0}%" : "");
+        hint.text = isBuyMode
+            ? Loc.T("Click or [Space]: buy one   [A] [D] Buy / Sell   [E] or [Esc] Close", "누르기 또는 [Space]: 하나 사기   [A] [D] 사기 / 팔기   [E] 또는 [Esc] 닫기")
+            : Loc.T("Click or [Space]: sell one   [A] [D] Buy / Sell   [E] or [Esc] Close", "누르기 또는 [Space]: 하나 팔기   [A] [D] 사기 / 팔기   [E] 또는 [Esc] 닫기");
+        empty.gameObject.SetActive(entries.Count == 0);
+        empty.text = Loc.T("Nothing to sell yet. (Tools can't be sold.)", "아직 팔 것이 없어요. (연장은 팔 수 없어요)");
+
+        for (int i = 0; i < Rows; i++)
+        {
+            Row r = rows[i];
+            int n = cursor.Top + i;
+            bool used = n < entries.Count;
+            r.back.color = used && n == cursor.Index ? Marked : Paper;
+            r.back.raycastTarget = used;
+            r.name.text = r.note.text = r.price.text = "";
+            MenuKit.SetIcon(r.icon, used ? entries[n].item : null);
+            if (!used) continue;
+            Entry e = entries[n];
+            bool poor = isBuyMode && dataManager.gold < e.price;
+            r.name.text = ItemNames.Display(e.item);
+            r.name.color = poor ? Faded : Ink;
+            string have = e.have > 0 ? Loc.T($"in bag: {e.have}", $"가방에 {e.have}개") : "";
+            r.note.text = !isBuyMode && m.demandItem == e.item ? $"<color={RedInk}>" + Loc.T("wanted", "잘 팔려요") + $"</color>   {have}" : have;
+            r.price.text = poor ? $"<color={RedInk}>{e.price}G</color>" : $"{e.price}G";
+        }
+        track.Show(cursor);
+        info.text = cursor.Index < 0 ? "" : MenuKit.Describe(entries[cursor.Index].item, "#4d6b2c");
+    }
+
+    static void PaintTab(RectTransform tab, TextMeshProUGUI label, bool on)
+    {
+        tab.GetComponent<Image>().color = on ? Ink : Faded;
+        tab.GetChild(0).GetComponent<Image>().color = on ? Marked : Paper;
+        label.color = on ? Ink : Faded;
+    }
+
+    // ---------------------------------------------------------------- 사고팔기
+    void Trade(int n)
+    {
+        if (n < 0 || n >= entries.Count) return;
+        cursor.Select(n);
+        Entry e = entries[n];
+        if (isBuyMode)
+        {
+            if (dataManager.gold < e.price)
+            {
+                HUD.Toast(Loc.T("Not enough gold!", "돈이 모자라요!"));
+                return;
+            }
+            dataManager.AddGold(-e.price);
+            dataManager.AddItem(e.item, 1);
+            HUD.Toast(Loc.T($"Bought {e.item}.", $"{ItemNames.With(e.item, "을", "를")} 샀어요."), 2f);
+        }
+        else
+        {
+            int price = dataManager.SellItem(e.item);
+            if (price <= 0)
+            {
+                HUD.Toast(Loc.T("You can't sell that.", "그건 팔 수 없어요."));
+                return;
+            }
+            HUD.Toast(Loc.T($"Sold {e.item} for {price}G.", $"{ItemNames.With(e.item, "을", "를")} {price}G에 팔았어요."), 2f);
+        }
+        ReadEntries();
+        Draw();
+    }
+
+    void Add(string item, int price)
+    {
+        item = ItemDB.Normalize(item);
+        entries.Add(new Entry { item = item, price = price, have = dataManager.GetCount(item) });
+    }
+
+    void ReadEntries()
     {
         if (dataManager == null) dataManager = DataManager.instance;
-        GameObject grid = buyMode ? buyItemGrid : sellItemGrid;
-        if (grid == null || shopSlotPrefab == null) return;   // S-0: 장면에 상점 칸이 없으면 그리지 않음
-        Transform gridParent = grid.transform;
-
-        foreach (Transform child in gridParent)
-        {
-            Destroy(child.gameObject);
-        }
-
-        if (buyMode)
+        entries.Clear();
+        if (isBuyMode)
         {
             // 씬에 정해진 상품 + 주민 덕분에 새로 들어온 상품
             var stock = new List<ItemForSale>(itemsForSale);
-            if (dataManager != null)
             {
                 foreach (var unlock in VillagerDB.ShopUnlocks)
                 {
@@ -146,28 +249,17 @@ public class Shop : MonoBehaviour
             {
                 // 지금 마음의 계절에 자라지 않는 씨앗은 아직 팔지 않습니다.
                 CropDef crop = CropDB.FromSeed(ItemDB.Normalize(item.itemName));
-                if (crop != null && dataManager != null && !crop.GrowsIn(dataManager.CurrentSeason)) continue;
-                GameObject slotGO = Instantiate(shopSlotPrefab, gridParent);
-                ShopSlot slotScript = slotGO.GetComponent<ShopSlot>();
-                if (slotScript != null) slotScript.SetupForBuy(ItemDB.Normalize(item.itemName), item.price, this);
+                if (crop != null && !crop.GrowsIn(dataManager.CurrentSeason)) continue;
+                Add(item.itemName, item.price);
             }
         }
-        else if (dataManager != null)
+        else
         {
-            // 도구는 팔 수 없습니다. 목록을 복사해서 순회 (판매 중 인벤토리 변경 대비)
-            foreach (var item in dataManager.inventory.ToList())
-            {
-                if (!ItemDB.CanSell(item.Key)) continue;
-                GameObject slotGO = Instantiate(shopSlotPrefab, gridParent);
-                ShopSlot slotScript = slotGO.GetComponent<ShopSlot>();
-                if (slotScript != null) slotScript.SetupForSell(item.Key, item.Value, this);
-            }
+            // 도구는 팔 수 없습니다.
+            foreach (var item in dataManager.inventory.Where(p => p.Value > 0 && ItemDB.CanSell(p.Key)).OrderBy(p => ItemDB.SortKey(p.Key)))
+                Add(item.Key, dataManager.GetSellPrice(item.Key));
         }
-    }
-
-    public void RefreshCurrentTab()
-    {
-        UpdateShopUI(isBuyMode);
+        cursor.SetCount(entries.Count);
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -184,7 +276,7 @@ public class Shop : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             isPlayerInRange = false;
-            if (shopPanel != null) shopPanel.SetActive(false);
+            window.Close();
         }
     }
 }

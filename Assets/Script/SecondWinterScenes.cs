@@ -270,7 +270,7 @@ public class SecondWinterSpot : MonoBehaviour
 
     void Update()
     {
-        if (Data == null || Data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen) return;
+        if (Data == null || Data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen || MenuWindow.Busy) return;
         flicker += Time.deltaTime;
         if (Time.frameCount % 10 == 0) Refresh();
         if (!SecondWinter.On(Data.story)) return;

@@ -1506,3 +1506,15 @@ Unity 없이 게임을 볼 수 있게, 같은 픽셀 아트와 규칙을 자바�
 - 대부분의 코드는 이미 예전 UI가 없어도 돌았음. 남은 곳만 고침: ScreenUI(EventSystem을 코드가 보장), Storage·Shop·HaggleGame(칸이 없으면 건너뜀), FarmMap(복제 원본 없으면 경고)
 - 3단계(35차): 씬 파일을 바로 정리함. 씬 검사 `Tools/check/scenes.py`, 자동 점검에 만들기·궤짝·쓰러짐·장보기·흥정 창을 더함 (`AutoTour.Menus`)
 - 검사 도구를 저장소에 넣음: `Tools/check` (README 참고). 컴파일(전체 스크립트, C# 9) + 로직 테스트 1122개 × 한국어·영어. 예전 도구는 임시 폴더에만 있어 컨테이너가 바뀌며 사라졌음
+
+## S-1: 옛 창 새로 만들기 1차 (만들기, 궤짝, 장보기)
+
+- 장면에 있던 창(Farm `CraftingPanel`, `StoragePanel` / Market `Canvas`)을 빼고 실행 중에 만듦. 바탕은 `MenuWindow.cs` (`MenuWindow` 창 하나, `MenuKit` 그리는 도구), 긴 목록은 `ListCursor.cs`
+- **만들기** `Craftingmanager.cs`: 왼쪽 목록(지금 되는 것부터, 순서는 열 때 한 번만 정함), 오른쪽 재료와 [만들기]. 안 되면 단추에 까닭
+- **궤짝** `Storage.cs`: 가방 / 궤짝 여섯 칸 다섯 줄씩, 넘치면 휠
+- **장보기** `Shop.cs`: 외상 장부 한 줄에 물건 하나 (격자가 아님). 오늘 잘 팔리는 것, 흥정 덤은 장부 위쪽에. 값과 파는 물건 규칙은 그대로
+- **`MenuWindow.Busy`**: 창이 열려 있거나 이 프레임에 닫혔으면 참. 걷기, 연장, 핫바, 대화, 자리 [E], M·I·P·J, 멈춤 메뉴가 이걸 봄. 새 [E] 자리를 만들면 같이 넣을 것
+- 창이 열려 있어도 게임 시간은 예전처럼 흐름
+- 지운 것: `ShopSlot`, `StorageSlot` (스크립트와 프리팹, 옛 창만 씀). `RecipeSlot.prefab`은 SampleScene이 가리켜서 남김
+- 창 검사: `Tools/check/ui` (실제 창 코드를 돌려 PNG로 그림)
+- 남은 것 (2차): 흥정, 쓰러짐. 웹 미리보기의 가게·만들기 창은 아직 예전 모양

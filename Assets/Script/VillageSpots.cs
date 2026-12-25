@@ -44,7 +44,7 @@ public class VillageSpots : MonoBehaviour
     {
         DataManager data = DataManager.instance;
         PlayerAction p = PlayerAction.instance;
-        if (data == null || p == null || data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen) return;
+        if (data == null || p == null || data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen || MenuWindow.Busy) return;
         if (InteriorRooms.Inside || HUD.DialogueOpen || Villager.InRange != null) return;
         if (Vector2.Distance(p.transform.position, at) > reach || NeighborScenes.ChoreHere(p.transform.position)) return;   // F-2b: 품앗이가 먼저
 

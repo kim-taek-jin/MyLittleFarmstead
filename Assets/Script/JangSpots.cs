@@ -91,7 +91,7 @@ public abstract class JangSpot : MonoBehaviour
 
     protected virtual void Update()
     {
-        if (Data == null || Data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen) return;
+        if (Data == null || Data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen || MenuWindow.Busy) return;
         if (Time.frameCount % 30 == 0) Refresh();
         if (PlayerWithin(ReachHere) && AreaKit.PressedE() && IsNearest()) { Use(); Refresh(); }
     }

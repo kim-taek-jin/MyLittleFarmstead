@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 게임 스크립트 검사: 1) Unity 없이 컴파일  2) 씬 파일  3) 로직 테스트
+# 게임 스크립트 검사: 1) Unity 없이 컴파일  2) 씬 파일  3) 창 그려 보기  4) 로직 테스트
 #   bash Tools/check/check.sh          모두
 #   bash Tools/check/check.sh compile  컴파일만
 # 필요한 것: .NET 8 SDK (Ubuntu: apt-get install dotnet-sdk-8.0, 맥: brew install dotnet@8)
@@ -32,7 +32,24 @@ echo "오류 0 (경고 $(printf '%s' "$w" | grep -c . || true))"
 ok=0
 echo "== 씬 파일"
 python3 "$HERE/scenes.py" || ok=1
+both() {   # 한국어와 영어를 같이 돌리고, 결과는 차례로 보여 줌
+  "$1" ko > "$BUILD/ko.log" 2>&1 & local a=$!
+  "$1" en > "$BUILD/en.log" 2>&1 & local b=$!
+  wait $a || ok=1; wait $b || ok=1
+  cat "$BUILD/ko.log" "$BUILD/en.log"
+}
+echo "== 창 (만들기, 궤짝, 장보기)"
+out="$(dotnet build "$HERE/ui/Ui.csproj" -nologo -clp:NoSummary -v q 2>&1)" || { echo "$out" | grep -E 'error' | sed "s#$BUILD/src/#Assets/Script/#" | sort -u; echo "창 빌드 실패"; exit 1; }
+rm -rf "$BUILD/windows"
+window_check() {   # 그림은 .build/windows/ko, en
+  local bad=0
+  dotnet "$BUILD/bin/Ui/Ui.dll" "$1" "$BUILD/windows/$1" || bad=1
+  if command -v node >/dev/null; then node "$HERE/ui/render.js" "$BUILD/windows/$1" "$1" || bad=1; fi
+  return $bad
+}
+both window_check
 echo "== 로직 테스트"
 out="$(dotnet build "$HERE/logic/Logic.csproj" -nologo -clp:NoSummary -v q 2>&1)" || { echo "$out" | grep -E 'error' | sed "s#$BUILD/src/#Assets/Script/#" | sort -u; echo "테스트 빌드 실패"; exit 1; }
-for lang in ko en; do dotnet "$BUILD/bin/Logic/Logic.dll" "$lang" || ok=1; done
+logic_check() { dotnet "$BUILD/bin/Logic/Logic.dll" "$1"; }
+both logic_check
 exit $ok

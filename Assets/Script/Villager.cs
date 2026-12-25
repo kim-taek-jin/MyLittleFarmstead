@@ -169,7 +169,7 @@ public class Villager : MonoBehaviour
             body.transform.localScale = new Vector3(baseScale * k, baseScale * k, 1f);
         }
 
-        bool canTalk = InRange == this && !HUD.DialogueOpen && Time.frameCount - HUD.DialogueClosedFrame > 1 && !Data.IsGameOver && !TitleScreen.Blocking;
+        bool canTalk = InRange == this && !HUD.DialogueOpen && Time.frameCount - HUD.DialogueClosedFrame > 1 && !Data.IsGameOver && !TitleScreen.Blocking && !MenuWindow.Busy;
         if (canTalk && KeyInput.Down(KeyCode.E)) Talk();
     }
 

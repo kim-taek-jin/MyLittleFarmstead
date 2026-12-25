@@ -217,8 +217,8 @@ public class DataManager : MonoBehaviour
         {
             StartNewGame();
         }
-        if (KeyInput.Down(KeyCode.P) && !HUD.DialogueOpen && !HUD.AlbumOpen) HUD.ToggleAlbum();
-        if (KeyInput.Down(KeyCode.J) && !HUD.DialogueOpen)
+        if (KeyInput.Down(KeyCode.P) && !MenuWindow.Busy && !HUD.DialogueOpen && !HUD.AlbumOpen) HUD.ToggleAlbum();
+        if (KeyInput.Down(KeyCode.J) && !MenuWindow.Busy && !HUD.DialogueOpen)
         {
             if (journalOpen && HUD.AnnouncementOpen)
             {
