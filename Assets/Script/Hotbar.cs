@@ -80,7 +80,7 @@ public class Hotbar : MonoBehaviour
         int keyCount = Mathf.Min(9, slots.Count);
         for (int i = 0; i < keyCount; i++)
         {
-            if (Input.GetKeyDown(KeyCode.Alpha1 + i)) SelectVisibleSlot(i);
+            if (KeyInput.Down(KeyCode.Alpha1 + i)) SelectVisibleSlot(i);
         }
 
         float scroll = Input.mouseScrollDelta.y;

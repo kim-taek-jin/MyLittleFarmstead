@@ -25,6 +25,7 @@ public class ForestArea : MonoBehaviour
     private readonly List<SpriteRenderer> saplings = new List<SpriteRenderer>();
     private readonly List<GameObject> masks = new List<GameObject>();
     private Vector2 seat, treeBase;
+    public Vector2 Seat => seat;
     private Material material;
 
     static DataManager Data => DataManager.instance;
@@ -265,7 +266,7 @@ public class ForestArea : MonoBehaviour
     // ---------------------------------------------------------------- 샘가 쉼터, 큰 나무
     void Update()
     {
-        if (!Input.GetKeyDown(KeyCode.E) || HUD.DialogueOpen || Time.frameCount - HUD.DialogueClosedFrame <= 1) return;
+        if (!KeyInput.Down(KeyCode.E) || HUD.DialogueOpen || Time.frameCount - HUD.DialogueClosedFrame <= 1) return;
         DataManager data = Data;
         PlayerAction player = PlayerAction.instance;
         if (data == null || player == null || data.IsGameOver) return;

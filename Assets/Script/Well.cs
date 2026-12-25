@@ -7,7 +7,7 @@ public class Well : MonoBehaviour
 
     void Update()
     {
-        if (!isPlayerInRange || !Input.GetKeyDown(KeyCode.E)) return;
+        if (!isPlayerInRange || !KeyInput.Down(KeyCode.E)) return;
 
         DataManager data = DataManager.instance;
         if (data == null) return;

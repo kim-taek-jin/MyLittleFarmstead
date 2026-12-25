@@ -97,7 +97,7 @@ public class PauseMenu : MonoBehaviour
     void LateUpdate()
     {
         if (status != null && !string.IsNullOrEmpty(status.text) && Time.unscaledTime > statusUntil) status.text = "";
-        if (!Input.GetKeyDown(KeyCode.Escape)) return;
+        if (!KeyInput.Down(KeyCode.Escape)) return;
         if (Open) { Close(); return; }
         if (otherUIOpenAtFrameStart || Time.timeScale == 0f) return;
         DataManager data = DataManager.instance;

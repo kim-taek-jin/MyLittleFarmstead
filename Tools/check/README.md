@@ -18,7 +18,7 @@ bash Tools/check/check.sh compile  # 컴파일만
 - `Assets/Script`의 모든 .cs를 `.build/src`에 복사해 C# 9(Unity 6과 같음)로 컴파일합니다.
 - Unity 6에만 있는 이름은 복사본에서 2021.3 이름으로 바꿉니다 (`linearVelocity` → `velocity` 등, check.sh 안).
 - Unity 패키지(uGUI·TextMeshPro, URP)는 `stubs/`의 겉모양으로 대신합니다. 게임이 새 멤버를 쓰면 실제 API와 같은 모양으로 더해 주세요.
-- `Assets/Editor`(에디터 전용 스크립트)는 검사하지 않습니다.
+- `Assets/Editor`와 `#if UNITY_EDITOR` 코드는 `editor/`에서 한 번 더 컴파일합니다. UnityEditor는 `UnityEditorStub.cs`의 겉모양으로 대신합니다.
 
 이 검사가 통과해도 Unity에서만 나는 오류(장면 연결, 실행 중 오류)는 잡지 못합니다. 맥 점검표는 그대로 필요합니다.
 

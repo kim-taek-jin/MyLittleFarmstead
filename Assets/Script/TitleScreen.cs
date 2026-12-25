@@ -28,6 +28,9 @@ public class TitleScreen : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Init()
     {
+#if UNITY_EDITOR
+        if (AutoTour.Running) return;          // 자동 점검은 타이틀 없이 바로 농장에서
+#endif
         if (shownThisSession || SceneManager.GetActiveScene().name != FarmMap.SceneName) return;
         shownThisSession = true;
         var go = new GameObject("TitleScreen");
@@ -182,11 +185,11 @@ public class TitleScreen : MonoBehaviour
         Time.timeScale = 0f;
         if (PauseMenu.Open) return;                       // 설정 창이 위에 떠 있는 동안
         int before = selected;
-        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) selected = (selected + items.Count - 1) % items.Count;
-        if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) selected = (selected + 1) % items.Count;
+        if (KeyInput.Down(KeyCode.UpArrow) || KeyInput.Down(KeyCode.W)) selected = (selected + items.Count - 1) % items.Count;
+        if (KeyInput.Down(KeyCode.DownArrow) || KeyInput.Down(KeyCode.S)) selected = (selected + 1) % items.Count;
         if (before != selected) { Highlight(); Sfx.Play("pickup", 0.5f); }
         if (ScreenUI.Confirm()) Choose();
-        else if (confirming && Input.GetKeyDown(KeyCode.Escape)) ShowMain();
+        else if (confirming && KeyInput.Down(KeyCode.Escape)) ShowMain();
     }
 
     // ---------------------------------------------------------------- 고른 것

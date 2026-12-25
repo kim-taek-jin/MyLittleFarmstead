@@ -37,7 +37,7 @@ public class DonationBox : MonoBehaviour
     {
         DataManager data = DataManager.instance;
         if (!inRange || data == null || data.IsGameOver || HUD.DialogueOpen || Villager.InRange != null) return;
-        if (!Input.GetKeyDown(KeyCode.E) || Time.frameCount - HUD.DialogueClosedFrame <= 1) return;
+        if (!KeyInput.Down(KeyCode.E) || Time.frameCount - HUD.DialogueClosedFrame <= 1) return;
 
         string item = Hotbar.SelectedItem;
         if (string.IsNullOrEmpty(item) || !IsShareable(item))

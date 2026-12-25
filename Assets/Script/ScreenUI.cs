@@ -120,6 +120,6 @@ public static class ScreenUI
         return img;
     }
 
-    public static bool Confirm() => Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)
-                                    || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E);
+    public static bool Confirm() => KeyInput.Down(KeyCode.Return) || KeyInput.Down(KeyCode.KeypadEnter)
+                                    || KeyInput.Down(KeyCode.Space) || KeyInput.Down(KeyCode.E);
 }

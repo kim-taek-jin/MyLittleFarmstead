@@ -117,7 +117,7 @@ public static class AreaKit
     public static int Today => GameTimeManager.instance != null ? GameTimeManager.instance.day : 1;
 
     public static bool PressedE() =>
-        Input.GetKeyDown(KeyCode.E) && !HUD.DialogueOpen && Time.frameCount - HUD.DialogueClosedFrame > 1;
+        KeyInput.Down(KeyCode.E) && !HUD.DialogueOpen && Time.frameCount - HUD.DialogueClosedFrame > 1;
 }
 
 // 지역 바닥의 채집물. 걸어서 닿으면 줍습니다.

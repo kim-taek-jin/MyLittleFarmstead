@@ -62,7 +62,7 @@ public class HaggleGame : MonoBehaviour
             if (haggleSlider.value <= 0) movingRight = true;
         }
 
-        if (Input.GetKeyDown(KeyCode.Space))
+        if (KeyInput.Down(KeyCode.Space))
         {
             CheckResult();
         }

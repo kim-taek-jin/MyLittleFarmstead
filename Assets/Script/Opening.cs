@@ -126,7 +126,7 @@ public class Opening : MonoBehaviour
         }
         UpdateCaption();
 
-        if (Input.GetKeyDown(KeyCode.Escape)) { Finish(); return; }
+        if (KeyInput.Down(KeyCode.Escape)) { Finish(); return; }
         if (ScreenUI.Confirm() || Input.GetMouseButtonDown(0))
         {
             if (!FullyShown) shown = Line.Length / CharsPerSecond + 0.01f;   // 글자가 다 나오기 전이면 먼저 다 보여 줌

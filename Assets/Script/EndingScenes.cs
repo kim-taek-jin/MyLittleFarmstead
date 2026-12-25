@@ -128,7 +128,7 @@ public class EndingRoom : MonoBehaviour
     // 방 그림의 픽셀 → 세계: ((px - 144) / 32, (81 - py) / 32)  (HomeRoom)
     static Vector2 At(float px, float py) => new Vector2((px - 144f) / 32f, (81f - py) / 32f);
 
-    static readonly Vector2[] ThingAt = { At(59f, 56f), At(112f, 44f), At(145f, 44f), At(177f, 44f), At(242f, 58f) };   // 물건 앞 바닥
+    public static readonly Vector2[] ThingAt = { At(59f, 56f), At(112f, 44f), At(145f, 44f), At(177f, 44f), At(242f, 58f) };   // 물건 앞 바닥
     static readonly string[] Who = { "rosa", "myeong", "mayor", "hangyeol", "theo", "mina" };                           // homeyear.SEATS
     static readonly Vector2[] Seat = { At(121f, 75f), At(140f, 73f), At(160f, 73f), At(179f, 75f), At(100f, 90f), At(201f, 91f) };
     public static readonly Vector2 MySeat = At(150f, 112f), PartyFront = At(150f, 122f);

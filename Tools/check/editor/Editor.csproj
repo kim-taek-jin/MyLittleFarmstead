@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 게임 스크립트를 유니티 에디터처럼(UNITY_EDITOR) 한 번 더 컴파일. Assets/Editor도 함께 -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <AssemblyName>GameEditor</AssemblyName>
+    <DefineConstants>$(DefineConstants);UNITY_EDITOR</DefineConstants>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../.build/src/**/*.cs" />
+    <Compile Include="../stubs/**/*.cs" />
+    <Compile Include="../../../Assets/Editor/**/*.cs" />
+    <Compile Include="UnityEditorStub.cs" />
+  </ItemGroup>
+</Project>

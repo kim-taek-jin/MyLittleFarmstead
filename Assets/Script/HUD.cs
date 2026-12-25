@@ -268,9 +268,9 @@ public class HUD : MonoBehaviour
     void UpdateAlbum()
     {
         if (!AlbumOpen || Time.frameCount == albumOpenedFrame) return;
-        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) { albumPanel.SetActive(false); return; }
-        if (Input.GetKeyDown(KeyCode.LeftArrow)) { albumPage = (albumPage + AlbumPages - 1) % AlbumPages; DrawAlbum(); }
-        if (Input.GetKeyDown(KeyCode.RightArrow)) { albumPage = (albumPage + 1) % AlbumPages; DrawAlbum(); }
+        if (KeyInput.Down(KeyCode.Escape) || KeyInput.Down(KeyCode.P)) { albumPanel.SetActive(false); return; }
+        if (KeyInput.Down(KeyCode.LeftArrow)) { albumPage = (albumPage + AlbumPages - 1) % AlbumPages; DrawAlbum(); }
+        if (KeyInput.Down(KeyCode.RightArrow)) { albumPage = (albumPage + 1) % AlbumPages; DrawAlbum(); }
     }
 
     static void Place(RectTransform rect, float x, float y, float w, float h)
@@ -340,12 +340,12 @@ public class HUD : MonoBehaviour
 
         if (isChoice)
         {
-            if (Input.GetKeyDown(KeyCode.Y))
+            if (KeyInput.Down(KeyCode.Y))
             {
                 CloseDialogue();
                 choiceYes?.Invoke();
             }
-            else if (Input.GetKeyDown(KeyCode.N) || Input.GetKeyDown(KeyCode.Escape))
+            else if (KeyInput.Down(KeyCode.N) || KeyInput.Down(KeyCode.Escape))
             {
                 CloseDialogue();
                 choiceNo?.Invoke();
@@ -353,7 +353,7 @@ public class HUD : MonoBehaviour
             return;
         }
 
-        if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))
+        if (KeyInput.Down(KeyCode.E) || KeyInput.Down(KeyCode.Space) || KeyInput.Down(KeyCode.Return))
         {
             dialogueIndex++;
             if (dialogueIndex >= dialogueLines.Length)
@@ -466,7 +466,7 @@ public class HUD : MonoBehaviour
             announceGroup.alpha = Mathf.Clamp01(announceTimeLeft / 0.6f);
             // 공지가 뜨자마자 같은 입력으로 닫히지 않도록 최소 0.5초는 보여줍니다.
             bool canSkip = Time.unscaledTime - announceShownAt > 0.5f;
-            bool skip = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Return);
+            bool skip = KeyInput.Down(KeyCode.Space) || KeyInput.Down(KeyCode.Escape) || KeyInput.Down(KeyCode.Return);
             if (announceTimeLeft <= 0f || (canSkip && skip))
             {
                 announcePanel.SetActive(false);

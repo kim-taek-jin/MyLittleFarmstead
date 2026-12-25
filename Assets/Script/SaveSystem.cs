@@ -31,7 +31,12 @@ public class SaveData
 public static class SaveSystem
 {
     // 체험판은 따로 저장 (정식판 저장과 섞이지 않게, K-5)
+#if UNITY_EDITOR
+    // 자동 점검(AutoTour)은 다른 파일에 저장해서, 하던 저장을 절대 건드리지 않음
+    public static string SavePath => Path.Combine(Application.persistentDataPath, AutoTour.Running ? AutoTour.SaveName : DemoConfig.IsDemo ? "save_demo.json" : "save.json");
+#else
     public static string SavePath => Path.Combine(Application.persistentDataPath, DemoConfig.IsDemo ? "save_demo.json" : "save.json");
+#endif
 
     public static string BackupPath => SavePath + ".bak";
     public static bool HasSave() => File.Exists(SavePath) || File.Exists(BackupPath);

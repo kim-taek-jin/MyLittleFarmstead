@@ -77,7 +77,7 @@ public class BroadcastBanner : MonoBehaviour
         int n = Mathf.Clamp(Mathf.FloorToInt(shown * CharsPerSecond), 0, current.Length);
         text.text = current.Substring(0, n);
         bool done = n >= current.Length;
-        bool skip = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return);
+        bool skip = KeyInput.Down(KeyCode.Space) || KeyInput.Down(KeyCode.Return);
         if (skip && !done) shown = current.Length / CharsPerSecond + 0.01f;
         else if ((done && shown > current.Length / CharsPerSecond + stay) || (skip && done)) current = null;
     }

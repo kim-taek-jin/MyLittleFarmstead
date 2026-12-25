@@ -27,7 +27,7 @@ public class DevKeys : MonoBehaviour
         DataManager data = DataManager.instance;
         if (data == null || HUD.DialogueOpen || TitleScreen.Blocking) return;
 
-        if (Input.GetKeyDown(KeyCode.F1))
+        if (KeyInput.Down(KeyCode.F1))
         {
             if (data.story.ending.partyDone)
             {
@@ -72,9 +72,9 @@ public class DevKeys : MonoBehaviour
             data.DevEndDay();
             Reload();
         }
-        else if (Input.GetKeyDown(KeyCode.F2)) data.ChangeHeart(10f, "[DEV] +10 Heart");
-        else if (Input.GetKeyDown(KeyCode.F3)) { data.DevEndDay(); Reload(); }
-        else if (Input.GetKeyDown(KeyCode.F4))
+        else if (KeyInput.Down(KeyCode.F2)) data.ChangeHeart(10f, "[DEV] +10 Heart");
+        else if (KeyInput.Down(KeyCode.F3)) { data.DevEndDay(); Reload(); }
+        else if (KeyInput.Down(KeyCode.F4))
         {
             foreach (var (item, n) in new (string, int)[] { ("Mattock", 1), ("Fishing Rod", 1), ("Acorn", 3), ("Earth's Breath", 6), ("Persimmon", 6),
                                                             ("Minnow", 5), ("Carp", 5), ("Wood", 20), ("Stone", 20), ("Red Pepper", 6), ("Napa Cabbage", 2) })
@@ -82,8 +82,8 @@ public class DevKeys : MonoBehaviour
             data.AddGold(500);
             HUD.Toast("[DEV] Test items added (+500G).");
         }
-        else if (Input.GetKeyDown(KeyCode.F6)) Teleport();
-        else if (Input.GetKeyDown(KeyCode.F7))
+        else if (KeyInput.Down(KeyCode.F6)) Teleport();
+        else if (KeyInput.Down(KeyCode.F7))
         {
             if (data.story.ending.partyDay >= 0 && !data.story.ending.partyDone)      // F-4a: 한 번 더 누르면 집들이 저녁으로
             {
@@ -99,7 +99,7 @@ public class DevKeys : MonoBehaviour
             data.UpdateAllUI();
             HUD.Toast("[DEV] Ending is ready. Go home and sleep (or wake up at home).", 4f);
         }
-        else if (Input.GetKeyDown(KeyCode.F10))
+        else if (KeyInput.Down(KeyCode.F10))
         {
             if (data.CurrentSeason < Season.Autumn) { HUD.Toast("[DEV] F10 works in autumn (press F1 first)."); return; }
             foreach (VillagerDef v in VillagerDB.All)
@@ -113,7 +113,7 @@ public class DevKeys : MonoBehaviour
             }
             HUD.Toast("[DEV] The neighbours' autumn stories are open. Some wait for Chuseok (day 8+) or the harvest (day 13+).", 5f);
         }
-        else if (Input.GetKeyDown(KeyCode.F9))
+        else if (KeyInput.Down(KeyCode.F9))
         {
             if (SecondWinter.On(data.story)) { HUD.Toast("[DEV] In the second winter, use F1 to reach Daeboreum (day 10).", 4f); return; }
             RiteState r = data.story.rites;
@@ -125,7 +125,7 @@ public class DevKeys : MonoBehaviour
             if (t != null) t.SetTime(t.day, 19, 0f);
             HUD.Toast("[DEV] Daeboreum night: go to the moon house (south-east paddy) and press E. Sleep after the rite for the demo ending.", 6f);
         }
-        else if (Input.GetKeyDown(KeyCode.F8))
+        else if (KeyInput.Down(KeyCode.F8))
             HUD.Toast("[DEV] F1 next season  F2 +10 Heart  F3 next day  F4 items  F6 teleport  F7 ending ready  F9 Daeboreum night  F10 autumn stories", 6f);
     }
 

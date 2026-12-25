@@ -167,7 +167,7 @@ public class Villager : MonoBehaviour
         }
 
         bool canTalk = InRange == this && !HUD.DialogueOpen && Time.frameCount - HUD.DialogueClosedFrame > 1 && !Data.IsGameOver && !TitleScreen.Blocking;
-        if (canTalk && Input.GetKeyDown(KeyCode.E)) Talk();
+        if (canTalk && KeyInput.Down(KeyCode.E)) Talk();
     }
 
     string IdleLine()

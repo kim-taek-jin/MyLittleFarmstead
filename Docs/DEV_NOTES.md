@@ -1325,6 +1325,15 @@ Unity 없이 게임을 볼 수 있게, 같은 픽셀 아트와 규칙을 자바�
 - 웹 미리보기도 같은 규칙과 그림 (봄 한 철을 자동으로 돌려 확인: 13일째 봄 → 16일째 논물·모판 → 19일째 삼짇날 → 31일째 모내기 → 32일째 여름).
 - [ ] Unity: `Docs/MAC_CHECKLIST.md` H (봄)
 
+## 자동 점검 (AutoTour, 에디터 전용)
+
+메뉴 `Assets/Editor/AutoTourMenu.cs` → `Assets/Script/AutoTour.cs` (파일 전체가 `#if UNITY_EDITOR`). 결과는 `AutoTour/` (git에 안 올라감).
+
+- **실제 키로**: 모든 `Input.GetKeyDown`은 `KeyInput.Down`을 거침. 에디터에서는 `KeyInput.Press`가 한 프레임 동안 키를 대신 누름. 새 코드도 `KeyInput.Down`을 쓰기 (안 그러면 자동 점검이 못 누름).
+- **저장**: `AutoTour.Running`이면 `SaveSystem.SavePath`가 `save_autotour.json`. 타이틀 화면은 건너뜀.
+- **새 장면을 만들면**: 그 계절 순서에 `yield return Act("이름", "장면", 자리, 시각, () => 끝난 조건, E를 누를 횟수)` 한 줄. 끝나지 않으면 기록에 `[안 됨]`.
+- 한 계절에서 점검 코드가 넘어져도 다음 계절로 이어 감 (`Guard`).
+
 ## F-4b: 두 번째 겨울
 
 규칙은 `SecondWinter.cs`, 글은 `SecondWinterText.cs`, 장면은 `SecondWinterScenes.cs`(`SecondWinterSpot`), 그림은 `Tools/pixelart/secondwinter.py`. 검사는 `Program.cs`의 `SecondWinterTests`.

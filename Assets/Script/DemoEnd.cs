@@ -112,7 +112,7 @@ public class DemoEnd : MonoBehaviour
             if (ScreenUI.Confirm() || Input.GetMouseButtonDown(0)) { page++; Sfx.Play("click"); Render(); }
             return;
         }
-        if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1)) Application.OpenURL(DemoConfig.StoreUrl);
-        if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2)) BackToTitle();
+        if (KeyInput.Down(KeyCode.Alpha1) || KeyInput.Down(KeyCode.Keypad1)) Application.OpenURL(DemoConfig.StoreUrl);
+        if (KeyInput.Down(KeyCode.Alpha2) || KeyInput.Down(KeyCode.Keypad2)) BackToTitle();
     }
 }

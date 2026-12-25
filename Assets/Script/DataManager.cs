@@ -202,23 +202,23 @@ public class DataManager : MonoBehaviour
     void HandleHotkeys()
     {
         if (TitleScreen.Blocking) return;      // 타이틀 화면, 오프닝 중에는 단축키를 받지 않음
-        if (Input.GetKeyDown(KeyCode.F5) && !IsGameOver)
+        if (KeyInput.Down(KeyCode.F5) && !IsGameOver)
         {
             SaveGame();
             HUD.Toast(Loc.T("Game saved.", "저장했어요."));
         }
-        if (Input.GetKeyDown(KeyCode.F9) && SaveSystem.HasSave())
+        if (KeyInput.Down(KeyCode.F9) && SaveSystem.HasSave())
         {
             ReloadFromSave();
         }
         bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
         bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-        if (ctrl && shift && Input.GetKeyDown(KeyCode.N))
+        if (ctrl && shift && KeyInput.Down(KeyCode.N))
         {
             StartNewGame();
         }
-        if (Input.GetKeyDown(KeyCode.P) && !HUD.DialogueOpen && !HUD.AlbumOpen) HUD.ToggleAlbum();
-        if (Input.GetKeyDown(KeyCode.J) && !HUD.DialogueOpen)
+        if (KeyInput.Down(KeyCode.P) && !HUD.DialogueOpen && !HUD.AlbumOpen) HUD.ToggleAlbum();
+        if (KeyInput.Down(KeyCode.J) && !HUD.DialogueOpen)
         {
             if (journalOpen && HUD.AnnouncementOpen)
             {

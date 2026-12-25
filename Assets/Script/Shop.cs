@@ -68,14 +68,14 @@ public class Shop : MonoBehaviour
         if (shopPanel == null) return;
 
         bool talkFirst = Villager.InRange != null && Villager.InRange.villagerId == "myeong" && !shopPanel.activeSelf;   // 아주머니가 먼저 받음
-        if (isPlayerInRange && !talkFirst && Input.GetKeyDown(KeyCode.E))
+        if (isPlayerInRange && !talkFirst && KeyInput.Down(KeyCode.E))
         {
             if (!shopPanel.activeSelf && ClosedToday()) return;
             bool isActive = !shopPanel.activeSelf;
             shopPanel.SetActive(isActive);
             if (isActive) ShowBuyPanel();
         }
-        if (shopPanel.activeSelf && Input.GetKeyDown(KeyCode.Escape))
+        if (shopPanel.activeSelf && KeyInput.Down(KeyCode.Escape))
         {
             shopPanel.SetActive(false);
         }

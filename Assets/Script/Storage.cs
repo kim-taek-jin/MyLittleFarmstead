@@ -23,13 +23,13 @@ public class Storage : MonoBehaviour
     {
         if (!HasUI) return;   // S-0: 장면에 상자 UI가 없으면 열지 않음
 
-        if (isPlayerInRange && Input.GetKeyDown(KeyCode.E))
+        if (isPlayerInRange && KeyInput.Down(KeyCode.E))
         {
             bool isActive = !storagePanel.activeSelf;
             storagePanel.SetActive(isActive);
             if (isActive) UpdateStorageUI();
         }
-        if (storagePanel.activeSelf && Input.GetKeyDown(KeyCode.Escape))
+        if (storagePanel.activeSelf && KeyInput.Down(KeyCode.Escape))
         {
             storagePanel.SetActive(false);
         }

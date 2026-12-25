@@ -22,6 +22,10 @@ w=$( { echo "$out" | grep -E 'warning CS' || true; } | sort -u | wc -l)
 echo "오류 0 (경고 $w)"
 if [ "$w" -gt 0 ]; then echo "$out" | grep -E 'warning CS' | sed "s#$BUILD/src/#Assets/Script/#; s# \[.*##" | sort -u | head -20; fi
 
+echo "== 컴파일 (에디터)"
+out="$(dotnet build "$HERE/editor/Editor.csproj" -nologo -clp:NoSummary -v q 2>&1)" || { echo "$out" | grep -E 'error' | sed "s#$BUILD/src/#Assets/Script/#" | sort -u; echo "컴파일 실패"; exit 1; }
+echo "오류 0"
+
 [ "${1:-}" = "compile" ] && exit 0
 echo "== 로직 테스트"
 out="$(dotnet build "$HERE/logic/Logic.csproj" -nologo -clp:NoSummary -v q 2>&1)" || { echo "$out" | grep -E 'error' | sed "s#$BUILD/src/#Assets/Script/#" | sort -u; echo "테스트 빌드 실패"; exit 1; }

@@ -83,6 +83,6 @@ public class ChoiceMenu : MonoBehaviour
     {
         if (!Open || Time.frameCount <= openedFrame + 1) return;
         for (int i = 0; i < count; i++)
-            if (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i)) { Choose(i); return; }
+            if (KeyInput.Down(KeyCode.Alpha1 + i) || KeyInput.Down(KeyCode.Keypad1 + i)) { Choose(i); return; }
     }
 }

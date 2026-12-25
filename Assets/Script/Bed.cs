@@ -7,7 +7,7 @@ public class Bed : MonoBehaviour
 
     void Update()
     {
-        if (isPlayerInRange && Input.GetKeyDown(KeyCode.E) && DataManager.instance != null)
+        if (isPlayerInRange && KeyInput.Down(KeyCode.E) && DataManager.instance != null)
         {
             DataManager.instance.TrySleep();
         }

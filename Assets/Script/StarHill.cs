@@ -103,7 +103,7 @@ public class StarHill : MonoBehaviour
     static bool Near(Vector3 a, Vector2 b, float r) => ((Vector2)a - b).sqrMagnitude <= r * r;
 
     static bool PressedE() =>
-        Input.GetKeyDown(KeyCode.E) && !HUD.DialogueOpen && Time.frameCount - HUD.DialogueClosedFrame > 1 && !Data.IsGameOver;
+        KeyInput.Down(KeyCode.E) && !HUD.DialogueOpen && Time.frameCount - HUD.DialogueClosedFrame > 1 && !Data.IsGameOver;
 
     void Enter(PlayerAction player)
     {

@@ -373,8 +373,8 @@ public class PixelHUD : MonoBehaviour
         }
 
         if (ViewOpen && Time.frameCount > viewOpenedFrame + 1 &&
-            (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Space) ||
-             (mapShown && Input.GetKeyDown(KeyCode.M))))
+            (KeyInput.Down(KeyCode.E) || KeyInput.Down(KeyCode.Escape) || KeyInput.Down(KeyCode.Space) ||
+             (mapShown && KeyInput.Down(KeyCode.M))))
         {
             view.SetActive(false);
             mapShown = false;
@@ -387,14 +387,14 @@ public class PixelHUD : MonoBehaviour
             mapPin.anchoredPosition = mapPinBase + new Vector2(0f, Mathf.Round(Mathf.Abs(Mathf.Sin(Time.unscaledTime * 3f)) * 3f) * 2f);
         UpdateGuide();
         if (TitleScreen.Blocking) return;
-        if (Input.GetKeyDown(KeyCode.M) && !ViewOpen && !BagOpen && !PauseMenu.Open && !HUD.DialogueOpen && !HUD.AlbumOpen
+        if (KeyInput.Down(KeyCode.M) && !ViewOpen && !BagOpen && !PauseMenu.Open && !HUD.DialogueOpen && !HUD.AlbumOpen
             && !HUD.AnnouncementOpen && Time.timeScale > 0f)
         {
             ShowMap();
             return;
         }
-        if (Input.GetKeyDown(KeyCode.I) && !PauseMenu.Open && !HUD.DialogueOpen && !HUD.AlbumOpen && !ViewOpen) ToggleBag();
-        else if (BagOpen && Input.GetKeyDown(KeyCode.Escape)) bag.SetActive(false);
+        if (KeyInput.Down(KeyCode.I) && !PauseMenu.Open && !HUD.DialogueOpen && !HUD.AlbumOpen && !ViewOpen) ToggleBag();
+        else if (BagOpen && KeyInput.Down(KeyCode.Escape)) bag.SetActive(false);
     }
 
     // ---------------------------------------------------------------- 첫날 안내 (FirstDayGuide)

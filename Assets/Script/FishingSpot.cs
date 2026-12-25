@@ -51,7 +51,7 @@ public class FishingSpot : MonoBehaviour
         }
 
         if (!inRange || Villager.InRange != null || HUD.DialogueOpen || Time.frameCount - HUD.DialogueClosedFrame <= 1) return;
-        if (!Input.GetKeyDown(KeyCode.E)) return;
+        if (!KeyInput.Down(KeyCode.E)) return;
 
         switch (state)
         {

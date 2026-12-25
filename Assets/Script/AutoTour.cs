@@ -1,0 +1,639 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// 자동 점검 (에디터 전용, 메뉴: 내 작은 농장 > 자동 점검). 출시판에는 들어가지 않음.
+//  겨울부터 두 번째 겨울까지 스스로 돌며 [E]를 누르고, 장면마다 사진을 찍고, Console 오류와 되지 않은 일을 적음.
+//  결과: 프로젝트 폴더의 AutoTour/날짜_시각/  (계절별로 묶은 큰 그림 sheet_*.jpg, 낱장 shots/*.png, 기록 report.txt)
+//  저장은 따로 (save_autotour.json) 써서, 하던 저장은 읽지도 쓰지도 않음.
+public class AutoTour : MonoBehaviour
+{
+    public const string Flag = "AutoTour.Start", SaveName = "save_autotour.json";
+    public static bool Running { get; private set; }
+
+    const int CellWidth = 800, Columns = 3, Rows = 4, Gap = 8;
+
+    static string folder;
+    readonly List<Color32[]> cells = new List<Color32[]>();
+    int cellHeight, shotCount, sheetCount, failCount, errorCount;
+    string label = "시작", chapter = "";
+    float startedAt;
+    bool finished, ranInBackground;
+    readonly Dictionary<string, int> logged = new Dictionary<string, int>();   // 같은 오류는 한 번만 적고 횟수를 셈
+    readonly HashSet<string> seen = new HashSet<string>();
+    GUIStyle tag;
+
+    static DataManager D => DataManager.instance;
+    static StoryState S => D.story;
+    static GameTimeManager Clock => GameTimeManager.instance;
+    static int SeasonDay => D.Today - S.seasonStartDay + 1;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Boot()
+    {
+        Running = SessionState.GetBool(Flag, false);
+        if (!Running) return;
+        SessionState.SetBool(Flag, false);
+        folder = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "AutoTour", System.DateTime.Now.ToString("yyyy-MM-dd_HHmmss"));
+        Directory.CreateDirectory(Path.Combine(folder, "shots"));
+        SaveSystem.DeleteSave();                               // 자동 점검용 저장만 (SavePath가 SaveName을 가리킴)
+        var go = new GameObject("[AutoTour]");
+        DontDestroyOnLoad(go);
+        go.AddComponent<AutoTour>();
+    }
+
+    void Awake()
+    {
+        ranInBackground = Application.runInBackground;
+        Application.runInBackground = true;                    // 다른 창을 눌러도 멈추지 않게
+        Application.logMessageReceived += OnLog;
+        startedAt = Time.realtimeSinceStartup;
+        Write($"자동 점검  Unity {Application.unityVersion}  화면 {Screen.width}x{Screen.height}  언어 {(Loc.Ko ? "한국어" : "영어")}\n");
+    }
+
+    void Start() { StartCoroutine(All()); }
+
+    // 도중에 ▶를 꺼도 그때까지 찍은 것은 남김
+    void OnDestroy()
+    {
+        Application.logMessageReceived -= OnLog;
+        if (!finished) { Fail("도중에 멈춤"); Sheet(); Summary(); }
+        SaveSystem.DeleteSave();
+        Application.runInBackground = ranInBackground;
+        Running = false;
+    }
+
+    // ---------------------------------------------------------------- 순서
+    IEnumerator All()
+    {
+        yield return Chapter("1 겨울", Winter());
+        yield return Chapter("2 봄", SpringTour());
+        yield return Chapter("3 여름", SummerTour());
+        yield return Chapter("4 가을", AutumnTour());
+        yield return Chapter("5 엔딩", EndingTour());
+        yield return Chapter("6 두 번째 겨울", SecondTour());
+        finished = true;
+        Summary();
+        SaveSystem.DeleteSave();
+        EditorUtility.RevealInFinder(Path.Combine(folder, "report.txt"));
+        EditorApplication.isPlaying = false;
+    }
+
+    IEnumerator Chapter(string name, IEnumerator steps)
+    {
+        chapter = name;
+        label = name;
+        Write($"\n== {name}");
+        yield return Guard(steps);
+        Sheet();
+    }
+
+    // 한 계절에서 점검 코드가 넘어져도 다음 계절로 넘어가게, 안쪽 순서를 직접 돌림
+    IEnumerator Guard(IEnumerator root)
+    {
+        var stack = new Stack<IEnumerator>();
+        stack.Push(root);
+        while (stack.Count > 0)
+        {
+            object current = null;
+            bool more;
+            try
+            {
+                more = stack.Peek().MoveNext();
+                if (more) current = stack.Peek().Current;
+            }
+            catch (System.Exception e)
+            {
+                Fail($"'{label}'에서 이 계절 점검을 멈춤: {e.GetType().Name} {e.Message}\n{e.StackTrace}");
+                yield break;
+            }
+            if (!more) { stack.Pop(); continue; }
+            if (current is IEnumerator inner) { stack.Push(inner); continue; }
+            yield return current;
+        }
+    }
+
+    // ---------------------------------------------------------------- 겨울
+    IEnumerator Winter()
+    {
+        yield return Until(() => D != null && Clock != null && PlayerAction.instance != null, 20f, "농장이 열리지 않음");
+        yield return Wait(1f);
+        Refill();
+        if (D.demoMode) { Write("  알림: Demo Mode가 켜져 있어 점검하는 동안만 끔"); D.demoMode = false; }
+        yield return Clear();
+        yield return Places("겨울");
+        yield return Look("집 안", "Home", new Vector2(0f, -1.6f), 9);
+        yield return Room("mill", "방앗간", 11);
+        yield return Room("store", "행복슈퍼", 11);
+        yield return Room("hall", "마을회관", 19);
+        yield return Talk("theo", 11);
+        yield return Look("밤 마을", "Market", new Vector2(8f, -4f), 21);
+        yield return Look("밤 농장", "Farm", new Vector2(2f, -2f), 21);
+        yield return Window("가방", KeyCode.I, KeyCode.Escape);
+        yield return Window("지도", KeyCode.M, KeyCode.Escape);
+        yield return Window("일지", KeyCode.J, KeyCode.J);
+        yield return Window("앨범", KeyCode.P, KeyCode.P);
+        Meet();
+        yield return Card("첫 아침 요약");
+
+        yield return ToDay(Rites.DongjiPrepFrom);
+        yield return Act("동지 팥죽 준비", "Market", RiteScenes.PotAt + new Vector2(0f, -0.6f), 9, () => S.rites.dongjiPrep >= Rites.PrepSteps && S.rites.dongjiMemory != null, 4);
+        yield return ToDay(Rites.DongjiDay);
+        yield return Act("동짓날 팥죽 받기", "Market", RiteScenes.PotAt + new Vector2(0f, -0.6f), 9, () => S.rites.dongjiPot, 2);
+        yield return Act("대문에 팥 뿌리기", "Farm", RiteScenes.GateAt, 10, () => S.rites.dongjiDelivered.Contains("gate"), 2, after: true);
+
+        // 대보름: 오늘로 정하고 나무는 가방에
+        yield return ToDay(Rites.BoreumEarliest);
+        S.rites.boreumDay = D.Today;
+        S.rites.daljipWood = 0;
+        D.AddItem("Wood", Rites.DaljipWood);
+        yield return Act("달집 쌓기", "Farm", RiteScenes.DaljipAt + new Vector2(0f, -1.3f), 10, () => Rites.Built(S.rites, RiteScenes.Helped), 2);
+        yield return Act("대보름 밤", "Farm", RiteScenes.DaljipAt + new Vector2(0f, -1.3f), 19, () => S.rites.boreumDone, 2, slow: true, after: true);
+    }
+
+    // ---------------------------------------------------------------- 봄
+    IEnumerator SpringTour()
+    {
+        yield return ToSeason(Season.Spring);
+        yield return Morning("봄");
+        yield return Places("봄");
+        yield return Look("숲 입구", "Farm", new Vector2(216f, 0.1f), 11);
+        if (ForestArea.Instance != null) yield return Look("숲 옹달샘", "Farm", ForestArea.Instance.Seat + new Vector2(0f, -0.8f), 11);
+        else Fail("봄인데 숲이 열리지 않음");
+        yield return Window("앨범 봄", KeyCode.P, KeyCode.P);
+
+        yield return ToDay(Spring.SeedFrom);
+        yield return Act("모판에 볍씨", "Farm", SpringScenes.SeedbedAt + new Vector2(0f, -0.6f), 9, () => S.spring.seedSown >= 0, 2, after: true);
+        yield return Act("논에 물 대기", "Farm", SpringScenes.SluiceAt + new Vector2(0.6f, 0f), 10, () => S.spring.watered, 4);
+        yield return ToDay(Spring.SamjitDay);
+        D.AddItem("Azalea", Spring.HwajeonAzaleas);
+        if (ForestArea.Instance != null) yield return Act("삼짇날 화전", "Farm", ForestArea.Instance.Seat + new Vector2(0f, -0.8f), 11, () => S.spring.samjitDone, 2);
+        yield return ToDay(Spring.MonaegiDay);
+        yield return Act("모내기", "Farm", SpringScenes.PlantAt, 9, () => S.spring.monaegiDone, Spring.PlantSteps + 1, after: true);
+    }
+
+    // ---------------------------------------------------------------- 여름
+    IEnumerator SummerTour()
+    {
+        yield return ToSeason(Season.Summer);
+        yield return Morning("여름");
+        yield return Places("여름");
+        yield return Look("저수지", "Farm", new Vector2(255f, 0f), 11);
+        yield return Look("저수지 안쪽", "Farm", new Vector2(263f, 1.5f), 15);
+        yield return Talk("hangyeol", 11);
+        Meet();
+        yield return Window("앨범 여름", KeyCode.P, KeyCode.P);
+
+        yield return ToDay(Summer.NoticeDay);
+        yield return Act("창포 베기", "Farm", SummerScenes.ChangpoAt + new Vector2(-0.6f, 0f), 10, () => S.summer.changpo, 2);
+        yield return ToDay(Summer.DanoDay);
+        yield return Act("단오 창포물", "Market", SummerScenes.TreeAt + new Vector2(0f, -0.7f), 11, () => S.summer.danoDone, 2);
+        yield return ToDay(Summer.RainFrom);
+        yield return Act("장마 처마 밑", "Farm", SummerScenes.EavesAt, 10, () => S.summer.eavesDay == D.Today, 1);
+        yield return Act("비 오는 날 부침개", "Market", SummerScenes.GriddleAt + new Vector2(0f, -0.6f), 13, () => S.summer.pancakeDay == D.Today, 2);
+        yield return ToDay(Summer.RiceDay);
+        yield return Act("쓰러진 모 세우기", "Farm", SpringScenes.PlantAt, 9, () => S.summer.riceDone, Summer.RiceSteps + 1, after: true);
+        yield return ToDay(Summer.PetalsFrom);
+        yield return Act("봉숭아 꽃잎", "Farm", SummerScenes.BalsamAt + new Vector2(0f, 0.6f), 10, () => S.summer.petals, 2);
+        yield return ToDay(Summer.DyeDay);
+        yield return Act("봉숭아 물들이기", "Farm", SummerScenes.BenchAt + new Vector2(0.9f, -0.6f), 18, () => S.summer.dyeDay >= 0, 2, slow: true);
+        yield return ToDay(Summer.BoknalDay);
+        yield return Act("복날 개울", "Market", SummerScenes.CreekAt + new Vector2(0f, 0.5f), 12, () => S.summer.boknalDone, 2, slow: true, after: true);
+    }
+
+    // ---------------------------------------------------------------- 가을
+    IEnumerator AutumnTour()
+    {
+        yield return ToSeason(Season.Autumn);
+        yield return Morning("가을");
+        yield return Places("가을");
+        yield return Look("노을 언덕 입구", "Farm", new Vector2(315f, -5.5f), 11);
+        yield return Look("노을 언덕 위", "Farm", new Vector2(325f, 3f), 17);
+        yield return Window("앨범 가을", KeyCode.P, KeyCode.P);
+        D.AddItem("Red Pepper", Autumn.PepperMin);
+        if (!D.raining) yield return Act("고추 널기", "Farm", new Vector2(2.1f, -1.95f), 10, () => S.autumn.peppers > 0, 2, after: true);
+        else Write("  알림: 첫날 비가 와서 고추 널기는 건너뜀");
+
+        yield return ToDay(Autumn.GraveDay);
+        yield return Act("산소 벌초", "Farm", AutumnScenes.GraveAt + new Vector2(0f, -1f), 10, () => S.autumn.graveDone, Autumn.GraveSteps + 1, after: true);
+        yield return ToDay(Autumn.SongDay);
+        yield return Act("송편 빚기", "Market", RiteScenes.PotAt + new Vector2(0f, -0.6f), 17, () => S.autumn.songDone, 2);
+        yield return ToDay(Autumn.ChuseokDay);
+        yield return Act("추석 미나 부모님", "Market", AutumnScenes.ParentsAt + new Vector2(0f, -0.8f), 11, () => S.autumn.metParents, 2);
+        yield return Act("추석 동수 아저씨 딸", "Market", AutumnScenes.DaughterAt + new Vector2(0f, -0.6f), 11, () => S.autumn.metDaughter, 2);
+        yield return Act("감나무 집 편지", "Market", AutumnScenes.HouseAt + new Vector2(0f, -0.5f), 14, () => S.autumn.letterGiven, 2, slow: true);
+        yield return Act("추석 달맞이", "Market", SummerScenes.TreeAt + new Vector2(0f, -0.7f), 18, () => S.autumn.moonDone, 2, slow: true);
+        yield return ToDay(Autumn.ShowerDay);
+        yield return Act("소나기 전 고추 걷기", "Market", AutumnScenes.MatsAt + new Vector2(0f, -0.9f), 13, () => S.autumn.showerDone, Autumn.ShowerSteps + 1);
+        yield return Look("소나기", "Market", new Vector2(2f, -4.5f), 15);
+        yield return ToDay(Autumn.RiceDay);
+        yield return Act("벼 베기", "Farm", SpringScenes.PlantAt, 10, () => S.autumn.riceDone, Autumn.RiceSteps + 1, after: true);
+        yield return ToDay(Autumn.SaltDay);
+        yield return Act("배추 절이기", "Farm", AutumnScenes.GimjangAt + new Vector2(0f, -0.9f), 11, () => S.autumn.saltDone, Autumn.SaltSteps + 1);
+        yield return ToDay(Autumn.GimjangDay);
+        yield return Act("김장", "Farm", AutumnScenes.GimjangAt + new Vector2(0f, -0.9f), 11, () => S.autumn.gimjangDone && !string.IsNullOrEmpty(S.autumn.letter), Autumn.GimjangSteps + 1, after: true);
+    }
+
+    // ---------------------------------------------------------------- 엔딩
+    IEnumerator EndingTour()
+    {
+        yield return ToSeason(Season.Autumn);
+        S.autumn.gimjangDone = true;
+        foreach (VillagerDef v in VillagerDB.All) { VillagerProgress p = S.Get(v.id); p.met = true; p.wishIndex = v.chapters.Length; }
+        D.heart = Mathf.Max(D.heart, 95f);
+        yield return NextDay();
+        seen.Clear();
+        label = "회사 편지";
+        yield return Go("Home", new Vector2(0f, -1.6f), 9, false);
+        yield return Wait(1.2f);
+        yield return Drain(() => Ending.Replied(S));
+        if (!Ending.Replied(S)) { Fail("집에 들어가도 편지가 오지 않음. 답장한 것으로 하고 이어 감"); S.ending.reply = Ending.Replies[0]; }
+        yield return Look("회색 방", "Home", new Vector2(0f, -1.6f), 9);
+        for (int i = 0; i < Ending.Things.Length; i++)
+        {
+            string id = Ending.Things[i];
+            yield return Act($"두고 간 것 {i + 1}", "Home", EndingRoom.ThingAt[i], 9, () => S.ending.kept.Contains(id), 2);
+        }
+        yield return Look("색이 돌아온 방", "Home", new Vector2(0f, -1.6f), 10);
+        yield return Look("색이 돌아온 집", "Farm", new Vector2(3.5f, -1.9f), 10);
+        yield return NextDay();
+        yield return Act("집들이", "Home", EndingRoom.PartyFront, 18, () => S.ending.partyDone, 2, slow: true);
+        yield return Look("집들이 뒤의 방", "Home", new Vector2(0f, -1.6f), 20);
+    }
+
+    // ---------------------------------------------------------------- 두 번째 겨울
+    IEnumerator SecondTour()
+    {
+        S.ending.partyDone = true;
+        for (int i = 0; i < 4 && !SecondWinter.On(S); i++) yield return NextDay(false);
+        if (!SecondWinter.On(S)) { Fail("집들이 뒤 나흘이 지나도 두 번째 겨울이 오지 않음"); yield break; }
+        yield return Morning("두 번째 겨울");
+        yield return Act("첫눈과 눈사람", "Farm", SecondWinterScenes.SnowAt + new Vector2(0.9f, -0.6f), 9, () => S.second.snowDone, 5, after: true);
+        yield return Places("두 번째 겨울");
+        yield return ToDay(SecondWinter.PrepFrom);
+        yield return Act("팥죽 준비", "Farm", SecondWinterScenes.PotAt + new Vector2(0f, -0.7f), 9, () => S.second.prep >= SecondWinter.PrepSteps && S.second.memory != null, 4);
+        yield return ToDay(SecondWinter.DongjiDay);
+        yield return Act("동지 팥죽 나누기", "Farm", SecondWinterScenes.PotAt + new Vector2(0f, -0.7f), 16, () => S.second.dongjiDone, 2, slow: true);
+        yield return Look("한 그릇 더", "Farm", SecondWinterScenes.BowlAt + new Vector2(0f, -0.7f), 17);
+        yield return ToDay(SecondWinter.DongjiDay + 1);
+        yield return Look("엎어 놓은 그릇", "Farm", SecondWinterScenes.BowlAt + new Vector2(0f, -0.7f), 9);
+        yield return ToDay(SecondWinter.BuildFrom);
+        D.AddItem("Wood", Rites.DaljipWood);
+        yield return Act("두 번째 달집", "Farm", RiteScenes.DaljipAt + new Vector2(0f, -1.3f), 10, () => SecondWinter.Built(S, RiteScenes.Helped), 2);
+        yield return ToDay(SecondWinter.MoonDay);
+        yield return Act("두 번째 대보름", "Farm", RiteScenes.DaljipAt + new Vector2(0f, -1.3f), 19, () => S.second.moonDone, 2, slow: true, after: true);
+        yield return Window("앨범 한 해 더", KeyCode.P, KeyCode.P);
+        yield return Window("일지 두 번째 겨울", KeyCode.J, KeyCode.J);
+        yield return ToDay(SecondWinter.MoonDay + 1);
+        yield return Look("다음 날의 재", "Farm", RiteScenes.DaljipAt + new Vector2(0f, -1.3f), 9);
+    }
+
+    // ---------------------------------------------------------------- 동작
+    // 계절마다 똑같은 자리: 농장 둘, 마을 셋
+    IEnumerator Places(string season)
+    {
+        yield return Look(season + " 농장 마당", "Farm", new Vector2(2f, -3.2f), 10);
+        yield return Look(season + " 농장 논밭", "Farm", new Vector2(17f, -7f), 10);
+        yield return Look(season + " 마을 서쪽", "Market", new Vector2(-1f, -4.6f), 11);
+        yield return Look(season + " 마을 가운데", "Market", new Vector2(10f, -4.6f), 11);
+        yield return Look(season + " 마을 동쪽", "Market", new Vector2(21f, -4.6f), 11);
+    }
+
+    IEnumerator Room(string id, string name, int hour)
+    {
+        yield return Look(name, "Market", InteriorRooms.Anchor(id, "arrive", Vector2.zero), hour);
+    }
+
+    IEnumerator Look(string name, string scene, Vector2 at, int hour)
+    {
+        label = name;
+        yield return Go(scene, at, hour);
+        yield return Shot(name);
+    }
+
+    // 자리에 서서 until이 될 때까지 [E]. slow = 쥐불놀이처럼 창이 닫힌 채 이어지는 장면이 있음
+    IEnumerator Act(string name, string scene, Vector2 at, int hour, System.Func<bool> until, int max, bool slow = false, bool after = false)
+    {
+        label = name;
+        seen.Clear();
+        yield return Go(scene, at, hour);
+        yield return Shot(name);
+        for (int i = 0; i < max && !until(); i++)
+        {
+            Refill();
+            KeyInput.Press(KeyCode.E);
+            yield return Frames(4);
+            yield return Drain(slow ? until : null);
+        }
+        if (!until())
+            Fail($"{name}: E를 {max}번 눌렀는데 끝나지 않음 ({scene} {V(PlayerAction.instance.transform.position)}, {Clock.hour}시{(Villager.InRange != null ? ", 옆에 이웃이 있음" : "")})");
+        if (!after) yield break;
+        yield return Wait(3f);                                      // 색 물결이 지나간 뒤
+        yield return Shot(name + " 뒤");
+    }
+
+    IEnumerator Talk(string id, int hour)
+    {
+        VillagerDef def = VillagerDB.Get(id);
+        label = def.name + "에게 말 걸기";
+        seen.Clear();
+        yield return Go("Market", new Vector2(0f, -4.6f), hour);
+        Villager who = Villager.Find(id);
+        if (who == null) { Fail(def.name + ": 마을에 없음"); yield break; }
+        yield return Go("Market", (Vector2)who.transform.position + new Vector2(0f, -0.8f), hour);
+        KeyInput.Press(KeyCode.E);
+        yield return Frames(4);
+        if (!HUD.DialogueOpen) Fail(def.name + ": E를 눌러도 대화가 열리지 않음");
+        yield return Drain(null);
+    }
+
+    IEnumerator Window(string name, KeyCode open, KeyCode close)
+    {
+        label = name;
+        yield return Clear();
+        KeyInput.Press(open);
+        yield return Wait(0.7f);
+        if (!PixelHUD.BagOpen && !PixelHUD.ViewOpen && !HUD.AnnouncementOpen && !HUD.AlbumOpen) Fail(name + ": 창이 열리지 않음");
+        yield return Shot(name);
+        KeyInput.Press(close);
+        yield return Wait(0.3f);
+    }
+
+    // 하루를 넘긴 뒤의 요약 카드
+    IEnumerator Card(string name)
+    {
+        yield return NextDay(false);
+        label = name;
+        yield return Wait(0.6f);
+        yield return Shot(name);
+        yield return Clear();
+    }
+
+    // 새 계절 첫 아침: 요약 카드와 방송
+    IEnumerator Morning(string season)
+    {
+        label = season + " 첫 아침";
+        yield return Wait(0.8f);
+        yield return Shot(label);
+        for (int i = 0; i < 5 && HUD.AnnouncementOpen; i++) { KeyInput.Press(KeyCode.Space); yield return Wait(0.6f); }
+        yield return Wait(2.5f);
+        if (BroadcastBanner.Showing) yield return Shot(season + " 방송");
+        yield return Clear();
+    }
+
+    // 뜬 창을 차례로 읽고 넘김. 종류마다 처음 한 번씩 찍음 (고르기는 늘 첫째 것)
+    IEnumerator Drain(System.Func<bool> until)
+    {
+        float idle = 0f, start = Time.realtimeSinceStartup;
+        int presses = 0, page = 0;
+        while (Time.realtimeSinceStartup - start < 120f)
+        {
+            string open = ChoiceMenu.Open ? "고르기" : Credits.Open ? "크레딧" : PixelHUD.ViewOpen ? "그림" : HUD.DialogueOpen ? "대화" : HUD.AnnouncementOpen ? "안내" : null;
+            if (open == null)
+            {
+                idle += Time.unscaledDeltaTime;
+                if (idle > (until != null && !until() ? 6f : 0.5f)) yield break;
+                yield return null;
+                continue;
+            }
+            idle = 0f;
+            if (open == "크레딧")
+            {
+                yield return Wait(0.3f);
+                if (page++ % 2 == 0) yield return Shot($"크레딧 {page}");
+                KeyInput.Press(KeyCode.Space);
+                yield return Frames(4);
+                continue;
+            }
+            if (open == "안내") yield return Wait(0.6f);                 // 0.5초가 지나야 닫힘
+            if (seen.Add(open)) { yield return Wait(0.2f); yield return Shot($"{label} · {open}"); }
+            presses++;
+            KeyInput.Press(open == "고르기" ? KeyCode.Alpha1 : open == "대화" && presses % 4 == 0 ? KeyCode.Y : KeyCode.Space);   // 예/아니요 대화는 Y로만 닫힘
+            yield return Frames(4);
+        }
+        Fail(label + ": 창이 2분 동안 끝나지 않음");
+    }
+
+    // 떠 있는 카드와 방송을 찍지 않고 치움
+    IEnumerator Clear()
+    {
+        float idle = 0f, start = Time.realtimeSinceStartup;
+        int presses = 0;
+        while (idle < 0.4f && Time.realtimeSinceStartup - start < 40f)
+        {
+            if (HUD.AlbumOpen) KeyInput.Press(KeyCode.P);
+            else if (PixelHUD.BagOpen) KeyInput.Press(KeyCode.Escape);
+            else if (ChoiceMenu.Open) KeyInput.Press(KeyCode.Alpha1);
+            else if (HUD.DialogueOpen || HUD.AnnouncementOpen || PixelHUD.ViewOpen || Credits.Open || BroadcastBanner.Showing)
+                KeyInput.Press(HUD.DialogueOpen && ++presses % 4 == 0 ? KeyCode.Y : KeyCode.Space);
+            else { idle += Time.unscaledDeltaTime; yield return null; continue; }
+            idle = 0f;
+            yield return Frames(4);
+        }
+    }
+
+    IEnumerator Go(string scene, Vector2 at, int hour, bool clear = true)
+    {
+        Time.timeScale = 1f;
+        if (SceneManager.GetActiveScene().name != scene) yield return Load(scene, at);
+        Clock.SetTime(Clock.day, hour, 0f);
+        InteriorRooms.Teleport(at);
+        yield return Wait(0.3f);
+        if (clear) yield return Clear();
+        Clock.SetTime(Clock.day, hour, 0f);
+        yield return Frames(35);                                    // 자리마다 30프레임에 한 번 그림을 바꿈
+        yield return Wait(0.3f);
+    }
+
+    IEnumerator Load(string scene, Vector2 at)
+    {
+        SceneData.nextPlayerPosition = at;
+        SceneData.hasNextPlayerPosition = true;
+        SceneManager.LoadScene(scene);
+        yield return null;
+        yield return Until(() => SceneManager.GetActiveScene().name == scene && PlayerAction.instance != null, 20f, scene + " 장면이 열리지 않음");
+        yield return Wait(0.6f);
+    }
+
+    IEnumerator NextDay(bool clear = true)
+    {
+        yield return Clear();
+        D.DevEndDay();
+        yield return Load("Farm", new Vector2(2f, -3.2f));
+        Refill();
+        if (clear) yield return Clear();
+    }
+
+    // 이 계절의 n일째 아침으로
+    IEnumerator ToDay(int n)
+    {
+        int season = S.season;
+        for (int i = 0; i < 40 && SeasonDay < n && S.season == season; i++) { yield return Clear(); D.DevEndDay(); yield return null; }
+        if (SeasonDay != n || S.season != season) Fail($"{chapter} {n}일째로 가지 못함 (지금 {(Season)S.season} {SeasonDay}일째)");
+        yield return Load("Farm", new Vector2(2f, -3.2f));
+        Refill();
+        yield return Clear();
+    }
+
+    IEnumerator ToSeason(Season want)
+    {
+        for (int i = 0; i < 3 && D.CurrentSeason < want; i++)
+        {
+            yield return Clear();
+            if (D.heart < SeasonPacing.Top(D.CurrentSeason)) D.heart = SeasonPacing.Top(D.CurrentSeason);
+            KeyInput.Press(KeyCode.F1);
+            yield return Wait(1.5f);
+            yield return Until(() => PlayerAction.instance != null, 20f, "F1 뒤 농장이 열리지 않음");
+        }
+        if (D.CurrentSeason < want)
+        {
+            Fail($"F1로 {want}에 가지 못함. 계절을 직접 바꾸고 이어 감");
+            S.season = (int)want;
+            S.highestSeason = Mathf.Max(S.highestSeason, (int)want);
+            S.seasonStartDay = D.Today + 1;
+            yield return NextDay(false);
+        }
+        Meet();
+        Refill();
+    }
+
+    // 이 계절에 있는 이웃은 모두 만나고, 지난 계절까지의 이야기를 마친 것으로
+    static void Meet()
+    {
+        foreach (VillagerDef v in VillagerDB.All)
+        {
+            if (v.arrives > D.CurrentSeason) continue;
+            VillagerProgress p = S.Get(v.id);
+            if (v.arrives < D.CurrentSeason || v.arrives == Season.Winter) p.met = true;
+            int before = 0;
+            foreach (ChapterDef c in v.chapters) if (c.season < D.CurrentSeason) before++;
+            if (p.met) p.wishIndex = Mathf.Max(p.wishIndex, before);
+        }
+    }
+
+    static void Refill()
+    {
+        D.health = D.maxHealth;
+        D.hunger = D.maxHunger;
+        D.thirst = D.maxThirst;
+        D.energy = D.MaxEnergyNow;
+        Clock.minutesPerSecond = 0f;                                // 시간은 자리마다 정해 줌
+    }
+
+    IEnumerator Wait(float seconds)
+    {
+        float end = Time.realtimeSinceStartup + seconds;
+        while (Time.realtimeSinceStartup < end) yield return null;
+    }
+
+    IEnumerator Frames(int count) { for (int i = 0; i < count; i++) yield return null; }
+
+    IEnumerator Until(System.Func<bool> done, float limit, string otherwise)
+    {
+        float end = Time.realtimeSinceStartup + limit;
+        while (!done())
+        {
+            if (Time.realtimeSinceStartup > end) throw new System.TimeoutException(otherwise);
+            yield return null;
+        }
+    }
+
+    // ---------------------------------------------------------------- 사진
+    IEnumerator Shot(string name)
+    {
+        label = name;
+        yield return null;                                          // 이름표가 그려지게
+        yield return new WaitForEndOfFrame();
+        shotCount++;
+        Texture2D shot = ScreenCapture.CaptureScreenshotAsTexture();
+        File.WriteAllBytes(Path.Combine(folder, "shots", $"{shotCount:000}.png"), shot.EncodeToPNG());
+        if (cells.Count == 0) cellHeight = Mathf.Max(1, CellWidth * shot.height / shot.width);
+        cells.Add(Shrink(shot.GetPixels32(), shot.width, shot.height, CellWidth, cellHeight));
+        Destroy(shot);
+        Write($"  {shotCount:000}  {name}");
+        if (cells.Count == Columns * Rows) Sheet();
+    }
+
+    // 칸 안의 점을 평균 내어 줄임 (늘릴 때는 가장 가까운 점)
+    static Color32[] Shrink(Color32[] src, int sw, int sh, int w, int h)
+    {
+        var dst = new Color32[w * h];
+        for (int y = 0; y < h; y++)
+        {
+            int y0 = y * sh / h, y1 = Mathf.Max(y0 + 1, (y + 1) * sh / h);
+            for (int x = 0; x < w; x++)
+            {
+                int x0 = x * sw / w, x1 = Mathf.Max(x0 + 1, (x + 1) * sw / w), r = 0, g = 0, b = 0, n = 0;
+                for (int v = y0; v < y1; v++)
+                    for (int u = x0; u < x1; u++) { Color32 c = src[v * sw + u]; r += c.r; g += c.g; b += c.b; n++; }
+                dst[y * w + x] = new Color32((byte)(r / n), (byte)(g / n), (byte)(b / n), 255);
+            }
+        }
+        return dst;
+    }
+
+    void Sheet()
+    {
+        if (cells.Count == 0) return;
+        int rows = (cells.Count + Columns - 1) / Columns, width = Columns * CellWidth + (Columns - 1) * Gap, height = rows * cellHeight + (rows - 1) * Gap;
+        var sheet = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        sheet.SetPixels32(new Color32[width * height]);
+        for (int i = 0; i < cells.Count; i++)
+            sheet.SetPixels32(i % Columns * (CellWidth + Gap), (rows - 1 - i / Columns) * (cellHeight + Gap), CellWidth, cellHeight, cells[i]);
+        sheet.Apply();
+        sheetCount++;
+        File.WriteAllBytes(Path.Combine(folder, $"sheet_{sheetCount:00}.jpg"), sheet.EncodeToJPG(88));
+        Destroy(sheet);
+        cells.Clear();
+    }
+
+    void OnGUI()
+    {
+        if (tag == null)
+        {
+            tag = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleLeft };
+            tag.normal.textColor = Color.yellow;
+        }
+        tag.fontSize = Mathf.Max(11, Screen.height / 40);
+        var text = new GUIContent($" {shotCount + 1:000} {label} ");
+        Vector2 size = tag.CalcSize(text);
+        GUI.Box(new Rect(4f, Screen.height - size.y - 4f, size.x, size.y), text, tag);
+    }
+
+    // ---------------------------------------------------------------- 기록
+    void OnLog(string message, string stack, LogType type)
+    {
+        if (type == LogType.Log) return;
+        bool warning = type == LogType.Warning;
+        if (!warning) errorCount++;
+        string key = type + message;
+        logged.TryGetValue(key, out int times);
+        logged[key] = times + 1;
+        if (times > 0) return;
+        Write($"  [{(warning ? "경고" : "오류")}] '{label}' 때: {message}" + (warning ? "" : "\n      " + stack.Trim().Replace("\n", "\n      ")));
+    }
+
+    void Fail(string what)
+    {
+        failCount++;
+        Write("  [안 됨] " + what);
+    }
+
+    void Summary()
+    {
+        int minutes = Mathf.RoundToInt((Time.realtimeSinceStartup - startedAt) / 60f);
+        var sb = new StringBuilder($"\n== 끝  사진 {shotCount}장, 큰 그림 {sheetCount}장, 안 된 일 {failCount}, 오류 {errorCount}  ({minutes}분)");
+        foreach (KeyValuePair<string, int> l in logged) if (l.Value > 1) sb.Append($"\n  {l.Value}번 되풀이: {l.Key}");
+        Write(sb.ToString());
+    }
+
+    static void Write(string line) => File.AppendAllText(Path.Combine(folder, "report.txt"), line + "\n");
+
+    static string V(Vector3 p) => $"({p.x:0.0}, {p.y:0.0})";
+}
+#endif
