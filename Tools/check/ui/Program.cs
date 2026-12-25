@@ -164,42 +164,42 @@ static class Program
     }
 
     // ---------------------------------------------------------------- 흥정
-    static HaggleGame HaggleAt(float stop, out SpriteRenderer back)
+    static void Haggle()
+    {
+        // 사정(날), 누르는 키, 결과 덤, 그림 이름. 3일 = 허리 아픈 날, 8일 = 출출한 날, 18일 = 다들 조른 날
+        Try(3, 0.5f, "tired", KeyCode.Alpha1, KeyCode.Alpha3, KeyCode.Alpha1);
+        Try(8, 0.5f, "hungry", KeyCode.Alpha2, KeyCode.Alpha1, KeyCode.Alpha1, KeyCode.Alpha3, KeyCode.Alpha1);
+        Try(18, 0f, "stubborn", KeyCode.Alpha1, KeyCode.Alpha1);
+        Try(3, 0.2f, "deal", KeyCode.Space, KeyCode.RightArrow, KeyCode.DownArrow, KeyCode.Space);
+        Check(!HaggleGame.Showing && !MenuWindow.AnyOpen, "장면을 떠나면 끝");
+    }
+
+    static void Try(int day, float bonus, string name, params KeyCode[] keys)
     {
         Fresh();
-        back = new GameObject("BGMG_0").AddComponent<SpriteRenderer>();
+        D.Today = day;
+        if (name != "tired") { D.AddItem("Potato", 3); D.AddItem("Carrot", 5); D.AddItem("Rice Cake", 2); D.AddItem("Baked Potato"); D.AddItem("Hoe"); D.AddItem("Potato Seed"); }
+        int food = D.inventory.Values.Sum();
+        var back = new GameObject("BGMG_0").AddComponent<SpriteRenderer>();
         back.sprite = PixelArt.Load("World/bg_minigame");
         HaggleGame.ReturnScene = "Market";
         var h = Make<HaggleGame>();
-        Time.deltaTime = stop / h.barSpeed;
-        return h;
-    }
-
-    static void Haggle()
-    {
-        foreach (var (stop, bonus, face, name) in new[] { (0.5f, 0.5f, "good", "haggle_perfect"), (0.42f, 0.25f, "good", "haggle_deal"), (0.2f, 0f, "no", "haggle_low"), (0.8f, 0f, "no", "haggle_high") })
-        {
-            HaggleGame h = HaggleAt(stop, out SpriteRenderer back);
-            GameObject panel = GameObject.All.Last(g => g.name == "Shade");
-            Check(HaggleGame.Showing && MenuWindow.Busy, "흥정하는 동안 다른 창은 안 열림");
-            if (bonus == 0.5f)
-            {
-                Dump(panel, "haggle_start", back.sprite.name);
-                PauseMenu.Open = true; Press(h, KeyCode.Space); PauseMenu.Open = false;
-                Check(!D.market.haggledToday, "멈춤 메뉴에서 누른 [Space]는 흥정이 아님");
-            }
-            Press(h, KeyCode.Space);
-            Check(D.market.haggledToday && D.market.haggleBonus == bonus, $"{stop}에서 멈추면 +{bonus}");
-            Check(back.sprite.name == "World/bg_minigame_" + face, "표정이 바뀜");
-            Dump(panel, name, back.sprite.name);
-            Press(h, KeyCode.Space);
-            Check(D.market.haggleBonus == bonus, "한 번만");
-            Check(h.invoked == "ReturnToFarm", "조금 뒤에 돌아감");
-            Call(h, "ReturnToFarm");
-            Check(UnityEngine.SceneManagement.SceneManager.Loaded == "Market", "장터로 돌아감");
-            Call(h, "OnDestroy"); Object.Destroy(panel.transform.parent.gameObject); Object.Destroy(h.gameObject); Object.Destroy(back.gameObject);
-        }
-        Check(!HaggleGame.Showing && !MenuWindow.AnyOpen, "장면을 떠나면 끝");
+        GameObject panel = GameObject.All.Last(g => g.name == "Shade");
+        Check(HaggleGame.Showing && MenuWindow.Busy, "흥정하는 동안 다른 창은 안 열림");
+        Dump(panel, $"haggle_{name}_0", back.sprite.name);
+        PauseMenu.Open = true; Press(h, KeyCode.Alpha4); PauseMenu.Open = false;
+        Check(!D.market.haggledToday, "멈춤 메뉴에서 누른 키는 흥정이 아님");
+        if (name == "tired") { Press(h, KeyCode.Alpha2); Check(Shows(panel, Loc.T("No food", "음식이 없어요")), "드릴 음식이 없으면 못 고름"); }
+        for (int i = 0; i < keys.Length; i++) { Press(h, keys[i]); Dump(panel, $"haggle_{name}_{i + 1}", back.sprite.name); }
+        Check(D.market.haggledToday && Mathf.Abs(D.market.haggleBonus - bonus) < 0.001f, $"{name}: +{bonus} (나온 값 {D.market.haggleBonus})");
+        Check(back.sprite.name == "World/bg_minigame_" + (bonus > 0f ? "good" : "no"), "표정이 바뀜");
+        if (name == "hungry") Check(D.inventory.Values.Sum() == food - 1 && D.HasItem("Potato Seed") && D.HasItem("Hoe"), "맛보기로 음식 하나만 줄어듦");
+        Press(h, KeyCode.Alpha1);
+        Check(Mathf.Abs(D.market.haggleBonus - bonus) < 0.001f, "끝난 뒤에는 안 바뀜");
+        Check(h.invoked == "ReturnToFarm", "조금 뒤에 돌아감");
+        Call(h, "ReturnToFarm");
+        Check(UnityEngine.SceneManagement.SceneManager.Loaded == "Market", "장터로 돌아감");
+        Call(h, "OnDestroy"); Object.Destroy(panel.transform.parent.gameObject); Object.Destroy(h.gameObject); Object.Destroy(back.gameObject);
     }
 
     // ---------------------------------------------------------------- 쓰러짐

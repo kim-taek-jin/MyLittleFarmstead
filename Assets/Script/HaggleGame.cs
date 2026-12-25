@@ -1,10 +1,12 @@
+using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 장날 흥정 (하루 한 번). 초록 천막 할아버지 앞에서, 오가는 눈금을 알맞은 값에 멈춥니다.
-// 성공하면 그날 파는 값이 오릅니다. 딱 좋은 값 +50%, 괜찮은 값 +25%.
+// 장날 흥정 화면 (하루 한 번). 초록 천막 할아버지와 말로 밀고 당깁니다. 규칙과 할아버지 말은 HaggleTalk.
+// 잘 끝나면 그날 파는 값이 덤만큼 오릅니다 (+10% ~ +50%). 틀어지면 덤 없음.
 public class HaggleGame : MonoBehaviour
 {
     // 흥정이 끝나면 돌아갈 곳 (장날 장터에서 왔으면 장터로)
@@ -14,25 +16,19 @@ public class HaggleGame : MonoBehaviour
     static HaggleGame current;
     public static bool Showing => current != null;      // 흥정 장면에 있는 동안: 정보 상자는 숨기고, 멈춤 메뉴는 열 수 있음
 
-    [Header("게임 설정")]
-    public float barSpeed = 2f;
-    public float successZoneStart = 0.4f; // 40% 지점
-    public float successZoneEnd = 0.6f;   // 60% 지점
-    [Tooltip("성공 구간 중앙에서 이 비율 안쪽이면 Perfect")]
-    [Range(0f, 1f)] public float perfectRatio = 0.35f;
-
-    public float goodBonus = 0.25f;
-    public float perfectBonus = 0.5f;
-
-    private bool isGameActive = false;
-    private bool movingRight = true;
-    private float value;
-
-    private const float TrackW = 900f, TrackH = 46f, MarkW = 10f;
+    private const int Options = 4, Pips = HaggleTalk.MaxOffer / 10;
     private static readonly Color Paper = new Color(0.95f, 0.91f, 0.81f, 1f), Ink = new Color(0.27f, 0.18f, 0.11f, 1f);
+    private static readonly HaggleMove[] moves = { HaggleMove.Ask, HaggleMove.Taste, HaggleMove.Walk, HaggleMove.Deal };
+
+    private HaggleTalk talk;
+    private int picked;                                 // 고른 단추
+    private List<string> treats;                        // 맛보기로 드릴 것을 고르는 중이면 그 목록 (아니면 null)
     private MenuWindow window;
-    private RectTransform mark;
-    private TextMeshProUGUI speaker, words, message;
+    private TextMeshProUGUI speaker, words, offerText, message;
+    private readonly Image[] pips = new Image[Pips];
+    private readonly RectTransform[] rows = new RectTransform[Options];
+    private readonly TextMeshProUGUI[] labels = new TextMeshProUGUI[Options];
+    private readonly Image[] icons = new Image[Options];
 
     void Awake()
     {
@@ -45,108 +41,186 @@ public class HaggleGame : MonoBehaviour
     void Start()
     {
         window.Open();
-        value = 0f;
-        DrawMark();
+        speaker.text = Loc.T("Old farmer under the green tarp", "초록 천막 할아버지");
         DataManager data = DataManager.instance;
-        if (data != null && data.market.haggledToday)
+        if (data == null || data.market.haggledToday)
         {
-            Say(Loc.T("We've struck our deal for today.\nCome back next market day!", "오늘 흥정은 끝났네.\n다음 장날에 또 오게!"));
-            message.text = Loc.T("You've already haggled today.", "오늘은 이미 흥정했어요.");
+            words.text = Loc.T("We've struck our deal for today.\nCome back next market day!", "오늘 흥정은 끝났네.\n다음 장날에 또 오게!");
+            ShowResult(Loc.T("You've already haggled today.", "오늘은 이미 흥정했어요."));
             Invoke(nameof(ReturnToFarm), 2.5f);
             return;
         }
-        isGameActive = true;
-        Say(Loc.T("Well now, how much will it be?\nTake your time and name a price.", "자, 얼마면 되겠나?\n때를 봐서 값을 불러 보게."));
-        message.text = Loc.T("Press [Space] when the marker is in the middle.", "눈금이 가운데 왔을 때 [Space]");
+        talk = new HaggleTalk(HaggleTalk.DayFor(data.Today));
+        Draw();
     }
 
     void Update()
     {
-        if (!isGameActive || PauseMenu.Open) return;
-        value += (movingRight ? barSpeed : -barSpeed) * Time.deltaTime;
-        if (value >= 1f) { value = 1f; movingRight = false; }
-        else if (value <= 0f) { value = 0f; movingRight = true; }
-        DrawMark();
-        if (KeyInput.Down(KeyCode.Space)) CheckResult();
+        if (talk == null || talk.Over || PauseMenu.Open || !window.Listening) return;
+        for (int i = 0; i < Options; i++)
+            if (KeyInput.Down(KeyCode.Alpha1 + i) || KeyInput.Down(KeyCode.Keypad1 + i)) { Choose(i); return; }
+        int side = MenuWindow.LeftRight(), up = MenuWindow.UpDown();
+        if (side != 0 || up != 0)
+        {
+            int to = up != 0 ? picked + up * 2 : picked % 2 + side is 0 or 1 ? picked + side : picked;
+            if (to >= 0 && to < Options && rows[to].gameObject.activeSelf && to != picked) { picked = to; Sfx.Play("click", 0.5f); Draw(); }
+        }
+        if (MenuWindow.Accept()) Choose(picked);
     }
 
-    void CheckResult()
+    // ---------------------------------------------------------------- 고르기
+    void Choose(int i)
     {
-        isGameActive = false;
-        float center = (successZoneStart + successZoneEnd) * 0.5f;
-        float halfWidth = (successZoneEnd - successZoneStart) * 0.5f;
-        float distance = Mathf.Abs(value - center);
-
-        float bonus = 0f;
-        if (distance <= halfWidth * perfectRatio)
+        if (talk == null || talk.Over || PauseMenu.Open || i < 0 || i >= Options || !rows[i].gameObject.activeSelf) return;
+        picked = i;
+        if (treats != null)
         {
-            bonus = perfectBonus;
-            Say(Loc.T("Ha! You drive a fine bargain.\nYour price it is.", "허허, 장사 잘하는구먼!\n자네가 부른 값에 하지."));
-            message.text = $"<color={MenuKit.GoldHex}>" + Loc.T("Just right!", "딱 좋은 값!") + "</color>  " + Loc.T($"Today's sell prices +{bonus * 100f:0}%", $"오늘 파는 값 +{bonus * 100f:0}%");
+            string item = i < treats.Count ? treats[i] : null;
+            treats = null;
+            picked = 1;
+            if (item != null && DataManager.instance.HasItem(item))
+            {
+                DataManager.instance.RemoveItem(item, 1);
+                Play(HaggleMove.Taste);
+            }
+            else { Sfx.Play("click", 0.5f); Draw(); }
+            return;
         }
-        else if (value >= successZoneStart && value <= successZoneEnd)
+        HaggleMove move = moves[i];
+        if (!talk.Can(move)) { Sfx.Play("click", 0.3f); return; }
+        if (move == HaggleMove.Taste)
         {
-            bonus = goodBonus;
-            Say(Loc.T("Fair enough.\nWe have a deal.", "그만하면 됐네.\n그 값에 하세."));
-            message.text = $"<color={MenuKit.Good}>" + Loc.T("It's a deal!", "흥정 성공!") + "</color>  " + Loc.T($"Today's sell prices +{bonus * 100f:0}%", $"오늘 파는 값 +{bonus * 100f:0}%");
+            List<string> food = Treats();
+            if (food.Count == 0) { Sfx.Play("click", 0.3f); return; }
+            treats = food;
+            picked = 0;
+            Sfx.Play("click", 0.5f);
+            Draw();
+            return;
         }
-        else
-        {
-            Say(value < center ? Loc.T("That low? You'd be giving it away.\nThink it over.", "그렇게 싸게? 그러다 남는 게 없네.\n좀 더 생각해 보게.")
-                               : Loc.T("Oh no, not at that price.\nThink it over.", "어이구, 그 값엔 안 되지.\n좀 더 생각해 보게."));
-            message.text = $"<color={MenuKit.Bad}>" + Loc.T("No deal.", "흥정 실패.") + "</color>  " + Loc.T("Try again next market day.", "다음 장날에 다시 해 봐요.");
-        }
-        Sfx.Play(bonus > 0f ? "coin" : "close", 0.8f);
-        ShowFace(bonus > 0f ? "World/bg_minigame_good" : "World/bg_minigame_no");
-        if (DataManager.instance != null) DataManager.instance.ApplyHaggleResult(bonus);
-
-        Invoke(nameof(ReturnToFarm), 2.6f);     // 할아버지 말을 읽을 만큼
+        Play(move);
     }
+
+    void Play(HaggleMove move)
+    {
+        talk.Play(move);
+        Sfx.Play(!talk.Over ? "page" : talk.Agreed ? "coin" : "close", 0.8f);
+        if (talk.Over)
+        {
+            DataManager.instance.ApplyHaggleResult(talk.Bonus);
+            Invoke(nameof(ReturnToFarm), 3f);      // 할아버지 말을 읽을 만큼
+        }
+        Draw();
+    }
+
+    // 드릴 수 있는 것: 가방에 있는 먹을 것 가운데 싼 것부터 셋
+    static List<string> Treats() => DataManager.instance.inventory.Where(p => p.Value > 0 && ItemDB.IsEdible(p.Key) && ItemDB.CanSell(p.Key))
+        .OrderBy(p => DataManager.instance.GetSellPrice(p.Key)).ThenBy(p => ItemDB.SortKey(p.Key)).Take(Options - 1).Select(p => p.Key).ToList();
 
     // 할아버지 표정: 같은 크기의 장면 그림을 통째로 바꿈
-    void ShowFace(string key)
+    void ShowFace(HaggleFace face)
     {
-        Sprite face = PixelArt.Load(key), first = PixelArt.Load("World/bg_minigame");
-        if (face == null || first == null) return;
+        string[] keys = { "World/bg_minigame", "World/bg_minigame_good", "World/bg_minigame_no" };     // HaggleFace 차례
+        Sprite next = PixelArt.Load(keys[(int)face]);
+        if (next == null) return;
         foreach (SpriteRenderer sr in FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
-            if (sr.sprite == first) sr.sprite = face;
+            if (sr.sprite != null && keys.Any(k => sr.sprite == PixelArt.Load(k))) sr.sprite = next;
     }
 
     // ---------------------------------------------------------------- 창
     void BuildWindow()
     {
-        window = new MenuWindow("HaggleWindow", gameObject, new Vector2(1020f, 236f), ScreenUI.Border, ScreenUI.Fill, 0f);
+        window = new MenuWindow("HaggleWindow", gameObject, new Vector2(1100f, 256f), ScreenUI.Border, ScreenUI.Fill, 0f);
         RectTransform f = window.Frame;
-        ScreenUI.At(f, new Vector2(0.5f, 0f), new Vector2(0f, 152f), new Vector2(1020f, 236f));
+        ScreenUI.At(f, new Vector2(0.5f, 0f), new Vector2(0f, 156f), new Vector2(1100f, 256f));
 
-        message = MenuKit.Line("Message", f, 28f, TextAlignmentOptions.Center, ScreenUI.Text, 30f, 22f, 960f, 46f);
-        RectTransform bar = MenuKit.Place(ScreenUI.Box("Bar", f, MenuKit.Edge, MenuKit.Dark), 56f, 92f, TrackW + 8f, TrackH + 8f);
-        float half = (successZoneEnd - successZoneStart) * 0.5f, center = (successZoneStart + successZoneEnd) * 0.5f;
-        Zone(bar, "Good", successZoneStart, successZoneEnd, new Color(0.36f, 0.56f, 0.28f, 1f));
-        Zone(bar, "Perfect", center - half * perfectRatio, center + half * perfectRatio, new Color(0.93f, 0.72f, 0.22f, 1f));
-        for (int i = 1; i < 10; i++)        // 자처럼 눈금
-            MenuKit.Place(ScreenUI.Rect("Tick", bar, new Color(1f, 1f, 1f, 0.22f)), 4f + TrackW * i / 10f - 1f, 4f + TrackH - (i == 5 ? 18f : 12f), 2f, i == 5 ? 18f : 12f);
-        mark = ScreenUI.Box("Mark", bar, ScreenUI.Fill, Color.white, 2f);
-        MenuKit.Line("Low", f, 22f, TextAlignmentOptions.Left, ScreenUI.Dim, 60f, 160f, 280f, 40f).text = Loc.T("Too cheap", "너무 싼 값");
-        MenuKit.Line("Mid", f, 22f, TextAlignmentOptions.Center, ScreenUI.Gold, 350f, 160f, 320f, 40f).text = Loc.T("A good price", "알맞은 값");
-        MenuKit.Line("High", f, 22f, TextAlignmentOptions.Right, ScreenUI.Dim, 680f, 160f, 280f, 40f).text = Loc.T("Too dear", "너무 비싼 값");
+        offerText = MenuKit.Line("Offer", f, 27f, TextAlignmentOptions.Left, ScreenUI.Text, 34f, 18f, 250f, 44f);
+        for (int i = 0; i < Pips; i++)      // 덤 10%마다 한 칸
+        {
+            RectTransform pip = MenuKit.Place(ScreenUI.Box("Pip", f, MenuKit.Edge, MenuKit.Dark, 3f), 292f + i * 40f, 24f, 32f, 32f);
+            pips[i] = pip.GetChild(0).GetComponent<Image>();
+        }
+        message = MenuKit.Line("Message", f, 23f, TextAlignmentOptions.Right, ScreenUI.Dim, 510f, 18f, 556f, 44f);
+
+        for (int i = 0; i < Options; i++)
+        {
+            int at = i;
+            RectTransform row = rows[i] = MenuKit.Place(ScreenUI.Box("Option" + i, f, MenuKit.Edge, MenuKit.Dark, 3f), 30f + i % 2 * 524f, 78f + i / 2 * 82f, 516f, 74f);
+            labels[i] = MenuKit.Line("Label", row, 26f, TextAlignmentOptions.Left, ScreenUI.Text, 20f, 8f, 420f, 58f);
+            icons[i] = MenuKit.Icon(row, 452f, 13f, 48f);
+            MenuKit.Hit(row, () => Choose(at), () => { if (picked != at && talk != null && !talk.Over) { picked = at; Draw(); } });
+        }
 
         // 할아버지 말: 오른쪽 위의 종이
         RectTransform note = ScreenUI.Box("Words", window.Panel.transform, Ink, Paper);
         ScreenUI.At(note, new Vector2(0.5f, 1f), new Vector2(400f, -236f), new Vector2(760f, 210f));
         speaker = MenuKit.Line("Speaker", note, 25f, TextAlignmentOptions.Left, new Color(0.17f, 0.42f, 0.2f, 1f), 30f, 20f, 700f, 38f);
-        words = MenuKit.Place(ScreenUI.Label("Text", note, 34f, TextAlignmentOptions.TopLeft, Ink), 30f, 70f, 700f, 124f);
+        words = MenuKit.Place(ScreenUI.Label("Text", note, 31f, TextAlignmentOptions.TopLeft, Ink), 30f, 70f, 706f, 124f);
     }
 
-    static void Zone(RectTransform bar, string name, float from, float to, Color color)
-        => MenuKit.Place(ScreenUI.Rect(name, bar, color), 4f + TrackW * from, 4f, TrackW * (to - from), TrackH);
-
-    void DrawMark() => MenuKit.Place(mark, 4f + TrackW * value - MarkW * 0.5f, -4f, MarkW, TrackH + 16f);
-
-    void Say(string line)
+    void Draw()
     {
-        speaker.text = Loc.T("Old farmer under the green tarp", "초록 천막 할아버지");
-        words.text = line;
+        words.text = talk.Line;
+        ShowFace(talk.Face);
+        offerText.text = Loc.T($"Bonus now  <color={MenuKit.GoldHex}>+{talk.Offer}%</color>", $"지금 덤  <color={MenuKit.GoldHex}>+{talk.Offer}%</color>");
+        for (int i = 0; i < Pips; i++)      // 5%는 반 칸 밝기
+        {
+            int part = talk.Offer - i * 10;
+            pips[i].color = part >= 10 ? ScreenUI.Gold : part > 0 ? new Color(0.55f, 0.45f, 0.18f, 1f) : MenuKit.Dark;
+        }
+        if (talk.Over)
+        {
+            int percent = Mathf.RoundToInt(talk.Bonus * 100f);
+            ShowResult(talk.Agreed
+                ? $"<color={MenuKit.Good}>" + Loc.T("It's a deal!", "흥정 성공!") + "</color>  " + Loc.T($"Today's sell prices +{percent}%", $"오늘 파는 값 +{percent}%")
+                : $"<color={MenuKit.Bad}>" + Loc.T("No deal.", "흥정이 깨졌어요.") + "</color>  " + Loc.T("Try again next market day.", "다음 장날에 다시 해 봐요."));
+            return;
+        }
+        message.text = treats != null ? Loc.T("What will you offer? (You give one.)", "무엇을 드릴까요? (한 개 드려요)")
+                     : talk.Left == HaggleTalk.Turns ? Loc.T("Listen to him and watch his face.", "할아버지 말과 얼굴을 잘 살펴보세요.")
+                     : Loc.T($"Words left: {talk.Left}", $"남은 말 {talk.Left}번");
+        List<string> food = treats ?? Treats();
+        for (int i = 0; i < Options; i++)
+        {
+            string text, item = null;
+            bool can = true, show = true;
+            if (treats != null)
+            {
+                item = i < treats.Count ? treats[i] : null;
+                show = i <= treats.Count;
+                text = item != null ? ItemNames.Display(item) + $"  <size=21><color={MenuKit.Soft}>x{DataManager.instance.GetCount(item)}</color></size>" : Loc.T("Never mind", "그만두기");
+            }
+            else if (moves[i] == HaggleMove.Taste)
+            {
+                can = !talk.Tasted && food.Count > 0;
+                text = talk.Tasted ? Loc.T("(He already had a taste.)", "(맛은 이미 보셨어요)")
+                     : food.Count == 0 ? Loc.T("(No food in your bag)", "(가방에 드릴 음식이 없어요)")
+                     : Loc.T("\"Have a taste of this.\"", "\"이거 맛 좀 보세요.\"");
+            }
+            else text = moves[i] == HaggleMove.Ask ? Loc.T("\"Could you go a bit higher?\"", "\"조금만 더 쳐주세요.\"")
+                      : moves[i] == HaggleMove.Walk ? Loc.T("\"Maybe next time, then.\"", "\"그럼 다음에 올게요.\"")
+                      : Loc.T($"\"Deal, at +{talk.Offer}%.\"", $"\"+{talk.Offer}%, 그 값에 할게요.\"");
+            rows[i].gameObject.SetActive(show);
+            rows[i].GetComponent<Image>().color = i == picked ? ScreenUI.Gold : MenuKit.Edge;
+            rows[i].GetChild(0).GetComponent<Image>().color = i == picked ? MenuKit.Lit : MenuKit.Dark;
+            labels[i].text = $"<color={MenuKit.GoldHex}>[{i + 1}]</color>  {text}";
+            labels[i].color = can ? ScreenUI.Text : new Color(0.62f, 0.57f, 0.5f, 1f);
+            MenuKit.SetIcon(icons[i], item);
+        }
+    }
+
+    // 끝: 단추 대신 결과 한 줄을 크게
+    void ShowResult(string text)
+    {
+        foreach (RectTransform row in rows) row.gameObject.SetActive(false);
+        bool done = talk != null;
+        offerText.gameObject.SetActive(done && talk.Agreed);
+        foreach (Image pip in pips) pip.transform.parent.gameObject.SetActive(done && talk.Agreed);
+        message.fontSize = 32f;
+        message.color = ScreenUI.Text;
+        message.alignment = TextAlignmentOptions.Center;
+        MenuKit.Place(message, 30f, 104f, 1040f, 60f);
+        message.text = text;
     }
 
     void ReturnToFarm()

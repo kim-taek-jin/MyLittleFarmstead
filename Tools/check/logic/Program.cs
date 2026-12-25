@@ -87,6 +87,7 @@ static class Program
         Section("앨범", Album);
         Section("계절", Seasons);
         Section("장날", Market);
+        Section("흥정", Haggling);
         Section("봄", SpringTests);
         Section("여름", SummerTests);
         Section("여름 이웃", SummerFolk);
@@ -198,6 +199,48 @@ static class Program
         foreach (ItemStack s in MarketState.FairStock) Check(ItemDB.Exists(s.itemName) && s.count > 0, "장날 물건: " + s.itemName);
         foreach (var u in VillagerDB.ShopUnlocks) Check(ItemDB.Exists(u.Value.itemName) && u.Value.price > 0, "해금되는 가게 물건: " + u.Value.itemName);
     }
+
+    // ---------------------------------------------------------------- 흥정 (모든 길을 다 가 봄)
+    static void Haggling()
+    {
+        Check(HaggleTalk.DayFor(3) == HaggleDay.Tired && Enumerable.Range(0, 8).Select(i => HaggleTalk.DayFor(3 + i * 5)).Distinct().Count() == 4, "장날마다 사정이 다름");
+        for (int i = 0; i < 16; i++) Check(HaggleTalk.DayFor(3 + i * 5) != HaggleTalk.DayFor(8 + i * 5), "같은 사정이 잇달아 오지 않음");
+        var openings = new HashSet<string>();
+        foreach (HaggleDay day in Enum.GetValues(typeof(HaggleDay)))
+        {
+            openings.Add(HaggleTalk.Opening(day));
+            int best = 0, bestNoFood = 0, bestAsk = 0, broken = 0, paths = 0;
+            Walk(day, new List<HaggleMove>());
+            Check(best >= 40 && bestNoFood >= 30, $"{day}: 잘 들으면 +{best}% (음식 없이 +{bestNoFood}%)");
+            Check(best > bestAsk, $"{day}: 조르기만 해서는 가장 좋은 값이 안 나옴 ({bestAsk} < {best})");
+            Check(broken > 0, $"{day}: 틀어질 수도 있음");
+            Console.WriteLine($"  흥정 {day}: 최고 {best}, 음식 없이 {bestNoFood}, 조르기만 {bestAsk}, 길 {paths} 가운데 {broken} 깨짐");
+
+            void Walk(HaggleDay d, List<HaggleMove> path)
+            {
+                var t = new HaggleTalk(d);
+                foreach (HaggleMove m in path) { Check(t.Can(m), "할 수 있는 말만"); t.Play(m); }
+                Check(LangOk(t.Line), $"{d} 대사: {t.Line}");
+                Check(t.Line.Split('\n').Length <= 2, "대사는 두 줄까지");
+                if (t.Over)
+                {
+                    paths++;
+                    int got = (int)Math.Round(t.Bonus * 100f);
+                    Check(got == 0 ? !t.Agreed : got >= 10 && got <= 50, "덤은 10~50, 깨지면 0");
+                    if (!t.Agreed) broken++;
+                    best = Math.Max(best, got);
+                    if (!path.Contains(HaggleMove.Taste)) bestNoFood = Math.Max(bestNoFood, got);
+                    if (path.All(m => m == HaggleMove.Ask || m == HaggleMove.Deal)) bestAsk = Math.Max(bestAsk, got);
+                    return;
+                }
+                Check(path.Count < HaggleTalk.Turns, "네 마디 안에 끝남");
+                foreach (HaggleMove m in Enum.GetValues(typeof(HaggleMove))) if (t.Can(m)) { path.Add(m); Walk(d, path); path.RemoveAt(path.Count - 1); }
+            }
+        }
+        Check(openings.Count == 4, "첫마디로 사정을 알 수 있음");
+    }
+
+    static bool LangOk(string s) => !string.IsNullOrEmpty(s) && s.Any(c => c >= '가' && c <= '힣') == (Loc.Current == Lang.Ko);
 
     // ---------------------------------------------------------------- 주민 (대사, 장, 보상)
     static void Villagers()

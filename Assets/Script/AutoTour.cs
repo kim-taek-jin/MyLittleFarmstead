@@ -392,7 +392,10 @@ public class AutoTour : MonoBehaviour
         HaggleGame.ReturnPosition = new Vector2(0f, -4.6f);
         yield return Load("MiniGame", Vector2.zero);
         yield return Shot(label);
-        KeyInput.Press(KeyCode.Space);
+        KeyInput.Press(KeyCode.Alpha1);
+        yield return Wait(0.6f);
+        yield return Shot(label + " 한마디");
+        KeyInput.Press(KeyCode.Alpha4);
         yield return Wait(0.6f);
         yield return Shot(label + " 결과");
         yield return Until(() => SceneManager.GetActiveScene().name == "Market", 10f, "흥정 뒤에 마을로 돌아오지 않음");

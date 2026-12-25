@@ -285,9 +285,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca7ca239b48ec0a4f8e8508e1bebbe04, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  barSpeed: 2
-  successZoneStart: 0.4
-  successZoneEnd: 0.6
 --- !u!4 &924187071
 Transform:
   m_ObjectHideFlags: 0

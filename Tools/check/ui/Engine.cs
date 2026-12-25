@@ -107,7 +107,7 @@ namespace UnityEngine
     public class Canvas : Behaviour { public RenderMode renderMode; public int sortingOrder; }
     public class Sprite : Object { }
     public static class Time { public static int frameCount = 1; public static float deltaTime, unscaledTime, time, timeScale = 1f; }
-    public enum KeyCode { None, A, C, D, E, S, W, Space, Return, KeypadEnter, Escape, LeftShift, RightShift, UpArrow, DownArrow, LeftArrow, RightArrow }
+    public enum KeyCode { None, Alpha1, Alpha2, Alpha3, Alpha4, Keypad1, Keypad2, Keypad3, Keypad4, A, C, D, E, S, W, Space, Return, KeypadEnter, Escape, LeftShift, RightShift, UpArrow, DownArrow, LeftArrow, RightArrow }
     public static class Input { public static readonly HashSet<KeyCode> held = new HashSet<KeyCode>(); public static bool GetKey(KeyCode k) => held.Contains(k); }
 }
 

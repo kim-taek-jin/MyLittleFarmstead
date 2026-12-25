@@ -18,6 +18,7 @@
     <Compile Include="../.build/src/SpiritDB.cs" />
     <Compile Include="../.build/src/WaterRules.cs" />
     <Compile Include="../.build/src/MarketState.cs" />
+    <Compile Include="../.build/src/HaggleTalk.cs" />
     <Compile Include="../.build/src/VillagerDB.cs" />
     <Compile Include="../.build/src/Neighbors.cs" />
     <Compile Include="../.build/src/StoryState.cs" />
