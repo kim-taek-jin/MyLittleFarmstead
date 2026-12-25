@@ -26,7 +26,7 @@ public class AutoTour : MonoBehaviour
     bool finished, ranInBackground;
     readonly Dictionary<string, int> logged = new Dictionary<string, int>();   // 같은 오류는 한 번만 적고 횟수를 셈
     readonly HashSet<string> seen = new HashSet<string>();
-    GUIStyle tag;
+    GUIStyle labelStyle;
 
     static DataManager D => DataManager.instance;
     static StoryState S => D.story;
@@ -594,15 +594,15 @@ public class AutoTour : MonoBehaviour
 
     void OnGUI()
     {
-        if (tag == null)
+        if (labelStyle == null)
         {
-            tag = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleLeft };
-            tag.normal.textColor = Color.yellow;
+            labelStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleLeft };
+            labelStyle.normal.textColor = Color.yellow;
         }
-        tag.fontSize = Mathf.Max(11, Screen.height / 40);
+        labelStyle.fontSize = Mathf.Max(11, Screen.height / 40);
         var text = new GUIContent($" {shotCount + 1:000} {label} ");
-        Vector2 size = tag.CalcSize(text);
-        GUI.Box(new Rect(4f, Screen.height - size.y - 4f, size.x, size.y), text, tag);
+        Vector2 size = labelStyle.CalcSize(text);
+        GUI.Box(new Rect(4f, Screen.height - size.y - 4f, size.x, size.y), text, labelStyle);
     }
 
     // ---------------------------------------------------------------- 기록
