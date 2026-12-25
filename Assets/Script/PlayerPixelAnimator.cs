@@ -88,6 +88,8 @@ public class PlayerPixelAnimator : MonoBehaviour
     void Update()
     {
         if (view == null) return;
+        view.enabled = !HaggleGame.Showing;   // 흥정은 내 눈으로 보는 장면이라 나는 안 보임
+        if (!view.enabled) return;
 
         if (sitting)
         {

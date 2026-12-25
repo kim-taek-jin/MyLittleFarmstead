@@ -87,9 +87,9 @@ public static class StoryEvents
         Season season = Data.CurrentSeason;
         string nextLine = Ending.NextText(story, day) ?? SecondWinter.NextText(story, day) ?? SeasonPacing.NextText(season, story, day);   // F-0: 다음 계절은 절기를 지나야
         sb.Append("<color=#ff8fb1>" + Loc.T("Heart", "마음") + $"</color> {Data.heart:0}/{Data.maxHeart:0}    " + Loc.T("Gold", "골드") + $" {Data.gold}    " +
+                  Loc.T("Album", "앨범") + $" {Album.Total(story)}/{AlbumDB.YearCount} [P]\n" +
                   $"<color={SeasonSystem.Color(season)}>{SeasonSystem.Name(season)}</color>" +
-                  " <size=22>(" + nextLine + ")</size>" +
-                  "    " + Loc.T("Album", "앨범") + $" {Album.Total(story)}/{AlbumDB.YearCount} [P]\n\n");
+                  " <size=22>(" + nextLine + ")</size>\n\n");   // 계절은 따로 한 줄: 한 줄에 다 두면 [P]만 다음 줄로 밀림
 
         sb.Append("<color=#ffd84a>" + Loc.T("Neighbors", "이웃") + "</color>\n");
         foreach (VillagerDef def in VillagerDB.All)
