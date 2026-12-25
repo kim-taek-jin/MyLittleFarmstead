@@ -141,7 +141,9 @@ public class Villager : MonoBehaviour
 
         // 대보름 밤: 미나는 논의 달집 둘레에 가 있음 (RiteSpot이 그림)
         // F-2a: 단오·모 세우기·복날·장마 부침개 때는 그 자리에 가 있음 (SummerSpot이 그림)
-        bool away = (villagerId == "mina" && RiteScenes.MinaAtDaljip) || SummerScenes.Away(villagerId) || Gone();
+        // 자리에 모인 이웃은 이야기가 끝날 때까지 거기 있으므로, 그동안은 평소 자리에 다시 나타나지 않음 (둘로 보이지 않게)
+        bool away = (villagerId == "mina" && RiteScenes.MinaAtDaljip) || SummerScenes.Away(villagerId) || Gone() || (wasAway && RiteScenes.Talking);
+        wasAway = away;
         body.enabled = !away;
         if (feet != null) feet.enabled = !away && !sittingOut;
         if (away)
@@ -150,6 +152,7 @@ public class Villager : MonoBehaviour
             if (InRange == this) InRange = null;
             return;
         }
+        if (near && InRange == null) Greet();
 
         if (bubble != null)
         {
@@ -321,13 +324,22 @@ public class Villager : MonoBehaviour
     void OnTriggerEnter2D(Collider2D other)
     {
         if (!other.CompareTag("Player")) return;
+        near = true;
+        if (!wasAway && body != null && body.enabled) Greet();      // 여기 없는 이웃은 말을 걸 수 없음
+    }
+
+    bool near, wasAway = true;     // 처음 한 번은 Update가 정한 뒤에
+    void Greet()
+    {
         InRange = this;
         if (def != null) HUD.Toast(Loc.T($"Press E to talk to {def.name}.", $"E: {def.name}{ItemNames.Josa(def.name, "과", "와")} 이야기하기"), 2f);
     }
 
     void OnTriggerExit2D(Collider2D other)
     {
-        if (other.CompareTag("Player") && InRange == this) InRange = null;
+        if (!other.CompareTag("Player")) return;
+        near = false;
+        if (InRange == this) InRange = null;
     }
 
     void OnDestroy()

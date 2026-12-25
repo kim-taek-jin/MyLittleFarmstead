@@ -22,7 +22,7 @@ public static class RiteScenes
     public static Vector2 DaljipAt => FarmMap.Anchor("daljip", new Vector2(18.5f, -9.4f));   // 농장 남동쪽, 벼를 벤 빈 논 (그루터기 S)
 
     // 대보름 밤에는 미나도 달집 둘레에 (마당 평상에는 없음)
-    public static bool MinaAtDaljip => Data != null && Rites.Gathering(R, Today, Hour, Helped);
+    public static bool MinaAtDaljip => Data != null && (Rites.Gathering(R, Today, Hour, Helped) || Rites.ByTheFire(R, Today, Hour));
 
     public static Sprite Face(string id)
     {
@@ -265,7 +265,8 @@ public class RiteSpot : MonoBehaviour
         if (feet != null) feet.enabled = key != null;
         if (kind == Kind.Daljip)
         {
-            bool gathered = Rites.Gathering(r, RiteScenes.Today, RiteScenes.Hour, RiteScenes.Helped) && RiteScenes.Today == r.boreumDay && Data.CurrentSeason == Season.Winter;   // 태운 뒤에도 그날 밤은 불가에
+            bool gathered = Data.CurrentSeason == Season.Winter && !SecondWinter.On(Data.story)
+                && (Rites.Gathering(r, RiteScenes.Today, RiteScenes.Hour, RiteScenes.Helped) || Rites.ByTheFire(r, RiteScenes.Today, RiteScenes.Hour));   // 태운 뒤에도 그날 밤은 불가에
             for (int i = 0; i < crowd.Count; i++)
             {
                 crowd[i].enabled = gathered;

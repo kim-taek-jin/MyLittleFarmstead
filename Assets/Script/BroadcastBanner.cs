@@ -42,14 +42,14 @@ public class BroadcastBanner : MonoBehaviour
         root.SetParent(transform, false);
         Destroy(root.GetComponent<GraphicRaycaster>());
         box = ScreenUI.Box("Box", root, ScreenUI.Border, ScreenUI.Fill);
-        ScreenUI.At(box, new Vector2(0.5f, 1f), new Vector2(0f, -86f), new Vector2(940f, 118f));
+        ScreenUI.At(box, new Vector2(0.5f, 1f), new Vector2(0f, -86f), new Vector2(890f, 118f));
         Image icon = ScreenUI.Picture("Speaker", box, "loudspeaker");
         ScreenUI.At((RectTransform)icon.transform, new Vector2(0f, 0.5f), new Vector2(52f, 0f), new Vector2(64f, 64f));
         icon.preserveAspect = true;
         speaker = ScreenUI.Label("Name", box, 22f, TextAlignmentOptions.Left, ScreenUI.Gold);
-        ScreenUI.At(speaker.rectTransform, new Vector2(0f, 1f), new Vector2(520f, -24f), new Vector2(820f, 30f));
+        ScreenUI.At(speaker.rectTransform, new Vector2(0f, 1f), new Vector2(490f, -24f), new Vector2(760f, 30f));
         text = ScreenUI.Label("Text", box, 28f, TextAlignmentOptions.TopLeft, ScreenUI.Text);
-        ScreenUI.At(text.rectTransform, new Vector2(0f, 1f), new Vector2(520f, -76f), new Vector2(820f, 70f));
+        ScreenUI.At(text.rectTransform, new Vector2(0f, 1f), new Vector2(490f, -76f), new Vector2(760f, 70f));
         root.gameObject.SetActive(false);
     }
 

@@ -465,7 +465,7 @@ public class AutumnSpot : MonoBehaviour
     static readonly Vector2[] MoonCrowd = { new Vector2(-1.1f, -0.25f), new Vector2(1.9f, -0.2f), new Vector2(-3.5f, -0.3f), new Vector2(-1.9f, -0.2f), new Vector2(3.1f, 0.45f), new Vector2(4.2f, -0.3f) };
     static readonly Vector2[] MoonGuests = { new Vector2(-4.25f, -0.2f), new Vector2(-2.75f, -0.2f), new Vector2(2.65f, -0.35f), new Vector2(5.0f, -0.2f) };
     static readonly Vector2[] RiceCrowd = { new Vector2(-3.95f, 0.1f), new Vector2(-3.25f, 0.2f), new Vector2(2.2f, 0.15f), new Vector2(3.3f, 0.05f), new Vector2(4.4f, 0.1f), new Vector2(-4.65f, 0f) };
-    static readonly Vector2[] YardCrowd = { new Vector2(1.75f, 0.05f), new Vector2(-2.3f, 0.35f), new Vector2(-1.7f, -0.2f), new Vector2(0.75f, 0.75f), new Vector2(-0.8f, 0.8f), new Vector2(2.5f, 0.5f) };
+    static readonly Vector2[] YardCrowd = { new Vector2(1.75f, 0.05f), new Vector2(-1.55f, 0.85f), new Vector2(-1.55f, -0.35f), new Vector2(0.75f, 0.75f), new Vector2(-0.8f, 0.8f), new Vector2(2.5f, 0.5f) };
     static readonly Vector2[] MatsCrowd = { new Vector2(0.95f, 0.05f), new Vector2(-3.0f, 0.3f), new Vector2(2.95f, 0.0f), new Vector2(-3.75f, 0f), new Vector2(-0.95f, 0.05f), new Vector2(3.7f, 0.2f) };   // 장날 노점(위쪽)과 겹치지 않게 옆으로 한 줄
     static readonly Vector2[] WeedAt = { new Vector2(-1.35f, -0.1f), new Vector2(-0.6f, -0.55f), new Vector2(0.35f, -0.5f), new Vector2(1.05f, -0.75f), new Vector2(-0.1f, -1.1f) };
 
@@ -556,13 +556,14 @@ public class AutumnSpot : MonoBehaviour
         }
     }
 
-    bool wasOn;
+    bool wasOn, gathering;
     void Refresh()
     {
         if (Data == null) return;
         StoryState s = Data.story;
         bool now = Now() || (wasOn && crowd.Count > 0 && RiteScenes.Talking);   // 일이 끝나도 이야기하는 동안은 이웃들이 그대로
         wasOn = now;
+        gathering = kind == Kind.Mats && ((Hour >= Autumn.ShowerFrom - 2 && Autumn.GatherNow(s, Today, Hour)) || (gathering && RiteScenes.Talking));   // 고추 걷는 날에만 모임
         string key = Art(now);
         if (key == null) view.sprite = null; else AreaKit.SetSprite(view, key, at);
         if (feet != null) feet.enabled = key != null;
@@ -576,7 +577,7 @@ public class AutumnSpot : MonoBehaviour
             {
                 if (i >= SummerScenes.Crowd.Length) { Show(i, now, AutumnScenes.Guest(Guests[i - SummerScenes.Crowd.Length], true)); continue; }
                 string id = SummerScenes.Crowd[i];
-                bool on = now && s.Get(id).met && (kind != Kind.Song || System.Array.IndexOf(Autumn.SongGuests, id) >= 0) && (kind != Kind.Mats || RiteScenes.Talking || (Hour >= Autumn.ShowerFrom - 2 && Autumn.GatherNow(s, Today, Hour)));
+                bool on = now && s.Get(id).met && (kind != Kind.Song || System.Array.IndexOf(Autumn.SongGuests, id) >= 0) && (kind != Kind.Mats || gathering);
                 bool sits = (kind == Kind.Moon && id == "mayor") || (kind == Kind.Gimjang && id != "theo" && id != "mayor");
                 Sprite seated = on && sits ? PixelArt.Load($"Villagers/{id}_sit_{Neighbors.Stage(VillagerDB.Get(id), s.Get(id))}") : null;
                 Show(i, on, seated != null ? seated : RiteScenes.Face(id));

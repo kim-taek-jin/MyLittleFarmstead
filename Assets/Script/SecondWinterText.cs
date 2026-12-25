@@ -14,7 +14,7 @@ public static class SecondWinterText
             case "next_dongji": return Loc.T("The winter solstice is day {0}. This year, in your yard", "동지는 {0}일째. 올해는 우리 집 마당에서");
             case "next_moon": return Loc.T("Jeongwol Daeboreum is day {0}", "정월대보름은 {0}일째");
             case "next_wait": return Loc.T("The moon house is waiting. Any evening will do", "달집이 기다려요. 아무 저녁이나 괜찮아요");
-            case "next_done": return Loc.T("The second winter, going by slowly", "두 번째 겨울이 천천히 지나가요");
+            case "next_done": return Loc.T("The second winter", "두 번째 겨울");
             case "b_due": return Loc.T("It'll be cold tonight. Bring in whatever's still in the field. My knee says snow. The first snow.", "오늘 밤 춥답니다. 밭에 남은 거 있으면 거두시고요. 제 무릎이 눈 온답니다. 첫눈이요.");
             case "b_snow": return Loc.T("First snow! Whoever's on the snow-shoveling list, you know who you are.", "첫눈입니다! 눈 치우는 당번, 누군지 본인이 아실 겁니다.");
             case "b_prep": return Loc.T("The solstice is the day after tomorrow. This year's porridge is being made in the yard with the big jars. I'm told the owner of the yard finds out from this broadcast.", "모레가 동지입니다. 올해 팥죽은 장독 큰 그 집 마당에서 쑵니다. 집주인은 지금 이 방송으로 아셨을 겁니다.");

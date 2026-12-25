@@ -129,7 +129,7 @@ public class HUD : MonoBehaviour
 
         // 공지 패널
         RectTransform panel = CreatePanel("Announcement", root, new Color(0.05f, 0.05f, 0.08f, 0.93f));
-        SetAnchors(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(820f, 440f));
+        SetAnchors(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(980f, 440f));
         announcePanel = panel.gameObject;
         announceGroup = announcePanel.AddComponent<CanvasGroup>();
         announceGroup.blocksRaycasts = false;
@@ -137,9 +137,9 @@ public class HUD : MonoBehaviour
         Stretch(announceText.rectTransform, 30f);
         announcePanel.SetActive(false);
 
-        // 대화 상자 (아래쪽, 핫바 위)
+        // 대화 상자 (맨 아래. 이야기하는 동안 핫바는 PixelHUD가 숨김: 사람들을 가리지 않게)
         RectTransform box = CreatePanel("Dialogue", root, new Color(0.62f, 0.42f, 0.24f, 0.97f));
-        SetAnchors(box, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 270f), new Vector2(1100f, 200f));
+        SetAnchors(box, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 128f), new Vector2(1100f, 200f));
         RectTransform border = CreatePanel("Border", box, new Color(0.78f, 0.56f, 0.32f, 1f));
         Stretch(border, 0f);
         border.offsetMin = new Vector2(6f, 6f); border.offsetMax = new Vector2(-6f, -6f);
@@ -407,7 +407,7 @@ public class HUD : MonoBehaviour
     }
 
     // F-2c: 일지처럼 긴 글은 창이 글에 맞춰 커짐 (짧은 글은 예전 크기 그대로). 그래도 넘치면 넓히고, 마지막엔 통째로 줄임
-    const float AnnounceWidth = 820f, AnnounceHeight = 440f, AnnounceMaxHeight = 980f, AnnounceMargin = 60f;
+    const float AnnounceWidth = 980f, AnnounceHeight = 440f, AnnounceMaxHeight = 980f, AnnounceMargin = 60f;
     void FitAnnouncement(string message)
     {
         RectTransform panel = (RectTransform)announcePanel.transform;

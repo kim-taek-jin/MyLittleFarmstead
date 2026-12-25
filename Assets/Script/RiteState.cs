@@ -93,6 +93,8 @@ public static class Rites
     public static bool Night(RiteState r, int day, int hour) => Scheduled(r) && day >= r.boreumDay && hour >= 19;
     // 대보름 밤: 이웃들이 논의 달집 둘레에 모여 있음
     public static bool Gathering(RiteState r, int day, int hour, bool helped) => Night(r, day, hour) && Built(r, helped);
+    // 태운 뒤에도 그날 밤은 다들 불가에
+    public static bool ByTheFire(RiteState r, int day, int hour) => r.boreumDone && r.lit && day == r.boreumDay && hour >= 19;
 
     public static readonly string[] BurnIds = { "badge", "overtime", "mail" };
     public static readonly string[] WishIds = { "sleep", "laugh", "eat", "rest" };

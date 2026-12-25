@@ -32,7 +32,7 @@ public class PixelHUD : MonoBehaviour
     private RectTransform root, infoBox;
     private TextMeshProUGUI infoLine1, infoLine2, heldName;
     private readonly List<RectTransform> barFills = new List<RectTransform>();
-    private RectTransform hotbarRoot;
+    private RectTransform hotbarRoot, heldPlate;
     private readonly List<HotbarSlot> hotbarSlots = new List<HotbarSlot>();
     private GameObject bag;
     private RectTransform bagGrid;
@@ -143,6 +143,10 @@ public class PixelHUD : MonoBehaviour
         hotbarRoot.pivot = new Vector2(0.5f, 0f);
         hotbarRoot.anchoredPosition = new Vector2(0f, 20f);
         hotbarRoot.sizeDelta = new Vector2(width, slot + 46f);
+        heldPlate = Rect("HeldPlate", hotbarRoot, new Color(0.08f, 0.06f, 0.05f, 0.7f));      // 눈밭에서도 이름이 읽히게
+        heldPlate.anchorMin = heldPlate.anchorMax = heldPlate.pivot = new Vector2(0.5f, 1f);
+        heldPlate.anchoredPosition = new Vector2(0f, -1f);
+        heldPlate.sizeDelta = Vector2.zero;
         heldName = Label("Held", hotbarRoot, 28f, TextAlignmentOptions.Center);
         heldName.rectTransform.anchorMin = heldName.rectTransform.anchorMax = new Vector2(0.5f, 1f);
         heldName.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -369,12 +373,18 @@ public class PixelHUD : MonoBehaviour
             SetBar(3, data.energy / Mathf.Max(1f, data.MaxEnergyNow));
         }
 
-        bool hasHotbar = Hotbar.Instance != null;
+        bool hasHotbar = Hotbar.Instance != null && !HUD.DialogueOpen;      // 이야기하는 동안은 대화 상자가 이 자리에
         if (hotbarRoot.gameObject.activeSelf != hasHotbar) hotbarRoot.gameObject.SetActive(hasHotbar);
         if (hasHotbar)
         {
             string held = Hotbar.SelectedItem;
-            heldName.text = string.IsNullOrEmpty(held) ? "" : ItemNames.Display(held);
+            string shown = string.IsNullOrEmpty(held) ? "" : ItemNames.Display(held);
+            if (heldName.text != shown || heldPlate.sizeDelta.x <= 0f)
+            {
+                heldName.text = shown;
+                heldPlate.gameObject.SetActive(shown != "");
+                heldPlate.sizeDelta = new Vector2(Mathf.Ceil(heldName.GetPreferredValues(shown, 2000f, 0f).x) + 28f, 36f);
+            }
         }
 
         // 상점·상자·제작 창처럼 나중에 생기는 글자도 픽셀 글꼴로 (1초에 한 번 가볍게 확인)

@@ -823,9 +823,11 @@ static class Program
         Check(n + 1 == Rites.PrepSteps && Rites.CanTakePot(r, Rites.DongjiDay) && !Rites.CanTakePot(r, Rites.DongjiDay - 1), "팥죽 솥");
         Check(!Rites.DongjiPassed(r, Rites.DongjiDay), "동지 당일은 아직 지나지 않음");
         Check(Rites.WoodNeeded(true) <= Rites.WoodNeeded(false), "도움을 받으면 나무가 덜 듦");
+        r.boreumDay = 12; Check(!Rites.ByTheFire(r, 12, 20), "태우기 전");
         Check(Rites.HoldSpring(r), "대보름 전에는 봄이 오지 않음");
         Rites.Finish(r);
         Check(!Rites.HoldSpring(r), "대보름이 끝나면 봄");
+        Check(Rites.ByTheFire(r, 12, 19) && Rites.ByTheFire(r, 12, 23) && !Rites.ByTheFire(r, 12, 18) && !Rites.ByTheFire(r, 13, 20), "태운 밤은 다들 불가에");
         foreach (string id in Rites.MemoryIds) { InLang(Rites.MemoryText(id), "동지 기억 " + id); InLang(Rites.MemoryDiary(id), "동지 기억 일기 " + id); }
         foreach (string id in Rites.BurnIds) { InLang(Rites.BurnText(id), "달집에 넣을 것 " + id); InLang(Rites.BurnLine(id), "달집 한 줄 " + id); }
         foreach (string id in Rites.WishIds) { InLang(Rites.WishText(id), "소원 " + id); InLang(Rites.WishKeptLine(id), "소원 지킴 " + id); }

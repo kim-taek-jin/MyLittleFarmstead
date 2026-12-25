@@ -1343,6 +1343,14 @@ Unity 없이 게임을 볼 수 있게, 같은 픽셀 아트와 규칙을 자바�
 - **한국어**: 줄바꿈은 띄어쓰기에서만 (TMP Settings), 조사는 `ItemNames.Josa`로. `을(를)`, `와(과)`는 쓰지 않기.
 - **방**: 화면이 16:9보다 좁으면 카메라가 옆으로 주인공을 따라감.
 
+### 두 번째 자동 점검에서 고친 것
+
+- **둘로 보이던 이웃**: 모임이 끝나도 이야기 중이면 평소 자리에 다시 나타나지 않음 (`Villager.wasAway`). 없는 이웃 곁을 지나도 "이야기하기"가 뜨지 않음 (`near`, `Greet`).
+- **고추 멍석**: 고추 걷는 날에만 이웃이 모임. 다른 대화에도 나타나던 문제 (`AutumnSpot.gathering`).
+- **대보름 밤**: 태운 뒤에도 그날 밤은 불가에 (`Rites.ByTheFire`). `Night`는 `boreumDone`이면 거짓이라 `Gathering`만으로는 안 됨.
+- **김장 자리**: 동수 아저씨와 미나를 고추 멍석 밖으로.
+- **대화 상자**: 맨 아래로 내리고, 이야기하는 동안 핫바를 숨김. 안내 창은 폭 980.
+
 ## F-4b: 두 번째 겨울
 
 규칙은 `SecondWinter.cs`, 글은 `SecondWinterText.cs`, 장면은 `SecondWinterScenes.cs`(`SecondWinterSpot`), 그림은 `Tools/pixelart/secondwinter.py`. 검사는 `Program.cs`의 `SecondWinterTests`.

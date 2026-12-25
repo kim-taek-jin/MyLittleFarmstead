@@ -2134,6 +2134,7 @@ const boreumSched = () => !w2On() && Rt().boreumDay >= 0 && !Rt().boreumDone;
 const daljipBuilt = () => Rt().daljipWood >= woodNeed();
 const boreumNight = () => boreumSched() && G.day >= Rt().boreumDay && G.hour >= 19;
 const gathering = () => boreumNight() && daljipBuilt();
+const byTheFire = () => { const r = Rt(); return r.boreumDone && !w2On() && S().season === 0 && G.day === r.boreumDay && G.hour >= 19; };
 const dongjiWindow = () => !w2On() && S().season === 0 && G.day >= RITE.prepFrom && G.day <= RITE.dongji;
 const canDeliver = who => !w2On() && G.day === RITE.dongji && Rt().dongjiPot && !Rt().dongjiDone && !Rt().dongjiDelivered.includes(who);
 const MEMORY = { dinner: ['Convenience-store dinners, eaten alone', 'Rolling rice balls, I remembered all those dinners eaten alone. Tonight I ate with someone.'],
@@ -2301,7 +2302,7 @@ const WT = {
   next_dongji: "The winter solstice is day {0}. This year, in your yard",
   next_moon: "Jeongwol Daeboreum is day {0}",
   next_wait: "The moon house is waiting. Any evening will do",
-  next_done: "The second winter, going by slowly",
+  next_done: "The second winter",
   b_due: "It'll be cold tonight. Bring in whatever's still in the field. My knee says snow. The first snow.",
   b_snow: "First snow! Whoever's on the snow-shoveling list, you know who you are.",
   b_prep: "The solstice is the day after tomorrow. This year's porridge is being made in the yard with the big jars. I'm told the owner of the yard finds out from this broadcast.",
@@ -2719,7 +2720,7 @@ function interact() {
     return;
   }
   if (G.scene === 'farm') {
-    { const v = VILLAGERS.find(v => vIn(v) && near(...vPos(v), 1.0) && !(v.id === 'mina' && gathering())); if (v) { if (!riteTalk(v)) talk(v); return; } const ch = choreNear(); if (ch) { useChore(ch); return; }
+    { const v = VILLAGERS.find(v => vIn(v) && near(...vPos(v), 1.0) && !(v.id === 'mina' && (gathering() || byTheFire()))); if (v) { if (!riteTalk(v)) talk(v); return; } const ch = choreNear(); if (ch) { useChore(ch); return; }
       const wn = w2Near(); if (wn) { w2Use(wn); return; } const rn = riteNear(); if (rn === 'pot') { useRitePot(); return; } if (rn === 'gate') { useGate(); return; } if (rn === 'daljip') { useDaljip(); return; } }
     if (near(COMPOST[0], COMPOST[1], 1.4)) { useHeap(); return; }
     { const s = jangSpot(); if (s === 'agungi') { useAgungi(); return; } if (s === 'rack') { useMejuRack(); return; } if (s === 'jars') { useJangdok(); return; } }
@@ -2735,7 +2736,7 @@ function interact() {
     { const h = homeSpot(); if (h) { h[1](); return; } }
     if (onBedding()) { trySleep(); return; }
   } else if (G.scene === 'market') {
-    { const v = VILLAGERS.find(v => vIn(v) && near(...vPos(v), 1.0) && !(v.id === 'mina' && gathering())); if (v) { if (!riteTalk(v)) talk(v); return; } const ch = choreNear(); if (ch) { useChore(ch); return; }
+    { const v = VILLAGERS.find(v => vIn(v) && near(...vPos(v), 1.0) && !(v.id === 'mina' && (gathering() || byTheFire()))); if (v) { if (!riteTalk(v)) talk(v); return; } const ch = choreNear(); if (ch) { useChore(ch); return; }
       const wn = w2Near(); if (wn) { w2Use(wn); return; } const rn = riteNear(); if (rn === 'pot') { useRitePot(); return; } if (rn === 'gate') { useGate(); return; } if (rn === 'daljip') { useDaljip(); return; } }
     if (near(-4.2, -2.0, 1.1)) { share(); return; }
     if (!roomAt(G.px, G.py) && near(TAP[0], TAP[1] + 0.3, 1.15)) { useTap(); return; }   // W-1
@@ -2869,7 +2870,7 @@ const autAway = id => isAutumn() && villagerProgress(id).met && ((id === 'myeong
 const GRAVE = [207.0, 1.9], PARENTS = [17.6, -6.4], DAUGHTER = [-2.45, 0.95], HOUSEA = VANCHOR('houseA', [16.6, -0.55]), HOUSE_LIT = [16.528, 1.728], GIMJANG = [4.6, -1.35], KJAR = [0.6, -2.25];
 const GRAVE_CROWD = [[1.45, 0.1], [-1.05, 0.7], [-1.5, -0.9], [-2.3, -0.6], [2.0, -0.9], [-1.7, -1.7]], SONG_CROWD = [[1.3, 0.2], null, [-1.25, -0.1], [-1.95, 0.25], null, [2.05, 0]];
 const MOON_CROWD = [[-1.1, -0.25], [1.9, -0.2], [-3.5, -0.3], [-1.9, -0.2], [3.1, 0.45], [4.2, -0.3]], MOON_GUESTS = [['minamom', -4.25, -0.2], ['minadad', -2.75, -0.2], ['daughter', 2.65, -0.35], ['houseson', 5.0, -0.2]];
-const YARD_CROWD = [[1.75, 0.05], [-2.3, 0.35], [-1.7, -0.2], [0.75, 0.75], [-0.8, 0.8], [2.5, 0.5]], WEED_AT = [[-1.35, -0.1], [-0.6, -0.55], [0.35, -0.5], [1.05, -0.75], [-0.1, -1.1]];
+const YARD_CROWD = [[1.75, 0.05], [-1.55, 0.85], [-1.55, -0.35], [0.75, 0.75], [-0.8, 0.8], [2.5, 0.5]], WEED_AT = [[-1.35, -0.1], [-0.6, -0.55], [0.35, -0.5], [1.05, -0.75], [-0.1, -1.1]];
 const PLATE = { rosa: ['Persimmon', 2, "I steamed it, and you carried it all the way back to me. ...He used to do that. First plate to me, as if I hadn't been standing there. Here. Never send a plate home empty."],
   theo: ['Wood', 4, "...Warm. (He eats it standing up. Then he goes out back and stacks split logs on the plate, one by one, very neatly.)"],
   mina: ['Acorn', 3, "Rice cake delivery! Can I be the delivery person next year? Wait, wait, the plate! You can't have it back empty! ...These are my best ones."],
@@ -4112,10 +4113,10 @@ function renderWorld() {
     else if (r.lit) dk = fire;
     else if (boreumSched() && G.day >= r.boreumDay - RITE.notice) dk = daljipBuilt() ? 'World/daljip_built' : 'World/daljip_frame';
     if (dk) draws.push([DALJIP[1], () => sprite(c, dk, DALJIP[0], DALJIP[1], 1, 'bottom')]);
-    if (gathering() && !r.boreumDone) [['rosa', -1.5, -0.2], ['theo', 1.5, -0.1], ['mayor', -0.9, -0.95], ['mina', 0.95, -0.95]].forEach(([id, dx, dy]) =>
+    if (gathering() && !r.boreumDone || byTheFire()) [['rosa', -1.5, -0.2], ['theo', 1.5, -0.1], ['mayor', -0.9, -0.95], ['mina', 0.95, -0.95]].forEach(([id, dx, dy]) =>
       draws.push([DALJIP[1] + dy, () => sprite(c, vFace(id), DALJIP[0] + dx, DALJIP[1] + dy + 0.45)]));
   }
-  for (const v of VILLAGERS) if (vIn(v) && !(v.id === 'mina' && gathering())) {
+  for (const v of VILLAGERS) if (vIn(v) && !(v.id === 'mina' && (gathering() || byTheFire()))) {
     const [vx, vy] = vPos(v);
     draws.push([vy - 0.45, () => {
       const k = 1 + Math.sin((v.pulse || 0) * Math.PI) * 0.15; sprite(c, villagerSprite(v), vx, vy, k);
@@ -4208,7 +4209,7 @@ function renderUI() {
     ctx.fillStyle = 'rgba(12,9,7,0.72)'; ctx.fillRect(CW / 2 - 400, y, 800, 36); drawRich(t.text, CW / 2, y + 8, 18, 780, 'center'); ctx.globalAlpha = 1;
   });
   // hotbar
-  if (G.scene !== 'haggle') {
+  if (G.scene !== 'haggle' && !dialogue) {
     const items = hotbarItems(); const sel = selectedItem(); const si = items.indexOf(sel);
     if (si >= 0 && (si < hotOffset || si >= hotOffset + 8)) hotOffset = Math.max(0, si - 7);
     hotOffset = Math.max(0, Math.min(hotOffset, Math.max(0, items.length - 8)));
@@ -4230,12 +4231,12 @@ function renderUI() {
   drawPanel();
   // dialogue
   if (dialogue) {
-    box(124, CH - 296, 900, 200, 'rgba(26,18,14,0.95)', '#a8784a');
+    box(124, CH - 216, 900, 200, 'rgba(26,18,14,0.95)', '#a8784a');
     let tx = 160; const im = dialogue.portrait ? IMG[dialogue.portrait] : null;
-    if (im) { const k = Math.floor(150 / im.height); ctx.drawImage(im, 150, CH - 280, im.width * k, im.height * k); tx = 150 + im.width * k + 24; }
-    drawRich(`[#ffd84a]${dialogue.name}[/]`, tx, CH - 278, 22, 1000 - tx);
-    drawRich(dialogue.lines[dialogue.i], tx, CH - 246, 19, 1004 - tx);
-    drawRich(dialogue.choice ? `[Y] ${dialogue.choice.yl}     [N] ${dialogue.choice.nl}` : (dialogue.i < dialogue.lines.length - 1 ? '[E] Next' : '[E] Close'), 1004, CH - 132, 16, 400, 'right', '#d8ccbc');
+    if (im) { const k = Math.floor(150 / im.height); ctx.drawImage(im, 150, CH - 200, im.width * k, im.height * k); tx = 150 + im.width * k + 24; }
+    drawRich(`[#ffd84a]${dialogue.name}[/]`, tx, CH - 198, 22, 1000 - tx);
+    drawRich(dialogue.lines[dialogue.i], tx, CH - 166, 19, 1004 - tx);
+    drawRich(dialogue.choice ? `[Y] ${dialogue.choice.yl}     [N] ${dialogue.choice.nl}` : (dialogue.i < dialogue.lines.length - 1 ? '[E] Next' : '[E] Close'), 1004, CH - 52, 16, 400, 'right', '#d8ccbc');
   }
   // announcement
   if (announce) {
