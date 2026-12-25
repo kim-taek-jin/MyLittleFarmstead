@@ -126,9 +126,16 @@ namespace UnityEngine
     }
 
     public enum SystemLanguage { English = 10, Korean = 23, Unknown = 42 }
+    public enum RuntimePlatform { OSXPlayer = 1, WebGLPlayer = 17 }
+#if !UI_CHECK
+    public enum RuntimeInitializeLoadType { AfterSceneLoad, BeforeSceneLoad }
+    [AttributeUsage(AttributeTargets.Method)] public class RuntimeInitializeOnLoadMethodAttribute : Attribute { public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType t) { } }
+#endif
     public static class Application
     {
         public static SystemLanguage systemLanguage = SystemLanguage.English;
+        public static RuntimePlatform platform = RuntimePlatform.OSXPlayer;
+        public static string persistentDataPath = "", productName = "";
     }
 }
 

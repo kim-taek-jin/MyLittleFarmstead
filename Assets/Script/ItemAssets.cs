@@ -15,32 +15,12 @@ public class ItemAssets : MonoBehaviour
         public Sprite sprite;
     }
 
-    [Header("픽셀 아트 (Tools/pixelart/generate.py)")]
-    [Tooltip("체크하면 Resources/PixelArt의 통일된 픽셀 아트를 우선 사용합니다. 끄면 아래에 연결된 예전 그림을 사용합니다.")]
-    public bool usePixelArt = true;
-
     private void Awake()
     {
         // 씬을 다시 불러올 때 생기는 중복 GameManager가 Instance를 덮어쓰지 않도록
         if (Instance != null && Instance != this) return;
         Instance = this;
-        PixelArt.Enabled = usePixelArt;
     }
-
-    // 아이템 이름으로 스프라이트를 찾을 수 있도록 미리 연결해두는 곳
-    public Sprite carrotSeedSprite;
-    public Sprite hoeSprite;
-    public Sprite wateringCanSprite;
-    public Sprite scytheSprite;
-    public Sprite woodSprite;
-    public Sprite stoneSprite;
-    public Sprite carrotSprite;
-    public Sprite strawberrySeedSprite;
-    public Sprite strawberrySprite;
-    public Sprite cornSeedSprite;
-    public Sprite cornSprite;
-    public Sprite potatoSeedSprite;
-    public Sprite potatoSprite;
 
     [Header("추가 아이템 스프라이트 (이름으로 연결, 코드 수정 없이 추가 가능)")]
     public List<NamedSprite> extraSprites = new List<NamedSprite>();
@@ -80,44 +60,8 @@ public class ItemAssets : MonoBehaviour
         Sprite sprite = FindPixelArt(itemName);
         if (sprite != null) return sprite;
 
-        // 3) 예전에 연결해 둔 그림
-        sprite = FindAssigned(itemName);
-        if (sprite != null) return sprite;
-
-        // 비슷한 아이템 스프라이트 빌려 쓰기 (예: Fertile Hoe → Hoe)
-        ItemDef def = ItemDB.Get(itemName);
-        if (def != null && !string.IsNullOrEmpty(def.iconFallback))
-        {
-            sprite = FindAssigned(def.iconFallback);
-            if (sprite != null) return sprite;
-        }
+        // 3) 그림이 아직 없는 아이템: 색으로 만든 임시 아이콘
         return GetPlaceholder(itemName);
-    }
-
-    Sprite FindAssigned(string itemName)
-    {
-        foreach (var entry in extraSprites)
-        {
-            if (entry != null && entry.sprite != null && entry.itemName == itemName) return entry.sprite;
-        }
-
-        switch (itemName)
-        {
-            case "Carrot Seed": return carrotSeedSprite;
-            case "Hoe": return hoeSprite;
-            case "Watering Can": return wateringCanSprite;
-            case "Scythe": return scytheSprite;
-            case "Wood": return woodSprite;
-            case "Stone": return stoneSprite;
-            case "Carrot": return carrotSprite;
-            case "Strawberry Seed": return strawberrySeedSprite;
-            case "Strawberry": return strawberrySprite;
-            case "Corn Seed": return cornSeedSprite;
-            case "Corn": return cornSprite;
-            case "Potato Seed": return potatoSeedSprite;
-            case "Potato": return potatoSprite;
-            default: return null;
-        }
     }
 
     // 아이템 이름을 주면 해당하는 '기본 판매 가격'을 돌려주는 함수 (시장 보정 전)

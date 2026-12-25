@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 71b7be5432a18c2499b5e6cf05eea311
+guid: 6774ff39dafd730469d7d277ac830133
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4360248542569823312
-    second: SCP_0
+      213: -145414343910627834
+    second: Rock_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,67 +126,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: SCP_0
+      name: Rock_0
       rect:
         serializedVersion: 2
-        x: 36
-        y: 263
-        width: 315
-        height: 362
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 0b306b75d094d73c0800000000000000
-      internalID: -4360248542569823312
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: SCP_1
-      rect:
-        serializedVersion: 2
-        x: 388
-        y: 266
-        width: 255
-        height: 381
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 80417a0497fc79c47b53a2bf217368e8
-      internalID: 1574852080
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: SCP_2
-      rect:
-        serializedVersion: 2
-        x: 683
-        y: 259
-        width: 314
-        height: 332
+        x: 11
+        y: 0
+        width: 1494
+        height: 1024
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: 7ded1bb20b156df4c80a399ef2c48102
-      internalID: 753633880
+      spriteID: 606e5f5bc626bfdf0800000000000000
+      internalID: -145414343910627834
       vertices: []
       indices: 
       edges: []
@@ -195,7 +151,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 55a576c42da9a6e47a8d250f6beab9b2
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -205,9 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      SCP_0: -4360248542569823312
-      SCP_1: 1574852080
-      SCP_2: 753633880
+      Rock_0: -145414343910627834
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

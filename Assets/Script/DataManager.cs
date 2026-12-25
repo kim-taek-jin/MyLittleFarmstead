@@ -206,13 +206,9 @@ public class DataManager : MonoBehaviour
             SaveGame();
             HUD.Toast(Loc.T("Game saved.", "저장했어요."));
         }
-        if (KeyInput.Down(KeyCode.F9) && SaveSystem.HasSave())
-        {
-            ReloadFromSave();
-        }
         bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
         bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-        if (ctrl && shift && KeyInput.Down(KeyCode.N))
+        if (Debug.isDebugBuild && ctrl && shift && KeyInput.Down(KeyCode.N))   // 묻지 않고 저장을 지우므로 개발용만. 출시판은 타이틀의 "새로 시작"
         {
             StartNewGame();
         }
@@ -982,17 +978,6 @@ public class DataManager : MonoBehaviour
         NewGameState();
         HUD.Toast(Loc.T("Started a new game.", "새 게임을 시작했어요."));
         SceneManager.LoadScene("Farm");
-    }
-
-    void ReloadFromSave()
-    {
-        Time.timeScale = 1f;
-        IsGameOver = false;
-        if (LoadGame())
-        {
-            HUD.Toast(Loc.T("Loaded the last save.", "마지막 저장을 불러왔어요."));
-            SceneManager.LoadScene("Farm");
-        }
     }
 
     // ===================================================================

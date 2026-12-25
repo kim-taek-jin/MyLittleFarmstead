@@ -40,6 +40,7 @@
     <Compile Include="../.build/src/HillState.cs" />
     <Compile Include="../.build/src/JangState.cs" />
     <Compile Include="../.build/src/Forage.cs" />
+    <Compile Include="../.build/src/SaveMove.cs" />
   </ItemGroup>
   <Target Name="NoUnityRefs" AfterTargets="UnityRefs">
     <ItemGroup>

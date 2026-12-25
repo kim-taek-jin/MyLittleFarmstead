@@ -2673,19 +2673,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 860ca3a90b7d35447afbddde433655c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  carrotSeedSprite: {fileID: -2871330525008892028, guid: d51036db965734d46b273d7b79b6640e, type: 3}
-  hoeSprite: {fileID: -3190335049457495340, guid: 9b0e347f991595247bb35f2b9f1c64c7, type: 3}
-  wateringCanSprite: {fileID: -4901506121950347976, guid: b884578c5ed442740b0c74d2979569fc, type: 3}
-  scytheSprite: {fileID: 1860939592173963820, guid: 4a0bd98ec2b90db49ba6043492dfbdf1, type: 3}
-  woodSprite: {fileID: 1277050547350283064, guid: 853c106b18e6ad048bd1015da177f9ab, type: 3}
-  stoneSprite: {fileID: -9012088441968023079, guid: 92a57218a3fee6444821d9b6f285448d, type: 3}
-  carrotSprite: {fileID: 5346928031986697999, guid: 3e2db9356f5e8144cac69238f168d2e0, type: 3}
-  strawberrySeedSprite: {fileID: 893652449, guid: a3533e2a97e271049acb7e0c4371e11a, type: 3}
-  strawberrySprite: {fileID: -4360248542569823312, guid: 71b7be5432a18c2499b5e6cf05eea311, type: 3}
-  cornSeedSprite: {fileID: 8558203965515749781, guid: d03f5e5d0080c044a8176b71bd730b98, type: 3}
-  cornSprite: {fileID: 1574852080, guid: 71b7be5432a18c2499b5e6cf05eea311, type: 3}
-  potatoSeedSprite: {fileID: 1052569368, guid: d03f5e5d0080c044a8176b71bd730b98, type: 3}
-  potatoSprite: {fileID: 753633880, guid: 71b7be5432a18c2499b5e6cf05eea311, type: 3}
 --- !u!114 &1967734527
 MonoBehaviour:
   m_ObjectHideFlags: 0

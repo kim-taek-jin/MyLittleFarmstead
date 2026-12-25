@@ -149,8 +149,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   isWatered: 1
   daysToGrow: 3
-  growthSprites:
-  - {fileID: -1603291472181913768, guid: d64f6c9768578bb4ca541947a2324735, type: 3}
-  - {fileID: -8527442550737655860, guid: bc656771a3f33b94abb86b13d3899189, type: 3}
-  - {fileID: 5435608014139152121, guid: 8c0a45387f9b47941a302c322c29666c, type: 3}
+  growthSprites: []
   tilledDirtTile: {fileID: 0}

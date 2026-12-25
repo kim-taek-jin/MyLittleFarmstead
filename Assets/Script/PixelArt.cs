@@ -5,7 +5,6 @@ using UnityEngine;
 //   Items/<아이템키>.png   예) "Earth's Breath" → Items/earths_breath
 //   Crops/<작물ID>_<단계>.png
 //   World/<이름>.png, Player/player_<방향>_<프레임>.png
-// GameManager > ItemAssets > Use Pixel Art 체크를 끄면 예전 그림을 사용합니다.
 public static class PixelArt
 {
     public static bool Enabled = true;

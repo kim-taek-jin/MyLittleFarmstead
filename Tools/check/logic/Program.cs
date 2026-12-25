@@ -88,6 +88,7 @@ static class Program
         Section("계절", Seasons);
         Section("장날", Market);
         Section("흥정", Haggling);
+        Section("저장 옮기기", SaveMoving);
         Section("봄", SpringTests);
         Section("여름", SummerTests);
         Section("여름 이웃", SummerFolk);
@@ -201,6 +202,31 @@ static class Program
     }
 
     // ---------------------------------------------------------------- 흥정 (모든 길을 다 가 봄)
+    // F-5a: 회사 이름이 바뀐 뒤 처음 켤 때 예전 저장을 복사해 옴
+    static void SaveMoving()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "mlf_" + Guid.NewGuid().ToString("N"));
+        string old = Path.Combine(root, "DefaultCompany", "Game"), now = Path.Combine(root, "New", "Game");
+        string S(string dir, string f = "save.json") => File.Exists(Path.Combine(dir, f)) ? File.ReadAllText(Path.Combine(dir, f)) : null;
+        try
+        {
+            Check(!SaveMove.Adopt(old, now), "예전 폴더가 없으면 아무 일 없음");
+            Directory.CreateDirectory(old); Directory.CreateDirectory(now);
+            Check(!SaveMove.Adopt(old, now) && Directory.GetFiles(now).Length == 0, "예전 저장이 없으면 아무 일 없음");
+            File.WriteAllText(Path.Combine(old, "save.json"), "A"); File.WriteAllText(Path.Combine(old, "save.json.bak"), "B");
+            Check(SaveMove.Adopt(old, now) && S(now) == "A" && S(now, "save.json.bak") == "B" && S(old) == "A", "저장과 백업을 복사하고 예전 것은 남김");
+            File.Delete(Path.Combine(now, "save.json")); File.Delete(Path.Combine(now, "save.json.bak"));
+            Check(!SaveMove.Adopt(old, now) && S(now) == null, "새로 시작해서 지운 저장은 되살아나지 않음");
+            Directory.Delete(now, true); Directory.CreateDirectory(now);
+            File.WriteAllText(Path.Combine(now, "save.json"), "NEW");
+            Check(!SaveMove.Adopt(old, now) && S(now) == "NEW" && S(now, "save.json.bak") == null, "새 폴더의 저장은 덮어쓰지 않음");
+            File.Delete(Path.Combine(now, "save.json"));
+            Check(!SaveMove.Adopt(old, now) && S(now) == null, "그 저장을 지워도 예전 것이 끼어들지 않음");
+            Check(!SaveMove.Adopt(old, old) && S(old) == "A", "이름이 그대로면 아무 일 없음");
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
     static void Haggling()
     {
         Check(HaggleTalk.DayFor(3) == HaggleDay.Tired && Enumerable.Range(0, 8).Select(i => HaggleTalk.DayFor(3 + i * 5)).Distinct().Count() == 4, "장날마다 사정이 다름");

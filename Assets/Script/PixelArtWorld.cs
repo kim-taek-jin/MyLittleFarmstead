@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // 씬이 열릴 때마다 배경(농장, 집, 시장, 흥정, 도시)과 월드 오브젝트(나무, 돌, 사과, 우물, 상자, 침대, 출구, 상인)를 픽셀 아트로 바꿔 그립니다.
-// 씬 파일은 건드리지 않고 실행 중에만 교체하므로, 언제든 예전 그림으로 되돌릴 수 있습니다.
+// 씬에 있는 그림(Assets/Sprites)은 자리와 크기를 재는 데만 씁니다. 크기를 바꾸면 여기서 놓는 자리도 달라집니다.
 public static class PixelArtWorld
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -113,7 +113,7 @@ public static class PixelArtWorld
         if (tex == "Box") return "storage_box";
         if (tex == "bed_sprite_preview") return "bed";
         if (tex == "Exit") return "exit_sign";
-        if (tex.StartsWith("ChatGPT")) return "merchant";
+        if (tex == "Shopkeeper") return "merchant";
         return null;
     }
 }
