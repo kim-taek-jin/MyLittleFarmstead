@@ -38,6 +38,45 @@ def rock():
     return c
 
 
+def twigs(snow=False):
+    """Dead branches fallen under a pine: thin, crooked, scattered (not a stacked woodpile)."""
+    c = Canvas(28, 16)
+    w, d = P['wood'], P['white'][3]
+    branches = [
+        [(1, 10), (7, 8), (14, 9), (20, 6), (26, 7)],                              # the long one
+        [(5, 3), (11, 6), (16, 11), (21, 13)],
+        [(8, 14), (13, 12), (17, 13)],
+    ]
+    for n, pts in enumerate(branches):
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            c.line(x0, y0 + 1, x1, y1 + 1, w[0])
+            c.line(x0, y0, x1, y1, w[2] if n else w[3])
+    for (x0, y0, x1, y1) in [(7, 8, 9, 5), (14, 9, 17, 7), (20, 6, 22, 3), (11, 6, 12, 3), (16, 11, 14, 14)]:   # side shoots
+        c.line(x0, y0, x1, y1, w[1])
+    if snow:
+        for (x, y) in [(4, 8), (5, 8), (8, 7), (17, 6), (18, 6), (23, 5), (24, 5), (12, 5), (19, 11), (11, 12)]:
+            c.set(x, y, d)
+    else:
+        for (x, y) in [(2, 13), (24, 11), (18, 3), (4, 6), (25, 3)]:               # a few brown needles
+            c.set(x, y, w[2]); c.set(x + 1, y, w[1])
+    return c
+
+
+def dug_patch(snow=False):
+    """Where a stone came out: a shallow hollow with crumbs of dark soil thrown to one side."""
+    c = Canvas(28, 16)
+    s = P['wood']
+    c.ellipse(13, 9, 9, 4, [s[0], s[0], s[1], s[1]])
+    for x in range(7, 20):                                                         # lit far rim
+        if (x * 5) % 7 < 5: c.set(x, 5 if 9 < x < 17 else 6, s[2])
+    for (x, y) in [(22, 7), (23, 11), (25, 9), (20, 13), (4, 12), (3, 8), (21, 4)]:
+        c.set(x, y, s[1]); c.set(x + 1, y, s[2])
+    if snow:
+        for (x, y) in [(5, 7), (6, 6), (18, 5), (19, 6), (12, 13), (13, 13)]:
+            c.set(x, y, P['white'][3])
+    return c
+
+
 def apple_ground():
     """A small apple lying in the grass (16px, the same pixel size as the world)."""
     c = Canvas(16, 16)

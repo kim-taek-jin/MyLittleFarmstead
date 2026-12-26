@@ -589,7 +589,7 @@ public class DataManager : MonoBehaviour
     }
 
     // ===================================================================
-    // 자원(나무/돌/사과) - 하루 동안 사라졌다가 다음 날 다시 자랍니다.
+    // 자원(삭정이/돌/사과) - 얻으면 하루 동안 없다가 다음 날 다시 생깁니다.
     // ===================================================================
     static string ResourceKey(string sceneName, GameObject go)
     {
@@ -610,13 +610,12 @@ public class DataManager : MonoBehaviour
     void ApplyClearedResources(Scene scene)
     {
         if (clearedResources.Count == 0) return;
-        string[] tags = { "Wood", "Stone", "Food" };
         foreach (GameObject root in scene.GetRootGameObjects())
         {
             foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
             {
                 GameObject go = t.gameObject;
-                if (!tags.Contains(go.tag)) continue;
+                if (!go.CompareTag("Food")) continue;       // 나무와 돌은 남아 있고 GatherSpot이 모습을 바꿈
                 if (clearedResources.Contains(ResourceKey(scene.name, go))) Destroy(go);
             }
         }

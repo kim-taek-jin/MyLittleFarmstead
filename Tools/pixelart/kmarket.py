@@ -367,15 +367,8 @@ def well():
 
 
 def tree():
-    """A Korean red pine (gatherable): reddish trunk, flat layered needles."""
-    t = K.pine(seed=3, h=48)
-    c = Canvas(32, 48)
-    for y in range(48):
-        for x in range(32):
-            p = t.get(x + 8, y)
-            if p is not None:
-                c.set(x, y, p)
-    return c
+    """A Korean red pine (dead branches fall under it): reddish trunk, flat layered needles. The whole crown, 48 px wide."""
+    return K.pine(seed=3, h=48)
 
 
 # ---------------------------------------------------------------- the market lane

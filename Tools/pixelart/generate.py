@@ -212,6 +212,9 @@ def main():
         bgs.append(export_image('World', f'bg_market_{season}', kmarket.market(season)))
     larch = [(90, 58, 16, 255), (160, 102, 26, 255), (216, 160, 48, 255), (246, 212, 112, 255)]
     exported['World'].append(export('World', 'tree_autumn', world.tree(larch)))
+    for name, fn in (('twigs', world.twigs), ('dug_patch', world.dug_patch)):      # fallen branches; where a stone came out
+        exported['World'].append(export('World', name, fn()))
+        exported['World'].append(export('World', f'{name}_winter', fn(True)))
     for name in ('tree', 'rock', 'well', 'storage_box', 'exit_sign'):
         exported['World'].append(export('World', f'{name}_winter', backgrounds.snow_cap(world.WORLD[name]())))
     # ---- expanded farm map (drawn from Assets/Resources/Maps/farm.json) and the things you clear on it ----

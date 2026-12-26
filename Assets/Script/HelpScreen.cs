@@ -57,7 +57,7 @@ public class HelpScreen : MonoBehaviour
             (Loc.T("1-8 / Wheel", "1-8 / 휠"), Loc.T("Choose what to hold", "손에 들 물건 고르기")),
             (Loc.T("Left click", "왼쪽 클릭"), Loc.T("Use it, or harvest", "손에 든 것 쓰기, 거두기")),
             (Loc.T("Right click / F", "오른쪽 클릭 / F"), Loc.T("Eat what you hold", "들고 있는 음식 먹기")),
-            ("E", Loc.T("Talk, look, open", "말 걸기, 살펴보기, 열기")),
+            ("E", Loc.T("Talk, look, open, pick up", "말 걸기, 살펴보기, 줍기")),
             (Loc.T("Space / E", "스페이스 / E"), Loc.T("Next line in a talk", "이야기 다음으로 넘기기")),
             (Loc.T("Shift + click", "Shift + 클릭"), Loc.T("Move the whole stack", "궤짝에서 한꺼번에 옮기기")),
             ("C", Loc.T("Crafting", "만들기")),

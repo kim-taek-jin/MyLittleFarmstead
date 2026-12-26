@@ -105,6 +105,7 @@ static class Program
         Section("소리 규칙", Sounds);
         Section("맵 파일", Maps);
         Section("마을 V-1", Village);
+        Section("농장의 나무와 돌", FarmGathering);
         Section("그림·소리 파일", AssetRefs);
 
         Evenings();
@@ -981,6 +982,30 @@ static class Program
                 var names = an.EnumerateArray().Where(a => a.TryGetProperty("name", out _)).Select(a => a.GetProperty("name").GetString()).ToList();
                 Check(names.Distinct().Count() == names.Count, $"맵 {name}: 자리 이름이 겹치지 않음");
             }
+        }
+    }
+
+    // ---------------------------------------------------------------- 농장의 나무와 돌: 몸이 막히므로 다른 [E] 자리나 모내기 줄과 겹치면 안 됨
+    static void FarmGathering()
+    {
+        var doc = JsonDocument.Parse(File.ReadAllText(root + "/Resources/Maps/farm.json")).RootElement;
+        string[] rows = doc.GetProperty("rows").EnumerateArray().Select(e => e.GetString()).ToArray();
+        int ox = doc.GetProperty("originX").GetInt32(), oy = doc.GetProperty("originY").GetInt32();
+        var spots = new List<(char kind, double x, double y)>();
+        for (int r = 0; r < rows.Length; r++)
+            for (int c = 0; c < rows[r].Length; c++)
+                if (rows[r][c] == 'T' || rows[r][c] == 'r') spots.Add((rows[r][c], ox + c + 0.5, oy - 1 - r));
+        Check(spots.Count(s => s.kind == 'T') == 9 && spots.Count(s => s.kind == 'r') == 5, "farm has 9 trees and 5 stones");
+        var anchors = doc.GetProperty("anchors").EnumerateArray().ToDictionary(a => a.GetProperty("name").GetString(), a => (x: a.GetProperty("x").GetDouble(), y: a.GetProperty("y").GetDouble()));
+        foreach (string need in new[] { "door", "well", "storage", "seedbed", "sluice", "monaegi", "daljip", "starvine", "start" })
+            Check(anchors.ContainsKey(need), "farm anchor " + need);
+        foreach (var s in spots)
+        {
+            foreach (var a in anchors)
+                Check(Math.Sqrt((s.x - a.Value.x) * (s.x - a.Value.x) + (s.y - a.Value.y) * (s.y - a.Value.y)) > 2.1, $"{s.kind} at {s.x},{s.y} is clear of {a.Key}");
+            Check(!(s.x > 2.6 && s.x < 10.8 && s.y < -6.2 && s.y > -7.5), $"{s.kind} at {s.x},{s.y} is not in the planting line");
+            foreach (var a in doc.GetProperty("arrivals").EnumerateArray())
+                Check(Math.Abs(s.x - a.GetProperty("x").GetDouble()) > 1 || Math.Abs(s.y - a.GetProperty("y").GetDouble()) > 1, $"{s.kind} at {s.x},{s.y} is clear of the arrival from {a.GetProperty("from").GetString()}");
         }
     }
 

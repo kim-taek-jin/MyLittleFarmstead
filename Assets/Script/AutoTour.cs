@@ -266,6 +266,8 @@ public class AutoTour : MonoBehaviour
         yield return Room("hall", "마을회관", 19);
         yield return Talk("theo", 11);
         yield return Look("밤 마을", "Market", new Vector2(8f, -4f), 21);
+        yield return Gathering(true, "삭정이 줍기");
+        yield return Gathering(false, "돌 캐기");
         yield return Look("밤 농장", "Farm", new Vector2(2f, -2f), 21);
         yield return Window("가방", KeyCode.I, KeyCode.Escape);
         yield return Window("지도", KeyCode.M, KeyCode.Escape);
@@ -436,6 +438,20 @@ public class AutoTour : MonoBehaviour
         yield return Look(season + " 마을 서쪽", "Market", new Vector2(0.8f, -4.6f), 11);
         yield return Look(season + " 마을 가운데", "Market", new Vector2(10f, -4.6f), 11);
         yield return Look(season + " 마을 동쪽", "Market", new Vector2(21f, -4.6f), 11);
+    }
+
+    // 나무 밑 삭정이와 박힌 돌: 옆에 서서 [E]. 나무는 그대로 서 있고, 다음 날 다시 생김
+    IEnumerator Gathering(bool wood, string name)
+    {
+        label = name;
+        yield return Go("Farm", new Vector2(11f, -4.6f), 10);
+        GatherSpot spot = null;
+        foreach (GatherSpot g in GatherSpot.All)
+            if (g.IsWood == wood && g.Ready && g.Foot.x > 3f && g.Foot.x < 14f && (spot == null || g.Foot.x < spot.Foot.x)) spot = g;
+        if (spot == null) { Fail(name + ": 농장에 얻을 자리가 없음"); yield break; }
+        string item = wood ? "Wood" : "Stone";
+        int before = D.GetCount(item);
+        yield return Act(name, "Farm", spot.Foot + new Vector2(-0.9f, 0.4f), 10, () => D.GetCount(item) > before, 2, after: true);
     }
 
     IEnumerator Room(string id, string name, int hour)

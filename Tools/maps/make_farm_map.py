@@ -99,10 +99,11 @@ put(18, 7, '|'); put(27, 7, '.')
 put(34, 7, '|')
 
 # --- meadow: resources and flowers (rows 10..11, west strip, north of the paddies) ---
+# Trees and rocks are solid and are used with [E]: keep them 2+ away from other [E] spots (planting line, sluice, star vine).
 for (c, r, ch) in [
-    (13, 10, 'T'), (17, 11, 'T'), (24, 10, 'T'), (29, 11, 'T'), (31, 10, 'r'), (21, 11, 'r'), (15, 11, 'a'), (27, 10, 'a'),
+    (13, 10, 'T'), (18, 10, 'T'), (24, 10, 'T'), (32, 11, 'T'), (31, 10, 'r'), (21, 11, 'r'), (15, 11, 'a'), (27, 10, 'a'),
     (12, 11, '*'), (19, 10, '*'), (26, 11, '*'), (35, 11, '*'),
-    (0, 3, 'T'), (14, 11, 'T'), (0, 9, 'r'), (0, 11, 'a'), (0, 17, 'T'), (0, 15, 'r'), (0, 19, '*'), (3, 6, '*'),
+    (0, 3, 'T'), (5, 11, 'T'), (0, 9, 'r'), (0, 11, 'a'), (0, 17, 'T'), (0, 15, 'r'), (0, 19, '*'), (3, 6, '*'),
     (5, 9, 'T'), (7, 11, 'r'), (6, 12, 'a'), (4, 10, '*'),
     (35, 4, 'T'), (33, 6, '*'),
 ]:
@@ -131,6 +132,9 @@ data = {
         {'name': 'starvine', 'x': 19.5, 'y': -6.4},    # star vine (Star Hill) at the meadow edge
         {'name': 'start', 'x': 2.0, 'y': -1.8},        # new game / unsafe position fallback
         {'name': 'cottage', 'x': 3.5, 'y': 0.0},       # bottom middle of the house picture (ending recolor)
+        {'name': 'seedbed', 'x': 5.3, 'y': -1.1},      # F-1: rice seedbed in the yard
+        {'name': 'sluice', 'x': 2.7, 'y': -7.25},      # F-1: the paddy's water gate
+        {'name': 'monaegi', 'x': 7.0, 'y': -6.6},      # F-1: the planting line (everyone stands along x 3..10.4)
     ],
     'exits': [
         {'to': 'Market', 'x0': 26.3, 'y0': -5.2, 'x1': 27.0, 'y1': -3.8, 'spawnX': -7.6, 'spawnY': -3.6, 'locked': ''},

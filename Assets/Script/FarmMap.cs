@@ -293,7 +293,7 @@ public static class FarmMap
     }
 
     // ---------------------------------------------------------------- 나무 / 돌 / 사과
-    // 씬에 이미 있는 자원(프리팹)을 복제해서 같은 규칙(채집, 하루 뒤 다시 자람)을 그대로 씁니다.
+    // 씬에 이미 있는 자원(프리팹)을 복제합니다. 사과는 닿으면 줍고, 나무와 돌은 GatherSpot이 [E]로 다룹니다. 얻은 것은 다음 날 다시 생깁니다.
     static void SpawnResources(MapData map, Scene scene)
     {
         GameObject wood = FindTemplate(scene, "Wood"), stone = FindTemplate(scene, "Stone"), apple = FindTemplate(scene, "Food");
@@ -308,12 +308,13 @@ public static class FarmMap
             GameObject go = Object.Instantiate(template, pos, template.transform.rotation);
             go.name = template.name.Split(' ')[0] + " (map)";
             SceneManager.MoveGameObjectToScene(go, scene);
-            if (data != null && data.IsResourceCleared(scene.name, go))
+            if (template == apple && data != null && data.IsResourceCleared(scene.name, go))
             {
                 Object.Destroy(go);
                 continue;
             }
             PixelArtWorld.ApplyTo(go);
+            if (template != apple) GatherSpot.Attach(go);     // 나무는 늘 서 있고, 캔 돌 자리에는 흙 자국이 남음
         }
         // 예전 한 화면 농장에 놓여 있던 나무/돌/사과는 새 집과 텃밭 자리와 겹치므로 치움 (맵의 자원만 남김)
         foreach (GameObject root in scene.GetRootGameObjects())
