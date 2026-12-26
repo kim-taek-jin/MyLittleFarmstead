@@ -14,7 +14,11 @@ using UnityEngine.SceneManagement;
 public class AutoTour : MonoBehaviour
 {
     public const string Flag = "AutoTour.Start", SaveName = "save_autotour.json";
+    public const string StoreFlag = "AutoTour.Store";          // "ko"나 "en"이면 점검 대신 상점에 올릴 사진만 (F-5c)
     public static bool Running { get; private set; }
+    static string store = "";
+    static bool Store => store != "";
+    Lang languageBefore;
 
     const int CellWidth = 800, Columns = 3, Rows = 4, Gap = 8;
 
@@ -39,7 +43,9 @@ public class AutoTour : MonoBehaviour
         Running = SessionState.GetBool(Flag, false);
         if (!Running) return;
         SessionState.SetBool(Flag, false);
-        folder = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "AutoTour", System.DateTime.Now.ToString("yyyy-MM-dd_HHmmss"));
+        store = SessionState.GetString(StoreFlag, "");
+        SessionState.SetString(StoreFlag, "");
+        folder = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "AutoTour", (Store ? "store_" + store + "_" : "") + System.DateTime.Now.ToString("yyyy-MM-dd_HHmmss"));
         Directory.CreateDirectory(Path.Combine(folder, "shots"));
         SaveSystem.DeleteSave();                               // 자동 점검용 저장만 (SavePath가 SaveName을 가리킴)
         var go = new GameObject("[AutoTour]");
@@ -53,10 +59,23 @@ public class AutoTour : MonoBehaviour
         Application.runInBackground = true;                    // 다른 창을 눌러도 멈추지 않게
         Application.logMessageReceived += OnLog;
         startedAt = Time.realtimeSinceStartup;
-        Write($"자동 점검  Unity {Application.unityVersion}  화면 {Screen.width}x{Screen.height}  언어 {(Loc.Ko ? "한국어" : "영어")}\n");
+        languageBefore = Loc.Current;
+        if (Store) Loc.Set(store == "ko" ? Lang.Ko : Lang.En);
+        Write($"{(Store ? "상점 사진" : "자동 점검")}  Unity {Application.unityVersion}  화면 {Screen.width}x{Screen.height}  언어 {(Loc.Ko ? "한국어" : "영어")}\n");
     }
 
-    void Start() { StartCoroutine(All()); }
+    void Start()
+    {
+        if (Store && (Screen.width != 1920 || Screen.height != 1080))
+        {
+            Fail($"Game 창이 {Screen.width}x{Screen.height}");
+            finished = true;
+            EditorUtility.DisplayDialog("상점 사진 찍기", $"지금 Game 창 크기가 {Screen.width}x{Screen.height}이에요.\n\nGame 창 위쪽의 크기 고르기(Free Aspect라고 쓰인 곳)에서 Full HD (1920x1080)를 고르고 다시 눌러 주세요.", "알겠어요");
+            EditorApplication.isPlaying = false;
+            return;
+        }
+        StartCoroutine(Store ? StoreShots() : All());
+    }
 
     // 도중에 ▶를 꺼도 그때까지 찍은 것은 남김
     void OnDestroy()
@@ -64,6 +83,7 @@ public class AutoTour : MonoBehaviour
         Application.logMessageReceived -= OnLog;
         if (!finished) { Fail("도중에 멈춤"); Sheet(); Summary(); }
         SaveSystem.DeleteSave();
+        Loc.Set(languageBefore);
         Application.runInBackground = ranInBackground;
         Running = false;
     }
@@ -77,6 +97,84 @@ public class AutoTour : MonoBehaviour
         yield return Chapter("4 가을", AutumnTour());
         yield return Chapter("5 엔딩", EndingTour());
         yield return Chapter("6 두 번째 겨울", SecondTour());
+        Finish();
+    }
+
+    // 상점에 올릴 만한 장면만, 글씨표 없이. 이 가운데 고르는 법은 Docs/store/STORE_PAGE.md
+    IEnumerator StoreShots()
+    {
+        yield return Chapter("겨울", StoreWinter());
+        yield return Chapter("봄", StoreSpring());
+        yield return Chapter("여름", StoreSummer());
+        yield return Chapter("가을", StoreAutumn());
+        yield return Chapter("집들이", StoreParty());
+        Finish();
+    }
+
+    IEnumerator StoreWinter()
+    {
+        yield return Begin();
+        yield return Look("회색 농장", "Farm", new Vector2(2f, -3.2f), 10);
+        yield return Look("회색 마을", "Market", new Vector2(0.8f, -4.6f), 11);
+        yield return Haggling();
+        yield return ToDay(Rites.BoreumEarliest);
+        S.rites.boreumDay = D.Today;
+        S.rites.daljipWood = 0;
+        D.AddItem("Wood", Rites.DaljipWood);
+        yield return Act("달집 쌓기", "Farm", RiteScenes.DaljipAt + new Vector2(0f, -1.3f), 10, () => Rites.Built(S.rites, RiteScenes.Helped), 2);
+        yield return Act("대보름 밤", "Farm", RiteScenes.DaljipAt + new Vector2(0f, -1.3f), 19, () => S.rites.boreumDone, 2, slow: true, after: true);
+    }
+
+    IEnumerator StoreSpring()
+    {
+        yield return ToSeason(Season.Spring);
+        yield return Clear();
+        yield return Look("봄 마을", "Market", new Vector2(10f, -4.6f), 11);
+        yield return ToDay(Spring.MonaegiDay);
+        yield return Act("모내기", "Farm", SpringScenes.PlantAt, 9, () => S.spring.monaegiDone, Spring.PlantSteps + 1, after: true);
+    }
+
+    IEnumerator StoreSummer()
+    {
+        yield return ToSeason(Season.Summer);
+        yield return Clear();
+        yield return Look("저수지", "Farm", new Vector2(267.5f, -1.1f), 15);
+        yield return ToDay(Summer.PetalsFrom);
+        yield return Act("봉숭아 꽃잎", "Farm", SummerScenes.BalsamAt + new Vector2(0f, 0.6f), 10, () => S.summer.petals, 2);
+        yield return ToDay(Summer.DyeDay);
+        yield return Act("봉숭아 물들이기", "Farm", SummerScenes.BenchAt + new Vector2(0.9f, -0.6f), 18, () => S.summer.dyeDay >= 0, 2, slow: true);
+        yield return ToDay(Summer.BoknalDay);
+        yield return Act("복날 개울", "Market", SummerScenes.CreekAt + new Vector2(0f, 0.5f), 12, () => S.summer.boknalDone, 2, slow: true);
+    }
+
+    IEnumerator StoreAutumn()
+    {
+        yield return ToSeason(Season.Autumn);
+        yield return Clear();
+        yield return Look("가을 농장", "Farm", new Vector2(2f, -3.2f), 10);
+        yield return Look("가을 논밭", "Farm", new Vector2(17f, -7f), 10);
+        yield return Look("노을 언덕", "Farm", new Vector2(325f, 3f), 17);
+        yield return ToDay(Autumn.ChuseokDay);
+        yield return Act("추석 달맞이", "Market", SummerScenes.TreeAt + new Vector2(0f, -0.7f), 18, () => S.autumn.moonDone, 2, slow: true);
+        yield return ToDay(Autumn.SaltDay);
+        yield return Act("배추 절이기", "Farm", AutumnScenes.GimjangAt + new Vector2(0f, -0.9f), 11, () => S.autumn.saltDone, Autumn.SaltSteps + 1);
+        yield return ToDay(Autumn.GimjangDay);
+        yield return Act("김장", "Farm", AutumnScenes.GimjangAt + new Vector2(0f, -0.9f), 11, () => S.autumn.gimjangDone && !string.IsNullOrEmpty(S.autumn.letter), Autumn.GimjangSteps + 1);
+    }
+
+    IEnumerator StoreParty()
+    {
+        S.autumn.gimjangDone = true;
+        foreach (VillagerDef v in VillagerDB.All) { VillagerProgress p = S.Get(v.id); p.met = true; p.wishIndex = v.chapters.Length; }
+        S.ending.reply = Ending.Replies[0];
+        foreach (string id in Ending.Things) Ending.Keep(S, id, D.Today);
+        yield return NextDay();
+        yield return Look("색이 돌아온 집", "Farm", new Vector2(3.5f, -1.9f), 10);
+        yield return Act("집들이", "Home", EndingRoom.PartyFront, 18, () => S.ending.partyDone, 2, slow: true);
+    }
+
+    void Finish()
+    {
         finished = true;
         Summary();
         SaveSystem.DeleteSave();
@@ -119,13 +217,18 @@ public class AutoTour : MonoBehaviour
     }
 
     // ---------------------------------------------------------------- 겨울
-    IEnumerator Winter()
+    IEnumerator Begin()
     {
         yield return Until(() => D != null && Clock != null && PlayerAction.instance != null, 20f, "농장이 열리지 않음");
         yield return Wait(1f);
         Refill();
         if (D.demoMode) { Write("  알림: Demo Mode가 켜져 있어 점검하는 동안만 끔"); D.demoMode = false; }
         yield return Clear();
+    }
+
+    IEnumerator Winter()
+    {
+        yield return Begin();
         yield return Places("겨울");
         yield return Look("집 안", "Home", new Vector2(0f, -1.6f), 9);
         yield return Room("mill", "방앗간", 11);
@@ -392,6 +495,12 @@ public class AutoTour : MonoBehaviour
         Shop shop = Shop.Current;
         yield return Menu("장보기 창", () => Shop.OpenNow(), shop != null ? shop.shopPanel : null, () => shop.ShowTab(false));
 
+        yield return Haggling();
+        yield return Clear();
+    }
+
+    IEnumerator Haggling()
+    {
         label = "흥정";
         HaggleGame.ReturnScene = "Market";
         HaggleGame.ReturnPosition = new Vector2(0f, -4.6f);
@@ -680,6 +789,7 @@ public class AutoTour : MonoBehaviour
 
     void OnGUI()
     {
+        if (Store) return;                                          // 상점 사진에는 이름표가 찍히면 안 됨
         if (labelStyle == null)
         {
             labelStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleLeft };
