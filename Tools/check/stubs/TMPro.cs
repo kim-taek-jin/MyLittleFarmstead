@@ -78,6 +78,7 @@ namespace TMPro
         public TextWrappingModes textWrappingMode { get; set; }
         public TextOverflowModes overflowMode { get; set; }
         public bool isTextOverflowing => false;
+        public bool isTextTruncated => false;
         public bool richText { get; set; }
         public bool enableKerning { get; set; }
         public bool isRightToLeftText { get; set; }

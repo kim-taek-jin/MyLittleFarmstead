@@ -34,6 +34,8 @@ echo "== 씬 파일"
 python3 "$HERE/scenes.py" || ok=1
 echo "== 출시 설정과 그림 출처"
 python3 "$HERE/release.py" || ok=1
+echo "== 한국어·영어 글의 짝"
+python3 "$HERE/texts.py" || ok=1
 both() {   # 한국어와 영어를 같이 돌리고, 결과는 차례로 보여 줌
   "$1" ko > "$BUILD/ko.log" 2>&1 & local a=$!
   "$1" en > "$BUILD/en.log" 2>&1 & local b=$!

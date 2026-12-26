@@ -17,6 +17,31 @@ namespace UnityEditor
         public static bool isCompiling => false;
         public static bool ExecuteMenuItem(string menuItemPath) => true;
     }
+    public enum BuildTarget { StandaloneOSX = 2, StandaloneWindows64 = 19 }
+    public enum BuildTargetGroup { Standalone = 1 }
+    [System.Flags] public enum BuildOptions { None = 0, Development = 1 }
+    public class EditorBuildSettingsScene { public bool enabled { get; set; } public string path { get; set; } }
+    public static class EditorBuildSettings { public static EditorBuildSettingsScene[] scenes { get; set; } }
+    public struct BuildPlayerOptions
+    {
+        public string[] scenes { get; set; }
+        public string locationPathName { get; set; }
+        public BuildTargetGroup targetGroup { get; set; }
+        public BuildTarget target { get; set; }
+        public BuildOptions options { get; set; }
+        public string[] extraScriptingDefines { get; set; }
+    }
+    public static class BuildPipeline
+    {
+        public static bool IsBuildTargetSupported(BuildTargetGroup buildTargetGroup, BuildTarget target) => true;
+        public static Build.Reporting.BuildReport BuildPlayer(BuildPlayerOptions buildPlayerOptions) => null;
+    }
+}
+namespace UnityEditor.Build.Reporting
+{
+    public enum BuildResult { Unknown, Succeeded, Failed, Cancelled }
+    public struct BuildSummary { public BuildResult result => BuildResult.Succeeded; }
+    public class BuildReport : UnityEngine.Object { public BuildSummary summary => default; }
 }
 namespace UnityEditor.SceneManagement
 {

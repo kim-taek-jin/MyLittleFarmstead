@@ -81,6 +81,7 @@ static class Program
         typeof(Loc).GetField("loaded", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, true);
         typeof(Loc).GetField("current", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, lang == "ko" ? global::Lang.Ko : global::Lang.En);
 
+        Section("영어 복수", Plurals);
         Section("아이템", Items);
         Section("레시피·가게", RecipesAndShops);
         Section("주민", Villagers);
@@ -306,6 +307,14 @@ static class Program
             }
         }
         Check(openings.Count == 4, "첫마디로 사정을 알 수 있음");
+    }
+
+    static void Plurals()
+    {
+        Check(Loc.Plural("in 1 day(s).") == "in 1 day." && Loc.Plural("in 3 day(s).") == "in 3 days." && Loc.Plural("0 bag(s)") == "0 bags", "하나와 여럿");
+        Check(Loc.Plural("1 meal(s) and 12 evening(s)") == "1 meal and 12 evenings", "한 문장에 둘");
+        Check(Loc.Plural("<size=40>1 more sunny day(s)</size>") == "<size=40>1 more sunny day</size>" && Loc.Plural("<color=#ff8fb1>5</color> crop(s)") == "<color=#ff8fb1>5</color> crops", "태그 안의 수는 안 봄");
+        Check(Loc.Plural("no number") == "no number" && Loc.Plural(null) == null, "그대로");
     }
 
     static bool LangOk(string s) => !string.IsNullOrEmpty(s) && s.Any(c => c >= '가' && c <= '힣') == (Loc.Current == Lang.Ko);

@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 public enum Lang { En, Ko }
@@ -27,7 +28,12 @@ public static class Loc
     public static bool Ko => Current == Lang.Ko;
 
     // 지금 언어의 글. 한국어가 비어 있으면 영어를 씁니다.
-    public static string T(string en, string ko) => Ko && !string.IsNullOrEmpty(ko) ? ko : en;
+    public static string T(string en, string ko) => Ko && !string.IsNullOrEmpty(ko) ? ko : Plural(en);
+
+    // 영어의 "1 day(s)" → "1 day", "3 day(s)" → "3 days". 바로 앞의 수를 봄 (태그 안의 수는 빼고)
+    static readonly Regex Counted = new Regex(@"(?<![\w#=.])(\d+)((?:(?!\d|\(s\)).)*)\(s\)");
+    public static string Plural(string en) =>
+        en == null || en.IndexOf("(s)", StringComparison.Ordinal) < 0 ? en : Counted.Replace(en, m => m.Groups[1].Value + m.Groups[2].Value + (m.Groups[1].Value == "1" ? "" : "s"));
 
     // 언어 이름 (그 언어로)
     public static string Name(Lang lang) => lang == Lang.Ko ? "한국어" : "English";

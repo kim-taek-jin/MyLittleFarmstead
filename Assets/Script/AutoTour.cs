@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -16,7 +17,8 @@ public class AutoTour : MonoBehaviour
     public const string Flag = "AutoTour.Start", SaveName = "save_autotour.json";
     public const string StoreFlag = "AutoTour.Store";          // "ko"나 "en"이면 점검 대신 상점에 올릴 사진만 (F-5c)
     public static bool Running { get; private set; }
-    static string store = "";
+    public const string LanguageFlag = "AutoTour.Language";    // "ko"나 "en": 이 언어로 돎 (F-5d)
+    static string store = "", language = "";
     static bool Store => store != "";
     Lang languageBefore;
 
@@ -24,7 +26,8 @@ public class AutoTour : MonoBehaviour
 
     static string folder;
     readonly List<Color32[]> cells = new List<Color32[]>();
-    int cellHeight, shotCount, sheetCount, failCount, errorCount;
+    int cellHeight, shotCount, sheetCount, failCount, errorCount, spillCount;
+    readonly HashSet<string> checkedTexts = new HashSet<string>();             // 같은 글은 한 번만 적음
     string label = "시작", chapter = "";
     float startedAt;
     bool finished, ranInBackground;
@@ -45,7 +48,9 @@ public class AutoTour : MonoBehaviour
         SessionState.SetBool(Flag, false);
         store = SessionState.GetString(StoreFlag, "");
         SessionState.SetString(StoreFlag, "");
-        folder = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "AutoTour", (Store ? "store_" + store + "_" : "") + System.DateTime.Now.ToString("yyyy-MM-dd_HHmmss"));
+        language = SessionState.GetString(LanguageFlag, "");
+        SessionState.SetString(LanguageFlag, "");
+        folder = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "AutoTour", (Store ? "store_" : "") + (language != "" ? language + "_" : "") + System.DateTime.Now.ToString("yyyy-MM-dd_HHmmss"));
         Directory.CreateDirectory(Path.Combine(folder, "shots"));
         SaveSystem.DeleteSave();                               // 자동 점검용 저장만 (SavePath가 SaveName을 가리킴)
         var go = new GameObject("[AutoTour]");
@@ -60,7 +65,7 @@ public class AutoTour : MonoBehaviour
         Application.logMessageReceived += OnLog;
         startedAt = Time.realtimeSinceStartup;
         languageBefore = Loc.Current;
-        if (Store) Loc.Set(store == "ko" ? Lang.Ko : Lang.En);
+        if (language != "") Loc.Set(language == "ko" ? Lang.Ko : Lang.En);
         Write($"{(Store ? "상점 사진" : "자동 점검")}  Unity {Application.unityVersion}  화면 {Screen.width}x{Screen.height}  언어 {(Loc.Ko ? "한국어" : "영어")}\n");
     }
 
@@ -777,8 +782,32 @@ public class AutoTour : MonoBehaviour
         cells.Add(Shrink(shot.GetPixels32(), shot.width, shot.height, CellWidth, cellHeight));
         Destroy(shot);
         Write($"  {shotCount:000}  {name}");
+        CheckTexts();
         if (cells.Count == Columns * Rows) Sheet();
     }
+
+    // 지금 화면의 글: 영어인데 한글이 남았는지(안 된 일), 글이 제 칸을 넘치는지(넘쳐도 괜찮은 자리가 있어 사람이 사진으로 확인)
+    void CheckTexts()
+    {
+        foreach (TMP_Text t in FindObjectsByType<TMP_Text>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        {
+            if (!t.isActiveAndEnabled || string.IsNullOrWhiteSpace(t.text) || t.canvas == null || t.canvasRenderer.GetInheritedAlpha() < 0.05f) continue;
+            string text = t.text.Replace("\n", " / ");
+            if (text.Length > 70) text = text.Substring(0, 70) + "…";
+            if (!Loc.Ko && t.text != Loc.Name(Lang.Ko) && HasHangul(t.text.Replace(Loc.Name(Lang.Ko), "")) && checkedTexts.Add("ko" + t.text)) Fail($"영어 화면에 한글: {t.name} \"{text}\"");
+            Rect box = t.rectTransform.rect;
+            if (box.width < 2f || box.height < 2f || t.textInfo == null || t.textInfo.characterCount == 0) continue;
+            Bounds b = t.textBounds;
+            float wide = Mathf.Max(box.xMin - b.min.x, b.max.x - box.xMax), tall = Mathf.Max(box.yMin - b.min.y, b.max.y - box.yMax);
+            if ((wide > 4f || tall > 4f || t.isTextTruncated) && checkedTexts.Add("box" + t.name + t.text))
+            {
+                spillCount++;
+                Write($"       [넘침] {t.name}: {(t.isTextTruncated ? "글이 잘림" : $"옆 {Mathf.Max(0f, wide):0}, 위아래 {Mathf.Max(0f, tall):0}")}  \"{text}\"");
+            }
+        }
+    }
+
+    static bool HasHangul(string s) { foreach (char c in s) if (c >= '가' && c <= '힣') return true; return false; }
 
     // 칸 안의 점을 평균 내어 줄임 (늘릴 때는 가장 가까운 점)
     static Color32[] Shrink(Color32[] src, int sw, int sh, int w, int h)
@@ -849,7 +878,7 @@ public class AutoTour : MonoBehaviour
     void Summary()
     {
         int minutes = Mathf.RoundToInt((Time.realtimeSinceStartup - startedAt) / 60f);
-        var sb = new StringBuilder($"\n== 끝  사진 {shotCount}장, 큰 그림 {sheetCount}장, 안 된 일 {failCount}, 오류 {errorCount}  ({minutes}분)");
+        var sb = new StringBuilder($"\n== 끝  사진 {shotCount}장, 큰 그림 {sheetCount}장, 안 된 일 {failCount}, 오류 {errorCount}, 넘침 {spillCount}  ({minutes}분)");
         foreach (KeyValuePair<string, int> l in logged) if (l.Value > 1) sb.Append($"\n  {l.Value}번 되풀이: {l.Key}");
         Write(sb.ToString());
     }

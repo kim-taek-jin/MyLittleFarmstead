@@ -437,7 +437,7 @@ public static class VillagerDB
                     hint = L("Catch a fish in the stream with Mina's rod", "미나의 낚싯대로 개울에서 한 마리 낚기"),
                     scene = new[]
                     {
-                        L("Woah! You really caught one! Next time I'll catch a bigger one.", "우와! 진짜 잡았다! 다음엔 내가 더 큰 거 잡을 거야."),
+                        L("Whoa! You really caught one! Next time I'll catch a bigger one.", "우와! 진짜 잡았다! 다음엔 내가 더 큰 거 잡을 거야."),
                         L("Here, I found these seeds in Grandpa's shed. Plant them in spring!", "자, 할아버지 창고에서 찾은 씨앗. 봄에 심어!"),
                     },
                     rewardItems = Items("Strawberry Seed", 3), heart = 2f,

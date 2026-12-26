@@ -45,7 +45,7 @@ public static class DemoRecap
     // 정식판에서 이어지는 것
     public static List<string> FullGame() => new List<string>
     {
-        Loc.T("Spring: flower pancakes on Samjinnal, the back hill wakes up", "봄: 삼짇날 진달래 화전, 깨어나는 뒷산"),
+        Loc.T("Spring: flower pancakes on Samjitnal, the back hill wakes up", "봄: 삼짇날 진달래 화전, 깨어나는 뒷산"),
         Loc.T("Summer: washing your hair in iris water on Dano, the reservoir", "여름: 단오 창포물에 머리 감기, 저수지"),
         Loc.T("Autumn: the Chuseok full moon, Sunset Hill, kimchi-making with the whole village", "가을: 추석 보름달, 노을 언덕, 온 마을 김장"),
         Loc.T("Every neighbor's spring, summer and autumn stories", "이웃마다 봄·여름·가을 이야기"),

@@ -823,7 +823,7 @@ public class DataManager : MonoBehaviour
         if (delta >= 6f && !raining && !snowing) weatherLine = Loc.T("A clear morning. Yesterday was a good day.", "맑은 아침이에요. 어제는 좋은 하루였어요.");
         else if (delta < 0f && (raining || snowing)) weatherLine += Loc.T(" The sky feels as heavy as you do.", " 하늘도 내 마음만큼 무거워요.");
         string header = "<size=42>" + Loc.T($"{SeasonSystem.Name(after)}, Day {day}", $"{SeasonSystem.Name(after)}, {day}일째") + $"</size>\n{weatherLine}";
-        if (matured > 0) header += "\n" + Loc.T($"{matured} crop(s) are ready to harvest!", $"거둘 작물이 {matured}개 있어요!");
+        if (matured > 0) header += "\n" + Loc.T($"Ready to harvest: {matured} crop(s)!", $"거둘 작물이 {matured}개 있어요!");
 
         if (after > before)
         {
@@ -921,7 +921,7 @@ public class DataManager : MonoBehaviour
         int ripe = farm.RipeNow();
         if (ripe > 0) tips.Add(Loc.T($"{ripe} crop(s) ripe in the field", $"밭에 다 익은 작물 {ripe}개"));
         int tomorrow = farm.RipeningTomorrow(season);
-        if (tomorrow > 0) tips.Add(Loc.T($"{tomorrow} crop(s) ripen tomorrow if you water them today", $"오늘 물을 주면 내일 익을 작물 {tomorrow}개"));
+        if (tomorrow > 0) tips.Add(Loc.T($"{tomorrow} crop(s) will ripen tomorrow if you water them today", $"오늘 물을 주면 내일 익을 작물 {tomorrow}개"));
         int daysLeft = SeasonPacing.TargetDays[(int)season] - SeasonPacing.DaysIn(story, today);
         if (season != Season.Winter && season != Season.Autumn && !demoMode && daysLeft > 0 && daysLeft <= 2)   // 겨울은 이장님 방송이 대보름을 알려 줌
             tips.Add(Loc.T($"{SeasonSystem.Name(season + 1)} feels close", $"{SeasonSystem.Name(season + 1)}이 가까이 와 있어요"));

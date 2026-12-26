@@ -28,6 +28,15 @@ def check(final):
     version = re.search(r'Version = "([^"]*)"', demo)[1]
     if get('bundleVersion') != version: bad.append(f"버전이 다름: 빌드 {get('bundleVersion')}, 화면 {version}")
 
+    # Shader.Find로만 찾는 셰이더는 '항상 넣기' 목록에 없으면 빌드에서 빠짐 (에디터에서는 멀쩡함)
+    always = read('ProjectSettings/GraphicsSettings.asset').split('m_AlwaysIncludedShaders:')[1].split('m_PreloadedShaders')[0]
+    known = {'Universal Render Pipeline/2D/Sprite-Unlit-Default': '13c02b14c4d048fa9653293d54f6e0e1'}
+    for p in glob.glob(os.path.join(ROOT, 'Assets', 'Script', '**', '*.cs'), recursive=True):
+        for s in re.findall(r'Shader\.Find\("([^"]+)"\)', open(p, encoding='utf-8').read()):
+            if known.get(s, '?') not in always: bad.append(f'빌드에서 빠질 셰이더: {s} ({os.path.basename(p)})')
+    for p in glob.glob(os.path.join(ROOT, 'Assets', 'Scenes', '*.unity')):
+        if re.search(r'(?m)^  demoMode: 1', open(p, encoding='utf-8').read()): bad.append('정식판도 체험판이 됨 (Demo Mode가 켜져 있음): ' + os.path.basename(p))
+
     art = os.path.join(ROOT, 'Assets', 'Resources', 'PixelArt') + os.sep
     for p in glob.glob(os.path.join(ROOT, 'Assets', '**', '*'), recursive=True):
         base, ext = os.path.splitext(os.path.basename(p)); rel = os.path.relpath(p, ROOT)

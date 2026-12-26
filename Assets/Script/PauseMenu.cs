@@ -231,7 +231,7 @@ public class PauseMenu : MonoBehaviour
         status = Label("Status", frame, 24f, TextAlignmentOptions.Center, Gold);
         Place(status.rectTransform, 0f, y - 4f, W, 32f);
         TextMeshProUGUI hint = Label("Hint", frame, 20f, TextAlignmentOptions.Center, new Color(Text.r, Text.g, Text.b, 0.6f));
-        if (fromTitle) Bind(hint, () => Loc.T("ESC: back to title", "ESC: 타이틀로 돌아가기")); else Bind(hint, () => Loc.T("ESC: back to game", "ESC: 게임으로 돌아가기"));
+        if (fromTitle) Bind(hint, () => Loc.T("Esc: back to title", "ESC: 타이틀로 돌아가기")); else Bind(hint, () => Loc.T("Esc: back to game", "ESC: 게임으로 돌아가기"));
         Place(hint.rectTransform, 0f, y - 40f, W, 28f);
         frame.sizeDelta = new Vector2(W, 86f - y);
     }

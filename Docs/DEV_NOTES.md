@@ -1564,3 +1564,11 @@ Unity 없이 게임을 볼 수 있게, 같은 픽셀 아트와 규칙을 자바�
 - 글과 순서표: `Docs/store/STORE_PAGE.md` (소개 글 한/영, 고를 스크린샷, 예고편 순서, AI 사용 공개 문구, 페이지 설정)
 - 상점 그림: `python3 Tools/pixelart/store.py` → `Docs/store/art`. 게임 그림을 그대로 읽어 배치하므로, 집이나 이웃 그림이 바뀌면 다시 돌리기
 - 스크린샷: 메뉴 **내 작은 농장 > 상점 사진 찍기 > 한국어 / 영어** (`AutoTour.StoreShots`). Game 창이 1920x1080이 아니면 알려 주고 멈춤. 언어 설정은 끝나면 원래대로
+
+## F-5d: 빌드와 친구 테스트
+
+- **빌드 메뉴** (`Assets/Editor/BuildMenu.cs`): 내 작은 농장 > 빌드. 점검용 맥, 맥·윈도우 체험판, 맥·윈도우 정식판 → `Builds/`에 폴더와 zip. 체험판은 `DEMO_BUILD`를 그 빌드에만 붙임. 순서는 `Docs/RELEASE_STEPS.md`
+- **빌드에서만 깨지는 것**: `Shader.Find`로만 찾는 셰이더는 빌드에서 빠질 수 있음 → `Sprite-Unlit-Default`(밤 불빛, 별, 반딧불이)를 GraphicsSettings의 Always Included Shaders에 넣음. 새 셰이더를 이름으로 찾으면 `release.py`가 알려 줌 (목록 `known`에 guid를 더하기)
+- **영어 점검**: 자동 점검을 언어별로 (`AutoTour.LanguageFlag`). 영어 화면에 남은 한글은 `[안 됨]`, 칸을 벗어난 글은 `[넘침]`. `Tools/check/texts.py`는 코드의 두 언어 글을 짝지어 빠진 영어, 다른 키 표시, 다른 색 태그를 잡음. `--dump 파일`로 영어 글만 뽑아 원어민에게 보여 줄 수 있음
+- **영어 복수**: `Loc.T`의 영어에 `{n} day(s)`라고 쓰면 화면에는 "1 day", "3 days"
+- **친구 테스트**: `Docs/playtest` (한국어·영어 질문지, zip에 같이 들어가는 `READ_ME_FIRST.txt`)
