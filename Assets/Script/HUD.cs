@@ -79,6 +79,14 @@ public class HUD : MonoBehaviour
         Ensure().AddToast(message, duration);
     }
 
+    // 떠 있는 알림을 모두 지움 (상점 사진용)
+    public static void ClearToasts()
+    {
+        if (instance == null) return;
+        foreach (ToastEntry t in instance.toasts) Destroy(t.rect.gameObject);
+        instance.toasts.Clear();
+    }
+
     public static void Announce(string message, float duration = 5f)
     {
         Ensure().ShowAnnouncement(message, duration);

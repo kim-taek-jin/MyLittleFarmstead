@@ -116,7 +116,6 @@ public class AutoTour : MonoBehaviour
         yield return Begin();
         yield return Look("회색 농장", "Farm", new Vector2(2f, -3.2f), 10);
         yield return Look("회색 마을", "Market", new Vector2(0.8f, -4.6f), 11);
-        yield return Haggling();
         yield return ToDay(Rites.BoreumEarliest);
         S.rites.boreumDay = D.Today;
         S.rites.daljipWood = 0;
@@ -128,7 +127,7 @@ public class AutoTour : MonoBehaviour
     IEnumerator StoreSpring()
     {
         yield return ToSeason(Season.Spring);
-        yield return Clear();
+        yield return Bloom();
         yield return Look("봄 마을", "Market", new Vector2(10f, -4.6f), 11);
         yield return ToDay(Spring.MonaegiDay);
         yield return Act("모내기", "Farm", SpringScenes.PlantAt, 9, () => S.spring.monaegiDone, Spring.PlantSteps + 1, after: true);
@@ -137,7 +136,9 @@ public class AutoTour : MonoBehaviour
     IEnumerator StoreSummer()
     {
         yield return ToSeason(Season.Summer);
-        yield return Clear();
+        S.lake.clarity = Mathf.Max(S.lake.clarity, LakeState.Thresholds[LakeState.Thresholds.Length - 1]);
+        yield return Bloom();
+        D.raining = false;                                          // 첫날이 비면 저수지가 흐리게 찍힘
         yield return Look("저수지", "Farm", new Vector2(267.5f, -1.1f), 15);
         yield return ToDay(Summer.PetalsFrom);
         yield return Act("봉숭아 꽃잎", "Farm", SummerScenes.BalsamAt + new Vector2(0f, 0.6f), 10, () => S.summer.petals, 2);
@@ -150,16 +151,40 @@ public class AutoTour : MonoBehaviour
     IEnumerator StoreAutumn()
     {
         yield return ToSeason(Season.Autumn);
-        yield return Clear();
+        S.hill.Ensure();
+        for (int i = 0; i < HillState.Trees; i++) { S.hill.tree[i] = 2; S.hill.fruitDay[i] = 0; }
+        S.hill.Hang(HillState.RackSize, D.Today);
+        yield return Bloom();
+        D.raining = false;
         yield return Look("가을 농장", "Farm", new Vector2(2f, -3.2f), 10);
         yield return Look("가을 논밭", "Farm", new Vector2(17f, -7f), 10);
         yield return Look("노을 언덕", "Farm", new Vector2(325f, 3f), 17);
+        yield return Haggling();
         yield return ToDay(Autumn.ChuseokDay);
         yield return Act("추석 달맞이", "Market", SummerScenes.TreeAt + new Vector2(0f, -0.7f), 18, () => S.autumn.moonDone, 2, slow: true);
         yield return ToDay(Autumn.SaltDay);
         yield return Act("배추 절이기", "Farm", AutumnScenes.GimjangAt + new Vector2(0f, -0.9f), 11, () => S.autumn.saltDone, Autumn.SaltSteps + 1);
         yield return ToDay(Autumn.GimjangDay);
         yield return Act("김장", "Farm", AutumnScenes.GimjangAt + new Vector2(0f, -0.9f), 11, () => S.autumn.gimjangDone && !string.IsNullOrEmpty(S.autumn.letter), Autumn.GimjangSteps + 1);
+    }
+
+    // 상점 사진: 이 계절을 다 보낸 만큼 마음이 차고, 만난 이웃은 이 계절 이야기까지 마친 모습 (놀이로도 닿을 수 있는 만큼만)
+    IEnumerator Bloom()
+    {
+        foreach (VillagerDef v in VillagerDB.All)
+        {
+            if (v.arrives > D.CurrentSeason) continue;
+            VillagerProgress p = S.Get(v.id);
+            p.met = true;
+            int done = 0;
+            foreach (ChapterDef c in v.chapters) if (c.season <= D.CurrentSeason) done++;
+            p.wishIndex = Mathf.Max(p.wishIndex, done);
+        }
+        D.heart = Mathf.Max(D.heart, SeasonPacing.Top(D.CurrentSeason));
+        yield return Load("Farm", new Vector2(2f, -3.2f));          // 저수지와 언덕은 농장이 열릴 때 색을 정함
+        WorldColor.SetHeart(D.VisibleColor01, true);
+        Refill();
+        yield return Clear();
     }
 
     IEnumerator StoreParty()
@@ -742,6 +767,7 @@ public class AutoTour : MonoBehaviour
     IEnumerator Shot(string name)
     {
         label = name;
+        if (Store) HUD.ClearToasts();                               // 진행 안내 글이 그림을 가리지 않게
         yield return null;                                          // 이름표가 그려지게
         yield return new WaitForEndOfFrame();
         shotCount++;
