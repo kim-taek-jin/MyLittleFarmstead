@@ -203,8 +203,7 @@ public class DataManager : MonoBehaviour
         if (TitleScreen.Blocking) return;      // 타이틀 화면, 오프닝 중에는 단축키를 받지 않음
         if (KeyInput.Down(KeyCode.F5) && !IsGameOver)
         {
-            SaveGame();
-            HUD.Toast(Loc.T("Game saved.", "저장했어요."));
+            if (SaveGame()) HUD.Toast(Loc.T("Game saved.", "저장했어요."));
         }
         bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
         bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
@@ -963,10 +962,14 @@ public class DataManager : MonoBehaviour
         PlayerAction player = PlayerAction.instance;
         if (player != null) player.enabled = true;
 
-        if (!(SaveSystem.HasSave() && LoadGame()))
+        if (!LoadGame())
         {
             NewGameState();
         }
+        if (SaveSystem.Health == SaveHealth.Backup)
+            HUD.Toast(Loc.T("Your last save was damaged, so this is the one before it.", "마지막 저장이 망가져서, 그 바로 전 저장으로 열었어요."), 6f);
+        else if (SaveSystem.Health == SaveHealth.Broken)
+            HUD.Toast(Loc.T("Your save couldn't be read, so you start over.", "저장 파일을 읽지 못해서 처음부터 다시 해요."), 6f);
         SceneManager.LoadScene("Farm");
     }
 
@@ -1019,7 +1022,8 @@ public class DataManager : MonoBehaviour
         InventoryChanged();
     }
 
-    public void SaveGame()
+    // 저장했으면 true. 못 했으면 까닭을 화면에 알림 (F-5b)
+    public bool SaveGame()
     {
         SaveData data = new SaveData
         {
@@ -1049,7 +1053,9 @@ public class DataManager : MonoBehaviour
             data.hour = timeManager.hour;
             data.minute = timeManager.minute;
         }
-        SaveSystem.Save(data);
+        if (SaveSystem.Save(data)) return true;
+        HUD.Toast(Loc.T("Couldn't save. Check your free disk space.", "저장하지 못했어요. 디스크에 빈자리가 있는지 봐 주세요."), 6f);
+        return false;
     }
 
     public bool LoadGame()

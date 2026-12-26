@@ -89,6 +89,8 @@ static class Program
         Section("장날", Market);
         Section("흥정", Haggling);
         Section("저장 옮기기", SaveMoving);
+        Section("망가진 저장", BrokenSaves);
+        Section("창 크기", WindowSizes);
         Section("봄", SpringTests);
         Section("여름", SummerTests);
         Section("여름 이웃", SummerFolk);
@@ -225,6 +227,46 @@ static class Program
             Check(!SaveMove.Adopt(old, old) && S(old) == "A", "이름이 그대로면 아무 일 없음");
         }
         finally { Directory.Delete(root, true); }
+    }
+
+    static void BrokenSaves()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "mlf_" + Guid.NewGuid().ToString("N")), save = Path.Combine(dir, "save.json"), bak = save + ".bak";
+        Directory.CreateDirectory(dir);
+        var now = new DateTime(2027, 1, 15, 9, 30, 0);
+        string Parse(string t) => t.StartsWith("{") && t.EndsWith("}") ? t : throw new ArgumentException("잘림");
+        SaveHealth Load(out string d) => SaveFiles.Load(save, Parse, now, out d);
+        string[] Kept() => Directory.GetFiles(dir, "*.broken-*").Select(File.ReadAllText).OrderBy(t => t).ToArray();
+        try
+        {
+            Check(Load(out string d) == SaveHealth.None && d == null, "저장이 없음");
+            SaveFiles.Write(save, "{1}", false, now); SaveFiles.Write(save, "{2}", false, now);
+            Check(Load(out d) == SaveHealth.Good && d == "{2}" && File.ReadAllText(bak) == "{1}" && !File.Exists(save + ".tmp"), "멀쩡한 저장과 하나 전 저장");
+            File.WriteAllText(save, "{2");
+            Check(Load(out d) == SaveHealth.Backup && d == "{1}" && Kept().SequenceEqual(new[] { "{2" }) && SaveFiles.Exists(save), "잘린 저장은 치워 두고 하나 전으로");
+            SaveFiles.Write(save, "{3}", false, now);
+            Check(File.ReadAllText(bak) == "{1}" && Load(out d) == SaveHealth.Good && d == "{3}", "그 뒤의 저장이 멀쩡한 백업을 덮어쓰지 않음");
+            File.WriteAllText(save, "\0\0\0"); File.WriteAllText(bak, "");
+            Check(Load(out d) == SaveHealth.Broken && d == null && !SaveFiles.Exists(save) && Kept().Length == 3, "둘 다 망가지면 둘 다 남기고 저장 없음으로");
+            Check(File.Exists(save + ".broken-20270115-0930") && File.Exists(save + ".broken-20270115-0930-2"), "같은 때에 또 망가져도 앞의 것을 지우지 않음");
+            File.WriteAllText(save, "X");
+            SaveFiles.Write(save, "{4}", true, now);
+            Check(Load(out d) == SaveHealth.Good && d == "{4}" && !File.Exists(bak) && Kept().Contains("X"), "못 치웠던 파일은 저장하기 전에 치움");
+            string gone = Path.Combine(dir, "없는 폴더", "save.json"); bool threw = false;
+            try { SaveFiles.Write(gone, "{}", false, now); } catch (IOException) { threw = true; }
+            Check(threw, "쓰지 못하면 조용히 넘어가지 않음");
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    static void WindowSizes()
+    {
+        Check(WindowSize.Fits(1920, 1080).SequenceEqual(new[] { (1280, 720), (1600, 900) }), "모니터보다 작은 창만");
+        Check(WindowSize.Fits(3840, 2160).Count == 4 && WindowSize.Fits(1366, 768).Count == 1, "큰 모니터와 작은 노트북");
+        Check(WindowSize.Fits(1280, 720).SequenceEqual(new[] { (960, 540) }), "아주 작은 화면에도 하나는");
+        var l = WindowSize.Fits(2560, 1440);
+        Check(l.Count == 3 && WindowSize.Nearest(l, 1650) == 2 && WindowSize.Nearest(l, 5000) == 3, "끌어서 바꾼 창은 가까운 것으로");
+        Check(WindowSize.Step(0, -1, 3) == 3 && WindowSize.Step(3, 1, 3) == 0 && WindowSize.Step(1, 1, 3) == 2, "끝에서 돌아옴");
     }
 
     static void Haggling()

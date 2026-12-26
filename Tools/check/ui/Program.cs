@@ -24,7 +24,7 @@ static class Program
         Loc.Set(args[0] == "ko" ? Lang.Ko : Lang.En);
         folder = args.Length > 1 ? args[1] : null;
         if (folder != null) Directory.CreateDirectory(folder);
-        Cursor(); Crafting(); Chest(); Market(); Haggle(); Collapse();
+        Cursor(); Crafting(); Chest(); Market(); Haggle(); Collapse(); Settings(); Broken();
         Console.WriteLine(failed == 0 ? $"창 통과 ({args[0]}, {passed})" : $"창 실패 {failed} / {passed + failed} ({args[0]})");
         return failed == 0 ? 0 : 1;
     }
@@ -187,7 +187,7 @@ static class Program
         GameObject panel = GameObject.All.Last(g => g.name == "Shade");
         Check(HaggleGame.Showing && MenuWindow.Busy, "흥정하는 동안 다른 창은 안 열림");
         Dump(panel, $"haggle_{name}_0", back.sprite.name);
-        PauseMenu.Open = true; Press(h, KeyCode.Alpha4); PauseMenu.Open = false;
+        var pause = new GameObject("PauseMenu", typeof(RectTransform)).AddComponent<PauseMenu>(); pause.Show(); Press(h, KeyCode.Alpha4); pause.Close(); Call(pause, "OnDestroy"); Object.Destroy(pause.gameObject);
         Check(!D.market.haggledToday, "멈춤 메뉴에서 누른 키는 흥정이 아님");
         if (name == "tired") { Press(h, KeyCode.Alpha2); Check(Shows(panel, Loc.T("No food", "음식이 없어요")), "드릴 음식이 없으면 못 고름"); }
         for (int i = 0; i < keys.Length; i++) { Press(h, keys[i]); Dump(panel, $"haggle_{name}_{i + 1}", back.sprite.name); }
@@ -223,6 +223,74 @@ static class Program
         Time.unscaledTime = 13f;
         Click(Under(panel).First(g => g.name == "Rise").GetComponent<MenuHit>());
         Check(rises == 2, "눌러서 일어남");
+    }
+
+    // ---------------------------------------------------------------- 설정, 조작법, 글꼴 사용권
+    static GameObject Shade() => GameObject.All.Last(g => g.name == "Shade");
+    static void Tap(GameObject panel, string text) => Texts(panel).First(t => t.text == text).transform.parent.GetComponent<Button>().onClick.Invoke();
+    static void Esc(PauseMenu p)          // 한 프레임: 창의 Update가 먼저, 멈춤 메뉴의 LateUpdate가 나중
+    {
+        Time.frameCount++; KeyInput.pressed = KeyCode.Escape;
+        foreach (HelpScreen h in Object.FindObjectsByType<HelpScreen>(FindObjectsInactive.Include, FindObjectsSortMode.None)) Call(h, "Update");
+        Call(p, "LateUpdate"); KeyInput.pressed = KeyCode.None; Time.frameCount++;
+    }
+
+    static void Settings()
+    {
+        Fresh();
+        var p = new GameObject("PauseMenu", typeof(RectTransform)).AddComponent<PauseMenu>();
+        GameObject panel = GameObject.All.Last(g => g.name == "Panel");
+        p.Show();
+        Dump(panel, "pause");
+        Check(PauseMenu.Open && Shows(panel, Loc.T("Save & Quit", "저장하고 끝내기")) && Shows(panel, Loc.T("Full", "전체 화면")), "멈춤 메뉴");
+        Tap(panel, ">"); Check(Screen.width == 1280 && !Screen.fullScreen && Shows(panel, "1280 x 720"), "창 크기 1280");
+        Tap(panel, ">"); Check(Screen.width == 1600 && Shows(panel, "1600 x 900"), "창 크기 1600");
+        Tap(panel, ">"); Check(Screen.fullScreen && Screen.width == 1920, "다시 전체 화면");
+        Tap(panel, "<"); Check(!Screen.fullScreen && Screen.width == 1600, "거꾸로도 돎");
+        p.Close(); p.Show(); Check(Shows(panel, "1600 x 900"), "다시 열어도 지금 크기");
+
+        D.SaveFails = true; Application.Quitted = false;
+        Tap(panel, Loc.T("Save & Quit", "저장하고 끝내기"));
+        Dump(panel, "pause_savefail");
+        Check(!Application.Quitted && Shows(panel, Loc.T("Press again", "한 번 더")), "저장에 실패하면 바로 끝내지 않음");
+        Tap(panel, Loc.T("Save & Quit", "저장하고 끝내기")); Check(Application.Quitted, "한 번 더 누르면 끝냄");
+        p.Close();
+
+        p.Show(true);
+        Dump(panel, "settings_title");
+        Check(!Shows(panel, Loc.T("Save", "저장하기")) && Shows(panel, Loc.T("Settings", "설정")), "타이틀의 설정에는 저장이 없음");
+        Tap(panel, Loc.T("Controls", "조작법"));
+        Dump(Shade(), "controls");
+        Check(HelpScreen.Busy && Shows(Shade(), "F5"), "조작법");
+        Esc(p); Check(!MenuWindow.AnyOpen && PauseMenu.Open, "Esc 한 번에는 조작법만 닫힘");
+        Tap(panel, Loc.T("Font licenses", "글꼴 사용권"));
+        GameObject shade = Shade(); var help = Object.FindFirstObjectByType<HelpScreen>();
+        Dump(shade, "credits_galmuri");
+        Check(Shows(shade, "Lee Minseo"), "갈무리 사용권");
+        for (int i = 0; i < 99; i++) Press(help, KeyCode.DownArrow);
+        Dump(shade, "credits_end");
+        Check(Shows(shade, "FONT SOFTWARE") && !Shows(shade, "Lee Minseo"), "끝까지 내려감");
+        Press(help, KeyCode.RightArrow); Dump(shade, "credits_pixelify"); Check(Shows(shade, "Pixelify Sans Project Authors"), "영어 글꼴 사용권");
+        Press(help, KeyCode.RightArrow); Dump(shade, "credits_liberation"); Check(Shows(shade, "Red Hat"), "예비 글꼴 사용권");
+        Esc(p); Check(PauseMenu.Open && !HelpScreen.Busy, "사용권만 닫힘");
+        Esc(p); Check(!PauseMenu.Open, "다음 Esc에 설정이 닫힘");
+        Call(p, "OnDestroy"); Object.Destroy(p.gameObject);
+    }
+
+    static void Broken()
+    {
+        HelpScreen.SaveNotice(SaveHealth.Good); HelpScreen.SaveNotice(SaveHealth.None);
+        Check(!MenuWindow.AnyOpen, "저장이 멀쩡하면 안내 없음");
+        foreach (SaveHealth h in new[] { SaveHealth.Backup, SaveHealth.Broken })
+        {
+            HelpScreen.SaveNotice(h);
+            Dump(Shade(), "notice_" + h.ToString().ToLowerInvariant());
+            Check(HelpScreen.Busy, "안내가 뜸");
+            var s = Object.FindFirstObjectByType<HelpScreen>();
+            Time.frameCount++; KeyInput.pressed = KeyCode.Space; Call(s, "Update"); KeyInput.pressed = KeyCode.None;
+            Check(!MenuWindow.AnyOpen && HelpScreen.Busy, "닫은 그 프레임에는 타이틀이 같은 키를 듣지 않음");
+            Time.frameCount++; Check(!HelpScreen.Busy, "다음 프레임부터 타이틀로");
+        }
     }
 
     // ---------------------------------------------------------------- 자리 적기 (render.js가 그림으로)

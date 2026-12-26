@@ -38,57 +38,42 @@ public static class SaveSystem
     public static string SavePath => Path.Combine(Application.persistentDataPath, DemoConfig.IsDemo ? "save_demo.json" : "save.json");
 #endif
 
-    public static string BackupPath => SavePath + ".bak";
-    public static bool HasSave() => File.Exists(SavePath) || File.Exists(BackupPath);
+    public static bool HasSave() => SaveFiles.Exists(SavePath);
 
-    public static void Save(SaveData data)
+    // 마지막으로 불러온 결과. 망가져 있었으면 타이틀에서 알려 줌 (HelpScreen.SaveNotice)
+    public static SaveHealth Health { get; private set; }
+
+    // 저장했으면 true
+    public static bool Save(SaveData data)
     {
         try
         {
-            // F-0: 먼저 임시 파일에 쓰고, 예전 저장은 .bak으로 남긴 뒤 바꿔 넣음 (쓰다가 꺼져도 저장이 깨지지 않게)
-            string tmp = SavePath + ".tmp";
-            File.WriteAllText(tmp, JsonUtility.ToJson(data, true));
-            if (File.Exists(SavePath)) File.Copy(SavePath, BackupPath, true);
-            File.Copy(tmp, SavePath, true);
-            File.Delete(tmp);
+            SaveFiles.Write(SavePath, JsonUtility.ToJson(data, true), Health == SaveHealth.Broken, System.DateTime.Now);
+            Health = SaveHealth.Good;
             Debug.Log("[SaveSystem] Saved: " + SavePath);
+            return true;
         }
         catch (System.Exception e)
         {
             Debug.LogError("[SaveSystem] Save failed: " + e.Message);
+            return false;
         }
     }
 
     public static SaveData Load()
     {
-        if (!HasSave()) return null;
-        SaveData d = Read(SavePath);
-        if (d == null && File.Exists(BackupPath))
-        {
-            Debug.LogWarning("[SaveSystem] The save could not be read. Loading the backup from the day before.");
-            d = Read(BackupPath);
-        }
+        Health = SaveFiles.Load(SavePath, JsonUtility.FromJson<SaveData>, System.DateTime.Now, out SaveData d);
+        if (Health == SaveHealth.Backup) Debug.LogWarning("[SaveSystem] The save could not be read. Loaded the one before it.");
+        if (Health == SaveHealth.Broken) Debug.LogWarning("[SaveSystem] Neither the save nor its backup could be read.");
         return d;
     }
 
-    static SaveData Read(string path)
-    {
-        if (!File.Exists(path)) return null;
-        try
-        {
-            string json = File.ReadAllText(path);
-            return string.IsNullOrWhiteSpace(json) ? null : JsonUtility.FromJson<SaveData>(json);
-        }
-        catch (System.Exception e)
-        {
-            Debug.LogError("[SaveSystem] Load failed (" + Path.GetFileName(path) + "): " + e.Message);
-            return null;
-        }
-    }
+    public static void OpenFolder() => Application.OpenURL(new System.Uri(Application.persistentDataPath + "/").AbsoluteUri);
 
     public static void DeleteSave()
     {
         if (File.Exists(SavePath)) File.Delete(SavePath);
-        if (File.Exists(BackupPath)) File.Delete(BackupPath);
+        if (File.Exists(SaveFiles.Backup(SavePath))) File.Delete(SaveFiles.Backup(SavePath));
+        Health = SaveHealth.None;
     }
 }

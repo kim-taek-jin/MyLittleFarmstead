@@ -383,6 +383,11 @@ public class AutoTour : MonoBehaviour
         over.Close();
         yield return Wait(0.2f);
 
+        yield return Setting("설정", null);                           // F-5b
+        yield return Setting("조작법", HelpScreen.Controls);
+        yield return Setting("글꼴 사용권", HelpScreen.Credits);
+        yield return Setting("저장 안내", () => HelpScreen.SaveNotice(SaveHealth.Backup));
+
         yield return Go("Market", InteriorRooms.Anchor("store", "arrive", Vector2.zero), 11);
         Shop shop = Shop.Current;
         yield return Menu("장보기 창", () => Shop.OpenNow(), shop != null ? shop.shopPanel : null, () => shop.ShowTab(false));
@@ -401,6 +406,27 @@ public class AutoTour : MonoBehaviour
         yield return Until(() => SceneManager.GetActiveScene().name == "Market", 10f, "흥정 뒤에 마을로 돌아오지 않음");
         yield return Wait(0.6f);
         yield return Clear();
+    }
+
+    // 멈춤 메뉴 위에 뜨는 화면: Esc 한 번에 위의 것만 닫히는지도 봄
+    IEnumerator Setting(string name, System.Action open)
+    {
+        label = name;
+        if (PauseMenu.Instance == null) { Fail(name + ": 멈춤 메뉴가 없음"); yield break; }
+        PauseMenu.Instance.Show();
+        if (open != null) open();
+        yield return Wait(0.5f);
+        yield return Shot(name);
+        if (open != null)
+        {
+            KeyInput.Press(KeyCode.Escape);
+            yield return Wait(0.3f);
+            if (HelpScreen.Busy) Fail(name + ": Esc로 닫히지 않음");
+            if (!PauseMenu.Open) Fail(name + ": Esc 한 번에 멈춤 메뉴까지 닫힘");
+        }
+        if (PauseMenu.Open) PauseMenu.Instance.Close();
+        yield return Wait(0.2f);
+        Time.timeScale = 1f;
     }
 
     // second = 창 안의 다른 쪽 (팔기)

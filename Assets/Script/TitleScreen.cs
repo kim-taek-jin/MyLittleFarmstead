@@ -98,6 +98,7 @@ public class TitleScreen : MonoBehaviour
         ScreenUI.At(version.rectTransform, new Vector2(1f, 0f), new Vector2(-190f, 40f), new Vector2(340f, 34f));
         version.text = (DemoConfig.IsDemo ? "<color=#ffd84a>DEMO 체험판</color>   " : "") + "v" + DemoConfig.Version;
         ShowMain();
+        HelpScreen.SaveNotice(SaveSystem.Health);      // 저장 파일이 망가져 있었으면 알려 줌
     }
 
     void Relabel()
@@ -115,7 +116,7 @@ public class TitleScreen : MonoBehaviour
         message.text = "";
         var list = new List<(string, System.Action)>();
         DataManager data = DataManager.instance;
-        bool hasSave = SaveSystem.HasSave();
+        bool hasSave = SaveSystem.HasSave() && SaveSystem.Health != SaveHealth.Broken;   // 못 읽은 저장은 이어 할 수 없음
         if (hasSave && data != null)
         {
             int day = data.Today > 0 ? data.Today : 1;
@@ -183,7 +184,7 @@ public class TitleScreen : MonoBehaviour
         if (!built) { Build(); return; }
         if (!Open) return;
         Time.timeScale = 0f;
-        if (PauseMenu.Open) return;                       // 설정 창이 위에 떠 있는 동안
+        if (PauseMenu.Open || HelpScreen.Busy) return;    // 설정 창이나 안내가 위에 떠 있는 동안
         int before = selected;
         if (KeyInput.Down(KeyCode.UpArrow) || KeyInput.Down(KeyCode.W)) selected = (selected + items.Count - 1) % items.Count;
         if (KeyInput.Down(KeyCode.DownArrow) || KeyInput.Down(KeyCode.S)) selected = (selected + 1) % items.Count;
@@ -225,7 +226,7 @@ public class TitleScreen : MonoBehaviour
 
     void OpenSettings()
     {
-        if (PauseMenu.Instance != null) PauseMenu.Instance.Show();
+        if (PauseMenu.Instance != null) PauseMenu.Instance.Show(true);
     }
 
     void Quit()

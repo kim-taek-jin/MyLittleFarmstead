@@ -108,6 +108,18 @@ namespace UnityEngine
     public class Sprite : Object { }
     public static class Time { public static int frameCount = 1; public static float deltaTime, unscaledTime, time, timeScale = 1f; }
     public enum KeyCode { None, Alpha1, Alpha2, Alpha3, Alpha4, Keypad1, Keypad2, Keypad3, Keypad4, A, C, D, E, S, W, Space, Return, KeypadEnter, Escape, LeftShift, RightShift, UpArrow, DownArrow, LeftArrow, RightArrow }
+    [AttributeUsage(AttributeTargets.Class)] public class DefaultExecutionOrderAttribute : Attribute { public DefaultExecutionOrderAttribute(int o) { } }
+    public struct Resolution { public int width, height; }
+    public enum FullScreenMode { FullScreenWindow = 1, Windowed = 3 }
+    public static class Screen
+    {
+        public static bool fullScreen = true; public static int width = 1920, height = 1080;
+        public static Resolution currentResolution => new Resolution { width = 1920, height = 1080 };
+        public static void SetResolution(int w, int h, FullScreenMode m) { width = w; height = h; fullScreen = m == FullScreenMode.FullScreenWindow; }
+    }
+    public class Display { public static readonly Display main = new Display(); public int systemWidth = 1920, systemHeight = 1080; }
+    public class TextAsset : Object { public string text; }
+    public static class Resources { public static string Root = "Assets/Resources"; public static T Load<T>(string p) where T : Object { string f = System.IO.Path.Combine(Root, p + ".txt"); return System.IO.File.Exists(f) ? new TextAsset { text = System.IO.File.ReadAllText(f) } as T : null; } }
     public static class Input { public static readonly HashSet<KeyCode> held = new HashSet<KeyCode>(); public static bool GetKey(KeyCode k) => held.Contains(k); }
 }
 
@@ -122,6 +134,12 @@ namespace UnityEngine.SceneManagement
         public static void LoadScene(string n) { Loaded = n; }
         public static void MoveGameObjectToScene(GameObject g, Scene s) { }
     }
+}
+
+namespace UnityEngine.Events
+{
+    public delegate void UnityAction();
+    public class UnityEvent { UnityAction all; public void AddListener(UnityAction a) { all += a; } public void Invoke() => all?.Invoke(); }
 }
 
 namespace UnityEngine.EventSystems
@@ -140,7 +158,14 @@ namespace UnityEngine.UI
     public class Image : Graphic { public Sprite sprite; public bool preserveAspect; }
     public class GraphicRaycaster : MonoBehaviour { }
     public class CanvasScaler : MonoBehaviour { public enum ScaleMode { ScaleWithScreenSize } public ScaleMode uiScaleMode; public Vector2 referenceResolution; public float matchWidthOrHeight; }
-    public class Button : MonoBehaviour { }
+    public struct ColorBlock { public Color normalColor, highlightedColor, pressedColor, selectedColor; public float colorMultiplier; }
+    public class Selectable : MonoBehaviour { public Graphic targetGraphic; public ColorBlock colors; }
+    public class Button : Selectable { public readonly Events.UnityEvent onClick = new Events.UnityEvent(); }
+    public class Slider : Selectable
+    {
+        public class SliderEvent { public void AddListener(Action<float> a) { } }
+        public RectTransform fillRect, handleRect; public float minValue, maxValue, value; public readonly SliderEvent onValueChanged = new SliderEvent();
+    }
 }
 
 namespace TMPro

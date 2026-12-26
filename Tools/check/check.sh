@@ -40,12 +40,12 @@ both() {   # 한국어와 영어를 같이 돌리고, 결과는 차례로 보여
   wait $a || ok=1; wait $b || ok=1
   cat "$BUILD/ko.log" "$BUILD/en.log"
 }
-echo "== 창 (만들기, 궤짝, 장보기, 흥정, 쓰러짐)"
+echo "== 창 (만들기, 궤짝, 장보기, 흥정, 쓰러짐, 설정, 조작법, 사용권, 저장 안내)"
 out="$(dotnet build "$HERE/ui/Ui.csproj" -nologo -clp:NoSummary -v q 2>&1)" || { echo "$out" | grep -E 'error' | sed "s#$BUILD/src/#Assets/Script/#" | sort -u; echo "창 빌드 실패"; exit 1; }
 rm -rf "$BUILD/windows"
 window_check() {   # 그림은 .build/windows/ko, en
   local bad=0
-  dotnet "$BUILD/bin/Ui/Ui.dll" "$1" "$BUILD/windows/$1" || bad=1
+  cd "$ROOT" && dotnet "$BUILD/bin/Ui/Ui.dll" "$1" "$BUILD/windows/$1" || bad=1
   if command -v node >/dev/null; then node "$HERE/ui/render.js" "$BUILD/windows/$1" "$1" || bad=1; fi
   return $bad
 }

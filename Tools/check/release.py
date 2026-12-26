@@ -35,6 +35,9 @@ def check(final):
             bad.append('출처를 모르는 그림: ' + rel)
         if ext.lower() in ('.ttf', '.otf') and not os.path.exists(os.path.join(os.path.dirname(p), FONTS.get(base + ext, '?'))):
             bad.append('사용권 파일이 없는 글꼴: ' + rel)
+    shown = re.findall(r'\("[^"]+", "([\w-]+)", "[^"]+", "[^"]+"\),', read('Assets/Script/HelpScreen.cs'))      # 게임 안 사용권 화면이 여는 파일
+    for f in ('Galmuri-OFL', 'OFL', 'LiberationSans-OFL'):
+        if f not in shown or not os.path.exists(os.path.join(ROOT, 'Assets/Resources/Fonts', f + '.txt')): bad.append('게임 안에서 볼 수 없는 글꼴 사용권: ' + f)
     if final:
         if get('companyName') == 'MyLittleFarmstead' and 'Maker = ""' in read('Assets/Script/EndingState.cs'): bad.append('제작자 이름을 아직 안 정함 (companyName, Ending.Maker, SaveMove의 OldCompanies)')
         if re.search(r'StoreUrl = "https://itch.io/"', demo): bad.append('가게 주소(DemoConfig.StoreUrl)가 임시 주소')

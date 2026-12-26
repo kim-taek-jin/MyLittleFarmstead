@@ -136,6 +136,8 @@ namespace UnityEngine
         public static SystemLanguage systemLanguage = SystemLanguage.English;
         public static RuntimePlatform platform = RuntimePlatform.OSXPlayer;
         public static string persistentDataPath = "", productName = "";
+        public static bool Quitted;
+        public static void Quit() { Quitted = true; }
     }
 }
 
