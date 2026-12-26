@@ -10,7 +10,7 @@ public class ChoiceMenu : MonoBehaviour
     static ChoiceMenu instance;
     public static bool Open => instance != null && instance.root != null && instance.root.gameObject.activeSelf;
 
-    RectTransform root;
+    RectTransform root, box;
     TextMeshProUGUI title;
     readonly List<TextMeshProUGUI> labels = new List<TextMeshProUGUI>();
     readonly List<RectTransform> rows = new List<RectTransform>();
@@ -39,7 +39,7 @@ public class ChoiceMenu : MonoBehaviour
         canvas.SetParent(transform, false);
         root = ScreenUI.Rect("Dim", canvas, new Color(0f, 0f, 0f, 0.45f), true);
         ScreenUI.Stretch(root);
-        RectTransform box = ScreenUI.Box("Box", root, ScreenUI.Border, ScreenUI.Fill);
+        box = ScreenUI.Box("Box", root, ScreenUI.Border, ScreenUI.Fill);
         ScreenUI.At(box, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 420f));
         title = ScreenUI.Label("Title", box, 30f, TextAlignmentOptions.Center, ScreenUI.Gold);
         ScreenUI.At((RectTransform)title.transform, new Vector2(0.5f, 1f), new Vector2(0f, -52f), new Vector2(700f, 70f));
@@ -52,7 +52,9 @@ public class ChoiceMenu : MonoBehaviour
             Button b = row.gameObject.AddComponent<Button>();
             b.onClick.AddListener(() => Choose(index));
             TextMeshProUGUI label = ScreenUI.Label("Label", row, 26f, TextAlignmentOptions.Left, ScreenUI.Text);
-            ScreenUI.Stretch((RectTransform)label.transform, 18f);
+            RectTransform lr = (RectTransform)label.transform;
+            ScreenUI.Stretch(lr, 0f);
+            lr.offsetMin = new Vector2(18f, 4f); lr.offsetMax = new Vector2(-18f, -4f);
             rows.Add(row);
             labels.Add(label);
         }
@@ -68,6 +70,11 @@ public class ChoiceMenu : MonoBehaviour
             rows[i].gameObject.SetActive(i < count);
             if (i < count) labels[i].text = $"<color=#ffd84a>[{i + 1}]</color>  {options[i]}";
         }
+        // 물음이 세 줄이 되면 창이 커지고, 고를 것이 셋이면 아래 빈 자리 없이
+        float titleH = Mathf.Max(70f, Mathf.Ceil(title.GetPreferredValues(question, 700f, 0f).y) + 4f), first = 17f + titleH + 12f;
+        ScreenUI.At((RectTransform)title.transform, new Vector2(0.5f, 1f), new Vector2(0f, -17f - titleH * 0.5f), new Vector2(700f, titleH));
+        for (int i = 0; i < count; i++) rows[i].anchoredPosition = new Vector2(0f, -first - 29f - i * 68f);
+        box.sizeDelta = new Vector2(760f, first + count * 68f + 14f);
         onPick = pick;
         openedFrame = Time.frameCount;
         root.gameObject.SetActive(true);

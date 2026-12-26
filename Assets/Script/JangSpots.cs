@@ -156,7 +156,7 @@ public class PepperMat : JangSpot
         Sfx.Play("plant");
         HUD.Toast(Loc.T($"You roll out the mat and lay down {n} chilies, none on top of another.", $"멍석을 펴고 고추 {n}개를 겹치지 않게 널었어요."), 3f);
         HowTo("peppermat",
-              "<size=34>Drying chilies</size>\n\nThree sunny days on the mat, and they become gochugaru.\nIf it rains, somebody will put them under the eaves. That day doesn't count,\nand you spread them out again when the sun is back. Nothing is lost.\n\nYour own chili powder can go into this year's <color=#ffd84a>kimjang</color>.",
+              "<size=34>Drying chilies</size>\n\nThree sunny days on the mat, and they become gochugaru.\nIf it rains, somebody will put them under the eaves.\nThat day doesn't count, but nothing is lost.\nSpread them out again when the sun is back.\n\nYour own chili powder can go into this year's <color=#ffd84a>kimjang</color>.",
               "<size=34>고추 말리기</size>\n\n멍석에서 맑은 날로 사흘이면 고춧가루가 돼요.\n비가 오면 누가 처마 밑에 들여놓아 줘요. 그날은 세지 않고,\n볕이 나면 다시 널면 돼요. 버리는 고추는 없어요.\n\n내가 말린 고춧가루는 올해 <color=#ffd84a>김장</color>에 넣을 수 있어요.");
     }
 }

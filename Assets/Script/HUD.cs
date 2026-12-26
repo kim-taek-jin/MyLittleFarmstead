@@ -60,7 +60,7 @@ public class HUD : MonoBehaviour
     public static bool AnnouncementOpen => instance != null && instance.announcePanel != null && instance.announcePanel.activeSelf;
 
     private const int MaxToasts = 4;
-    private const float ToastHeight = 46f;
+    private const float ToastHeight = 46f, ToastWidth = 780f;   // 장날의 왼쪽 위 칸과 겹치지 않는 너비
 
     public static HUD Ensure()
     {
@@ -397,10 +397,12 @@ public class HUD : MonoBehaviour
         }
 
         RectTransform bg = CreatePanel("Toast", root, new Color(0.08f, 0.06f, 0.05f, 0.9f));
-        SetAnchors(bg, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(900f, ToastHeight - 6f));
+        SetAnchors(bg, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(ToastWidth, ToastHeight - 6f));
         TextMeshProUGUI text = CreateText("Text", bg, 24f);
         Stretch(text.rectTransform, 8f);
         text.text = message;
+        float need = Mathf.Ceil(text.GetPreferredValues(message, ToastWidth - 16f, 0f).y) + 16f;   // 두 줄이 되는 글은 칸도 커짐
+        if (need > ToastHeight + 8f) bg.sizeDelta = new Vector2(ToastWidth, need);
 
         ToastEntry entry = new ToastEntry
         {
@@ -463,9 +465,11 @@ public class HUD : MonoBehaviour
             t.group.alpha = Mathf.Clamp01(t.timeLeft / 0.5f);
         }
 
-        for (int i = 0; i < toasts.Count; i++)
+        float top = 64f + (BroadcastBanner.Showing ? 130f : 0f);   // 마을 방송이 떠 있으면 그 아래로
+        foreach (ToastEntry t in toasts)
         {
-            toasts[i].rect.anchoredPosition = new Vector2(0f, -64f - i * ToastHeight - (BroadcastBanner.Showing ? 130f : 0f));   // 마을 방송이 떠 있으면 그 아래로
+            t.rect.anchoredPosition = new Vector2(0f, -top);
+            top += t.rect.sizeDelta.y + 6f;
         }
 
         if (announcePanel != null && announcePanel.activeSelf)

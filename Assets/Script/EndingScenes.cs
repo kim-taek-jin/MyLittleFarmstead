@@ -68,7 +68,7 @@ public static class EndingScenes
             Story.Unlock("ending_seen");
             PixelArtWorld.RefreshSeasonal();                 // 방 전체와 바깥 집이 컬러로
             Data.ChangeHeart(5f, Loc.T("You're home.", "집이에요."));
-            HUD.Announce(Loc.T("<size=46><color=#ffb6d0>The last color was yours</color></size>\n\nThe paper window fills with light. The quilt blushes red. The mother-of-pearl shimmers.\nNobody painted these walls. You lived here for a year, that's all.\n\nThere will be gray days again. But now you know where to sit down.", "<size=46><color=#ffb6d0>마지막 색은 나였어요</color></size>\n\n창호지에 볕이 들고, 이불이 발그레해지고, 자개장이 반짝여요.\n누가 칠해 준 게 아니에요. 여기서 한 해를 살았을 뿐이에요.\n\n다시 흐린 날도 있겠지요. 그래도 이제는, 어디에 앉으면 되는지 알아요."), 20f);
+            HUD.Announce(Loc.T("<size=46><color=#ffb6d0>The last color was yours</color></size>\n\nThe paper window fills with light. The quilt blushes red.\nThe mother-of-pearl shimmers.\n\nNobody painted these walls.\nYou lived here for a year, that's all.\n\nThere will be gray days again.\nBut now you know where to sit down.", "<size=46><color=#ffb6d0>마지막 색은 나였어요</color></size>\n\n창호지에 볕이 들고, 이불이 발그레해지고, 자개장이 반짝여요.\n누가 칠해 준 게 아니에요. 여기서 한 해를 살았을 뿐이에요.\n\n다시 흐린 날도 있겠지요. 그래도 이제는, 어디에 앉으면 되는지 알아요."), 20f);
             Data.SaveGame();
         });
     }
