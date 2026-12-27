@@ -19,7 +19,7 @@
     <Compile Include="../.build/src/Shop.cs" />
     <Compile Include="../.build/src/HaggleGame.cs;../.build/src/HaggleTalk.cs;../.build/src/CollapseScreen.cs;../.build/src/HelpScreen.cs;../.build/src/PauseMenu.cs;../.build/src/WindowSize.cs" />
     <Compile Include="../.build/src/ItemDB.cs;../.build/src/ItemNames.cs;../.build/src/CropDB.cs;../.build/src/CropData.cs;../.build/src/Loc.cs;../.build/src/SpiritDB.cs" />
-    <Compile Include="../.build/src/WaterRules.cs;../.build/src/MarketState.cs;../.build/src/VillagerDB.cs;../.build/src/Neighbors.cs;../.build/src/StoryState.cs" />
+    <Compile Include="../.build/src/WaterRules.cs;../.build/src/MarketState.cs;../.build/src/VillagerDB.cs;../.build/src/Neighbors.cs;../.build/src/StoryState.cs;../.build/src/SmallDays.cs" />
     <Compile Include="../.build/src/SeasonSystem.cs;../.build/src/SeasonPacing.cs;../.build/src/SpringState.cs;../.build/src/SummerState.cs;../.build/src/AutumnState.cs" />
     <Compile Include="../.build/src/RiteState.cs;../.build/src/EndingState.cs;../.build/src/SecondWinter.cs;../.build/src/SecondWinterText.cs;../.build/src/ForestState.cs" />
     <Compile Include="../.build/src/LakeState.cs;../.build/src/HillState.cs;../.build/src/JangState.cs;../.build/src/Forage.cs;../.build/src/VillageRumor.cs;../.build/src/DayDiary.cs" />

@@ -277,11 +277,21 @@ public class AutoTour : MonoBehaviour
         Meet();
         yield return Card("첫 아침 요약");
 
+        yield return ToDay(SmallDays.First);
+        yield return Small("두부 장수", "tofu", "Market", SmallDayScenes.TofuAt + new Vector2(0f, -0.5f), 8);
         yield return ToDay(Rites.DongjiPrepFrom);
         yield return Act("동지 팥죽 준비", "Market", RiteScenes.PotAt + new Vector2(0f, -0.6f), 9, () => S.rites.dongjiPrep >= Rites.PrepSteps && S.rites.dongjiMemory != null, 4);
+        yield return ToDay(SmallDays.SnowDay + 1);
+        yield return Small("쓸어 놓은 길", "lane", "Farm", SmallDayScenes.SweeperAt + new Vector2(-0.9f, 0f), 8);
         yield return ToDay(Rites.DongjiDay);
         yield return Act("동짓날 팥죽 받기", "Market", RiteScenes.PotAt + new Vector2(0f, -0.6f), 9, () => S.rites.dongjiPot, 2);
         yield return Act("대문에 팥 뿌리기", "Farm", RiteScenes.GateAt, 10, () => S.rites.dongjiDelivered.Contains("gate"), 2, after: true);
+
+        yield return ToDay(8);
+        yield return Look("정전 마을", "Market", new Vector2(6f, -4.6f), 20);
+        yield return Small("정전", "dark", "Market", SmallDayScenes.HallSeat, 20);
+        yield return ToDay(10);
+        yield return Small("언 수도", "tap", "Market", SmallDayScenes.TapAt + new Vector2(0f, -0.9f), 8);
 
         // 대보름: 오늘로 정하고 나무는 가방에
         yield return ToDay(Rites.BoreumEarliest);
@@ -290,6 +300,13 @@ public class AutoTour : MonoBehaviour
         D.AddItem("Wood", Rites.DaljipWood);
         yield return Act("달집 쌓기", "Farm", RiteScenes.DaljipAt + new Vector2(0f, -1.3f), 10, () => Rites.Built(S.rites, RiteScenes.Helped), 2);
         yield return Act("대보름 밤", "Farm", RiteScenes.DaljipAt + new Vector2(0f, -1.3f), 19, () => S.rites.boreumDone, 2, slow: true, after: true);
+    }
+
+    // 아무 날도 아닌 날: 오늘이 그 장면의 날인지부터 확인
+    IEnumerator Small(string name, string id, string scene, Vector2 at, int hour)
+    {
+        if (!SmallDays.Today(S, id, D.Today)) { Fail($"{name}: {SeasonDay}일째인데 오늘의 장면이 '{S.small.scene}'"); yield break; }
+        yield return Act(name, scene, at, hour, () => SmallDays.Seen(S, id), 2);
     }
 
     // ---------------------------------------------------------------- 봄

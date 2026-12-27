@@ -117,7 +117,7 @@ public class NightLight : MonoBehaviour
             go.transform.SetParent(root.transform, false);
             go.transform.position = new Vector3(l.at.x, l.at.y, 0f);
             NightGlow g = go.AddComponent<NightGlow>();
-            g.radius = l.r; g.intensity = l.i; g.color = l.c; g.flicker = l.flicker;
+            g.radius = l.r; g.intensity = l.i; g.color = l.c; g.flicker = l.flicker; g.electric = true;
         }
     }
 
@@ -145,6 +145,7 @@ public class NightLight : MonoBehaviour
         DataManager data = DataManager.instance;
         string scene = SceneManager.GetActiveScene().name;
         bool outdoors = Outdoors(scene), indoors = Indoors(scene);
+        bool dark = SmallDayScenes.Dark;                 // 정전: 전깃불은 다 꺼지고, 방 안도 바깥처럼 어두움
         bool hidden = cam == null || !cam.orthographic || time == null || StarHill.Active || TitleScreen.Open || Opening.Open || (!outdoors && !indoors);
 
         float hour = time != null ? time.hour + time.minute / 60f : 12f;
@@ -170,7 +171,7 @@ public class NightLight : MonoBehaviour
         float ox = Mathf.Floor((cp.x - halfW) / step) * step - 4f * step, oy = Mathf.Floor((cp.y - halfH) / step) * step - 4f * step;
 
         bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
-        if (indoors)
+        if (indoors && !dark)
         {
             float ir = IndoorColor.r, ig = IndoorColor.g, ib = IndoorColor.b, ia = IndoorWarm * night;
             if (linear) NightCurve.ForLinear(ref ir, ref ig, ref ib, ref ia);
@@ -187,7 +188,7 @@ public class NightLight : MonoBehaviour
             float tnow = Time.time;
             foreach (NightGlow g in NightGlow.All)
             {
-                if (g == null || !g.Active) continue;
+                if (g == null || !g.Active || (dark && g.electric)) continue;
                 float f = g.flicker > 0f ? 1f + g.flicker * (Mathf.PerlinNoise(tnow * 3.1f, g.seed) - 0.5f) * 2f : 1f;
                 Splat(ox, oy, g.Center, g.radius * f, g.intensity * g.Alpha * night, g.color, g.tint);
             }
@@ -269,6 +270,7 @@ public class NightGlow : MonoBehaviour
     public float flicker;                  // 불꽃 일렁임 (반지름이 이만큼 커졌다 작아졌다)
     public float tint = 1f;                // 따뜻한 색을 얼마나 얹을지
     public Color color = NightLight.WindowColor;
+    public bool electric;                  // 전깃불 (정전이면 꺼짐)
     [System.NonSerialized] public float seed;
 
     public static NightGlow Add(GameObject host, SpriteRenderer watch, string needName, Vector2 offset, float radius, float intensity, Color color, float flicker)

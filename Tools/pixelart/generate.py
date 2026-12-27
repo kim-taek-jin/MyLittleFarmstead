@@ -408,6 +408,12 @@ def main():
     for name, img in SW.photos(OUT).items():
         exported['Photos'].append(export_image('Photos', name, img))
 
+    import smalldays as SD                                         # ordinary days: the tofu cart, the swept lane, one candle
+    for name, canvas in SD.world_sprites().items():
+        exported['World'].append(export('World', name, canvas))
+    for name, img in SD.images().items():
+        export_image('World', name, img)
+
     # folder metas (Resources/, Resources/PixelArt/, groups)
     for p in [os.path.join(ROOT, 'Assets', 'Resources'), OUT] + [os.path.join(OUT, g) for g in exported]:
         write_folder_meta(p)

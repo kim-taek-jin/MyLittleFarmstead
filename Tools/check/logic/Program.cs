@@ -106,6 +106,7 @@ static class Program
         Section("맵 파일", Maps);
         Section("마을 V-1", Village);
         Section("농장의 나무와 돌", FarmGathering);
+        Section("아무 날도 아닌 날", SmallWinter);
         Section("그림·소리 파일", AssetRefs);
 
         Evenings();
@@ -1091,6 +1092,88 @@ static class Program
         Check(SoundRules.CreekVolume(true, SoundRules.CreekDistance(-9.5f), false) > 0.5f && SoundRules.CreekVolume(true, SoundRules.CreekDistance(-2f), false) == 0f
               && SoundRules.CreekVolume(true, 0f, true) < 0.15f && SoundRules.CreekVolume(false, 0f, false) == 0f, "creek: loud at the water, quiet far away, hushed under ice, not indoors");
         Check(File.Exists($"{root}/Resources/Audio/Ambience/amb_creek.ogg"), "creek sound");
+    }
+
+    // ---------------------------------------------------------------- 아무 날도 아닌 날 (겨울 장면 넷)
+    static void SmallWinter()
+    {
+        StoryState New(bool met) { var n = new StoryState(); foreach (VillagerDef v in VillagerDB.All) n.Get(v.id).met = met; return n; }
+
+        // 날마다 다 보는 사람: 네 장면이 정해진 날에 한 번씩
+        StoryState s = New(true);
+        var days = new List<string>();
+        bool snow = false;
+        for (int d = 1; d <= 14; d++)
+        {
+            bool now = SmallDays.ForcedSnow(s, d) ?? false;
+            string id = SmallDays.Morning(s, d, snow, now);
+            snow = now;
+            if (id == null) continue;
+            days.Add(d + ":" + id);
+            Check(!SmallDays.Seen(s, id), "안 본 장면만 옴: " + id);
+            SmallDays.See(s, id);
+        }
+        Check(string.Join(" ", days) == "4:tofu 6:lane 8:dark 10:tap", "겨울 장면 날짜: " + string.Join(" ", days));
+
+        // 날씨가 어떻든: 하루 걸러 하나보다 잦지 않고, 동지와 대보름에는 없고, 눈 온 다음 날 갠 아침에만 길을 쓺
+        for (int seed = 0; seed < 200; seed++)
+        {
+            var rng = new Random(seed);
+            s = New(true);
+            s.rites.boreumDay = 12 + seed % 5;
+            int last = -9;
+            snow = false;
+            for (int d = 1; d <= 20; d++)
+            {
+                bool now = SmallDays.ForcedSnow(s, d) ?? rng.NextDouble() < 0.3;
+                string id = SmallDays.Morning(s, d, snow, now);
+                if (id != null)
+                {
+                    if (d < SmallDays.First || d - last < SmallDays.Gap || d == Rites.DongjiDay || d == s.rites.boreumDay || (id == "lane" && (!snow || now)))
+                        Check(false, $"겨울 장면 규칙 어김: 씨앗 {seed}, {d}일째 {id}");
+                    last = d;
+                    if (rng.Next(2) == 0) SmallDays.See(s, id);
+                }
+                snow = now;
+            }
+            Check(s.small.came.Count == 4, $"네 장면이 다 한 번은 옴 (씨앗 {seed})");
+        }
+        Check(Enumerable.Range(1, 14).All(d => SmallDays.Morning(New(false), d, true, false) == null), "아무도 만나지 않았으면 장면이 없음");
+        s = New(true); s.season = s.highestSeason = 1;
+        Check(SmallDays.Morning(s, 20, true, false) == null && SmallDays.ForcedSnow(s, 5) == null, "봄에는 없음");
+        s = New(true); s.rites.boreumDone = true;
+        Check(SmallDays.Morning(s, 14, true, false) == null, "대보름이 지나면 없음");
+        s.small = null;                                                      // 예전 저장 파일
+        Check(SmallDays.Morning(s, 14, true, false) == null && !SmallDays.Dark(s, 14, 20), "예전 저장 파일도 괜찮음");
+
+        // 이웃은 그 시간에만 자리를 비우고, 다 보고 떠나면 돌아감
+        s = New(true); SmallDays.Set(s, "tap", 10);
+        Check(SmallDays.Away(s, "theo", 10, 8) && !SmallDays.Away(s, "theo", 10, 12) && !SmallDays.Away(s, "theo", 11, 8) && !SmallDays.Away(s, "rosa", 10, 8), "언 수도: 동수 아저씨만, 그날 아침에만");
+        Check(SmallDays.Frozen(s, 10, 8) && !SmallDays.Frozen(s, 10, 12), "수도는 낮이면 저절로 녹음");
+        SmallDays.See(s, "tap");
+        Check(!SmallDays.Frozen(s, 10, 8) && SmallDays.Away(s, "theo", 10, 8), "다 봐도 떠나기 전까지는 그 자리");
+        s.small.left = true;
+        Check(!SmallDays.Away(s, "theo", 10, 8), "떠나면 평소 자리로");
+        s = New(true); SmallDays.Set(s, "dark", 8);
+        Check(!SmallDays.Dark(s, 8, 19) && SmallDays.Dark(s, 8, 20) && !SmallDays.Dark(s, 8, 24) && !SmallDays.Away(s, "rosa", 8, 19) && !SmallDays.Away(s, "mayor", 8, 21), "정전은 여덟 시부터, 그 전에는 마실 그대로");
+        SmallDays.See(s, "dark");
+        Check(!SmallDays.Dark(s, 8, 21), "이야기가 끝나면 불이 들어옴");
+
+        // 글: 만나지 않은 이웃은 말하지 않음. 일기에는 그날 한 줄
+        InLang(SmallDays.DarkNotice, "정전 알림"); InLang(SmallDays.VendorName, "두부 장수");
+        foreach (string id in SmallDays.Winter)
+        {
+            var talk = SmallDays.Talk(id, w => true);
+            Check(talk.Count >= 4 && talk.Count <= 7, $"{id}: 짧은 장면 ({talk.Count}줄)");
+            foreach (var l in talk) InLang(l.Value, id + " 대사");
+            Check(SmallDays.Talk(id, w => false).All(l => l.Key == null || l.Key == "vendor"), id + ": 못 만난 이웃은 말하지 않음");
+            InLang(SmallDays.Hint(id, false), id + " 안내"); if (id != "tap") InLang(SmallDays.After(id), id + " 뒤"); InLang(SmallDays.Diary(id), id + " 일기");
+            string note = SmallDays.Diary(id);
+            Check(DayDiary.Lines(new DayFacts { smallNote = note }, 4).Any(l => l.Contains(note)), id + ": 일기에 남음");
+            Check(!DayDiary.Lines(new DayFacts(), 4).Any(l => l.Contains(note)), id + ": 못 본 날 일기에는 없음");
+        }
+        foreach (string key in new[] { "tofu_man", "tofu_cart", "yard_broom", "kettle_out", "swept_lane", "candle_fire_0", "candle_fire_1" })
+            Check(File.Exists($"{root}/Resources/PixelArt/World/{key}.png") && File.Exists($"{root}/Resources/PixelArt/World/{key}.png.meta"), "그림: " + key);
     }
 
     // ---------------------------------------------------------------- 코드가 부르는 그림·소리 파일이 다 있는지
