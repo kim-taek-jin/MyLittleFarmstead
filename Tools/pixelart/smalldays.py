@@ -163,9 +163,247 @@ def swept_lane():
 
 
 def world_sprites():
-    return {'tofu_man': tofu_man(), 'tofu_cart': tofu_cart(), 'yard_broom': broom(), 'kettle_out': kettle(),
+    return {**spring_sprites(), 'tofu_man': tofu_man(), 'tofu_cart': tofu_cart(), 'yard_broom': broom(), 'kettle_out': kettle(),
             'candle_fire_0': candle(0), 'candle_fire_1': candle(1)}
 
 
 def images():
-    return {'swept_lane': swept_lane()}
+    return {'swept_lane': swept_lane(), 'pop_steam': pop_steam()}
+
+
+# ================================================================ spring
+NAVY = ramp('#1c2436', '#2c3850', '#445472', '#66789a')
+IRON = ramp('#1c1c22', '#303038', '#4c4c56', '#74747e')
+RUBBER = ramp('#5a0c10', '#9a1a1e', '#c8302e', '#f0705e')
+SUDS = (250, 252, 255, 255)
+SUDS_D = (206, 222, 236, 255)
+PEONY = ramp('#5c1022', '#96203a', '#c83c50', '#ec7c84')
+LEAFY = (74, 122, 72, 255)
+MUD = ramp('#4a3420', '#6e5032', '#94724a', '#b89868')
+WING = (34, 40, 66, 255)
+WING_L = (74, 88, 130, 255)
+THROAT = (184, 72, 44, 255)
+BELLY = (244, 240, 230, 255)
+
+
+def pop_man():
+    """a flat cap, a gray moustache, a towel round the neck, a navy vest over a checked shirt, sooty gloves"""
+    pal = dict(V.BASE)
+    pal.update({'c': (122, 104, 82, 255), 'C': (92, 76, 60, 255), 'i': (152, 132, 106, 255),
+                'v': NAVY[2], 'N': NAVY[1], 'u': NAVY[3], 'q': (186, 96, 72, 255), 'Q': (146, 70, 54, 255),
+                't': CLOTH[2], 'T': CLOTH[1], 'm': (176, 176, 180, 255), 'x': IRON[2],
+                'g': (108, 98, 80, 255), 'G': (82, 74, 60, 255)})
+    m = PixelMap(W, H)
+    m.seg(3, 5, 9, 'c'); m.seg(4, 4, 9, 'c'); m.seg(5, 4, 9, 'c'); m.seg(6, 3, 9, 'C')
+    for y in range(7, 14):
+        m.seg(y, 5, 9, 's')
+    m.seg(7, 4, 4, 'm'); m.seg(8, 4, 4, 'm')
+    m.seg(9, 7, 7, 'E')
+    m.seg(10, 5, 5, 'r')
+    m.seg(11, 7, 9, 'm')
+    m.seg(13, 7, 9, 'S')
+    for y in range(14, 23):
+        m.seg(y, 2, 3, 'q' if y % 2 else 'Q')
+        m.seg(y, 4, 9, 'v')
+    for y in range(14, 17):
+        m.seg(y, 6, 9, 't')
+    m.seg(16, 6, 7, 'T'); m.seg(17, 6, 6, 't'); m.seg(18, 6, 6, 't'); m.seg(19, 6, 6, 'T')
+    m.seg(22, 1, 3, 'x')
+    for y in range(23, 27):
+        m.seg(y, 5, 8, 'g')
+    m.seg(27, 4, 8, 'G'); m.seg(28, 4, 8, 'k')
+    m.shade({'s': ('S', 'l'), 'v': ('N', 'u'), 'c': ('C', 'i'), 'g': ('G', 'g')})
+    return V._frame(m, pal)
+
+
+def pop_machine():
+    """the grain cannon: a fat iron pot on a frame over a gas flame, a crank wheel, a gauge, and a long wire cage"""
+    c = Canvas(56, 36)
+    c.shadow(27, 34, 25, 2)
+    for x in (6, 24):
+        c.thick_line(x, 16, x - 2, 33, IRON[1], 1); c.thick_line(x, 16, x + 3, 33, IRON[1], 1)
+    c.rect(9, 28, 21, 29, IRON[2])
+    for x, h in ((10, 3), (13, 5), (16, 4), (19, 3)):                               # blue-orange flame
+        c.line(x, 27, x, 27 - h, (255, 176, 66, 255)); c.set(x, 27, (96, 150, 232, 255)); c.set(x + 1, 27, (96, 150, 232, 255))
+    c.ellipse(15, 14, 11, 8, IRON)                                                   # the pot, lying on its side
+    c.rect(24, 10, 28, 18, IRON[2]); c.line(24, 10, 28, 10, IRON[3]); c.line(26, 10, 26, 18, IRON[0])   # the lid with its bolt
+    c.line(9, 10, 19, 9, IRON[3]); c.set(11, 16, (128, 74, 48, 255)); c.set(12, 17, (128, 74, 48, 255)); c.set(18, 18, (128, 74, 48, 255))
+    c.ellipse(3, 14, 3, 5, [IRON[1]] * 4, flat=True); c.ellipse(3, 14, 1, 3, [CLOTH[1]] * 4, flat=True); c.line(3, 10, 3, 18, IRON[3])   # crank wheel
+    c.ellipse(14, 4, 2.6, 2.6, [CLOTH[3]] * 4, flat=True); c.set(14, 4, (200, 48, 40, 255)); c.set(15, 3, (200, 48, 40, 255)); c.line(14, 7, 14, 8, IRON[2])  # gauge
+    for y in range(9, 27):                                                           # the wire cage that catches it all
+        for x in range(30, 54):
+            top = 9 + (x - 30) // 8
+            if y >= top and (x - y) % 4 == 0 or y >= top and (x + y) % 4 == 0:
+                c.set(x, y, ALU[1])
+    c.line(30, 9, 53, 12, ALU[2]); c.line(30, 26, 53, 26, ALU[0]); c.line(30, 9, 30, 26, ALU[2]); c.line(53, 12, 53, 26, ALU[0])
+    c.line(33, 27, 33, 33, IRON[1]); c.line(50, 27, 50, 33, IRON[1])
+    c.outline()
+    return c
+
+
+def pop_steam():
+    """the white cloud after the bang"""
+    rnd = seeded(7)
+    im = Image.new('RGBA', (112, 72), (0, 0, 0, 0))
+    px = im.load()
+    puffs = [(56 + rnd.uniform(-38, 38), 44 + rnd.uniform(-22, 16), rnd.uniform(9, 17)) for _ in range(16)] + [(56, 44, 22)]
+    for y in range(72):
+        for x in range(112):
+            best, cx, cy, r = max((r - math.hypot(x - cx, (y - cy) * 1.15), cx, cy, r) for cx, cy, r in puffs)
+            if best > 0:
+                low = (y - cy) + (x - cx) * 0.4 - r * 0.5
+                px[x, y] = (206, 212, 226, 240) if low > r * 0.2 else (230, 234, 242, 240) if low > 0 else (252, 252, 255, 245)
+    return im
+
+
+def popped():
+    """what missed the cage"""
+    c = Canvas(40, 10)
+    rnd = seeded(12)
+    for _ in range(26):
+        x, y = rnd.randrange(1, 39), rnd.randrange(1, 9)
+        c.set(x, y, (250, 246, 232, 255)); c.set(x + 1 if x < 38 else x, y, (222, 210, 184, 255))
+    return c
+
+
+def ears(who):
+    """two hands pressed over the ears, arms up. Drawn over a standing person (32 x 32, same centre)."""
+    src, hy, x0, sleeve = who
+    c = Canvas(32, 32)
+    skin, dark = V.BASE['s'], V.BASE['S']
+    for side in (0, 1):
+        fx = (lambda x: x) if side == 0 else (lambda x: 31 - x)
+        for y in range(hy, hy + 4):
+            c.set(fx(x0), y, skin); c.set(fx(x0 + 1), y, skin)
+        c.set(fx(x0), hy + 3, dark)
+        for i in range(5):                                       # forearm down to the elbow, out to the side
+            c.set(fx(x0 - 1 - (1 if i > 1 else 0)), hy + 4 + i, sleeve); c.set(fx(x0 - (1 if i > 1 else 0)), hy + 4 + i, sleeve)
+    c.outline()
+    return c
+
+
+def _quilt(c, x0, y0, x1, y1):
+    """the red peony blanket every house had"""
+    c.rect(x0, y0, x1, y1, PEONY[2])
+    for i, (x, y) in enumerate(((x0 + 8, y0 + 7), (x0 + 24, y0 + 16), (x0 + 40, y0 + 7), (x0 + 8, y0 + 22), (x0 + 40, y0 + 22))):
+        if x + 5 > x1 or y + 4 > y1:
+            continue
+        c.ellipse(x, y, 5, 4, [PEONY[3]] * 4, flat=True); c.ellipse(x, y, 3, 2, [(250, 196, 190, 255)] * 4, flat=True); c.set(x, y, (240, 200, 90, 255))
+        for dx, dy in ((-7, 2), (-6, 3), (7, -2), (6, -3), (6, 3)):
+            if x0 < x + dx < x1 and y0 < y + dy < y1:
+                c.set(x + dx, y + dy, LEAFY); c.set(x + dx, y + dy - 1, LEAFY)
+    c.rect(x0, y1 - 1, x1, y1, PEONY[1])
+
+
+def quilt_line():
+    c = Canvas(68, 50)
+    c.shadow(34, 48, 28, 1.5)
+    for x in (3, 64):
+        c.thick_line(x, 4, x, 47, WOOD[2], 1); c.line(x, 4, x, 47, WOOD[3])
+    c.line(3, 7, 64, 7, CLOTH[1])
+    _quilt(c, 9, 7, 58, 38)
+    for x in (20, 34, 47):                                        # soft folds
+        for y in range(10, 38):
+            if y % 5:
+                c.set(x, y, PEONY[1])
+    c.line(9, 7, 58, 7, PEONY[3])
+    for x in (14, 31, 52):
+        c.rect(x, 5, x + 1, 8, (232, 196, 84, 255))
+    c.outline()
+    for x, y in ((15, 41), (15, 44), (38, 42), (52, 41), (52, 45)):
+        c.set(x, y, P['water'][3])
+    return c
+
+
+def tub_back():
+    c = Canvas(60, 26)
+    c.shadow(30, 23, 28, 2)
+    c.ellipse(30, 11, 28, 8, [RUBBER[3]] * 4, flat=True); c.ellipse(30, 11, 26, 6.6, [RUBBER[1]] * 4, flat=True)
+    c.ellipse(30, 12, 25, 5.5, [P['water'][2]] * 4, flat=True)
+    c.ellipse(24, 12, 12, 3.4, [PEONY[2]] * 4, flat=True); c.ellipse(40, 13, 9, 2.6, [PEONY[1]] * 4, flat=True)
+    c.set(20, 11, PEONY[3]); c.set(21, 11, PEONY[3]); c.set(27, 13, PEONY[3])
+    c.outline()
+    return c
+
+
+def tub_front():
+    c = Canvas(60, 26)
+    for y in range(13, 24):                                       # a round rubber basin, lit from the left
+        hw = 27.5 * math.sqrt(1 - ((y - 13) / 13) ** 2 * 0.62)
+        for x in range(60):
+            u = (x + 0.5 - 30) / hw
+            if abs(u) <= 1:
+                c.set(x, y, RUBBER[3] if -0.72 < u < -0.52 else RUBBER[2] if u < 0.45 else RUBBER[1])
+    for x in range(8, 53):
+        c.set(x, 18, RUBBER[1])
+    rnd = seeded(5)
+    for x in range(3, 57, 3):                                     # suds heaped along the front rim
+        r = rnd.choice((2, 2, 3))
+        c.ellipse(x + 1, 13 - rnd.randrange(2), r, r * 0.8, [SUDS] * 4, flat=True)
+        c.set(x + 1, 14, SUDS_D); c.set(x + 2, 14, SUDS_D)
+    c.outline()
+    return c
+
+
+def nest():
+    c = Canvas(20, 11)
+    c.poly([(2, 1), (17, 1), (14, 8), (5, 8)], MUD, light_axis='y')
+    rnd = seeded(3)
+    for _ in range(16):
+        x, y = rnd.randrange(4, 16), rnd.randrange(2, 8)
+        c.set(x, y, MUD[rnd.choice((0, 3))])
+    c.set(3, 3, STRAW[3]); c.set(16, 4, STRAW[3]); c.set(6, 8, STRAW[2]); c.set(12, 9, STRAW[2])
+    c.outline()
+    return c
+
+
+def nest_board():
+    c = Canvas(24, 5)
+    c.rect(1, 1, 22, 3, WOOD[2]); c.line(1, 1, 22, 1, WOOD[3]); c.line(1, 3, 22, 3, WOOD[1])
+    c.set(4, 2, IRON[3]); c.set(19, 2, IRON[3])
+    c.outline()
+    return c
+
+
+def swallow(f):
+    """side view, facing right: wings up / wings down / perched"""
+    c = Canvas(18, 14)
+    c.line(5, 7, 11, 7, WING); c.line(6, 6, 12, 6, WING); c.line(6, 8, 10, 8, BELLY); c.set(11, 7, BELLY)
+    c.set(12, 7, THROAT); c.set(13, 6, WING); c.set(12, 5, WING); c.set(14, 7, INK)
+    c.line(4, 7, 0, 5, WING); c.line(4, 8, 0, 9, WING)             # forked tail
+    if f == 0:
+        c.line(8, 5, 5, 0, WING); c.line(9, 5, 6, 1, WING); c.line(10, 5, 7, 2, WING_L)
+    elif f == 1:
+        c.line(8, 8, 4, 12, WING); c.line(9, 8, 5, 12, WING); c.line(9, 7, 6, 10, WING_L)
+    else:
+        c.line(4, 7, 9, 6, WING_L); c.line(3, 8, 7, 8, WING); c.set(9, 9, INK); c.set(10, 9, INK)
+    return c
+
+
+def barber_cloth():
+    """a wrapping cloth tied at the neck of somebody sitting down, with gray snippets on it and around the stool"""
+    c = Canvas(32, 17)
+    c.poly([(11, 1), (20, 1), (26, 12), (5, 12)], ramp('#8a6a9a', '#b492c0', '#d6bce0', '#efe0f4'), light_axis='x')
+    for x0, x1 in ((13, 10), (16, 16), (18, 21)):
+        c.line(x0, 4, x1, 11, (180, 146, 192, 255))
+    c.rect(14, 1, 17, 2, (138, 106, 154, 255))
+    c.outline()
+    for x, y in ((9, 9), (12, 5), (20, 7), (18, 10), (2, 14), (6, 15), (24, 14), (28, 15), (15, 15), (21, 15)):
+        c.set(x, y, (120, 120, 128, 255)); c.set(x + 1, y, (168, 168, 176, 255))
+    return c
+
+
+def spring_sprites():
+    out = {'pop_man': pop_man(), 'pop_machine': pop_machine(), 'popped_rice': popped(), 'quilt_line': quilt_line(),
+           'quilt_tub_back': tub_back(), 'quilt_tub_front': tub_front(), 'swallow_nest': nest(), 'nest_board': nest_board(),
+           'barber_cloth': barber_cloth()}
+    for f in range(3):
+        out[f'swallow_{f}'] = swallow(f)
+    who = {'rosa': (None, 9, 7, P['paper'][3]), 'mina': (None, 13, 8, V.SUNNY[2]), 'player': (None, 9, 8, (196, 164, 116, 255))}
+    for name, w in who.items():
+        if name == 'player':
+            out['ears_player'] = ears(w)
+        else:
+            for i, c in enumerate(V.stages(ears(w))):
+                out[f'ears_{name}_{i}'] = c
+    return out

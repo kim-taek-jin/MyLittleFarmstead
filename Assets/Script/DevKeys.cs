@@ -115,14 +115,17 @@ public class DevKeys : MonoBehaviour
         }
         else if (KeyInput.Down(KeyCode.F11))
         {
-            // 아무 날도 아닌 날의 겨울 장면을 차례로 오늘로 (농장이나 마을에서)
-            string id = SmallDays.Winter[smallNext++ % SmallDays.Winter.Length];
+            // 아무 날도 아닌 날의 장면을 차례로 오늘로 (겨울과 봄)
+            if (data.CurrentSeason > Season.Spring) { HUD.Toast("[DEV] Small scenes are in winter and spring for now."); return; }
+            string[] list = data.CurrentSeason == Season.Spring ? SmallDays.Spring4 : SmallDays.Winter;
+            string id = list[smallNext++ % list.Length];
+            data.raining = false;
             SmallDays.Set(data.story, id, data.Today);
             data.story.small.seen.Remove(id);
             foreach (VillagerDef v in VillagerDB.All) if (v.arrives == Season.Winter) data.story.Get(v.id).met = true;
             GameTimeManager t = GameTimeManager.instance;
-            if (t != null) t.SetTime(t.day, id == "dark" ? 20 : 8, 0f);
-            HUD.Toast("[DEV] Small scene: " + (id == "tofu" ? "tofu man, by the mill" : id == "lane" ? "swept lane, follow it east from your gate" : id == "tap" ? "frozen tap, by the village hall" : "power cut, go inside the village hall"), 5f);
+            if (t != null) t.SetTime(t.day, id == "dark" ? 20 : 9, 0f);
+            HUD.Toast("[DEV] Small scene: " + (id == "swallow" ? "swallows, under your own eaves" : id == "pop" ? "grain popper, middle of the village" : id == "quilt" ? "blanket washing, by the laundry stones" : id == "haircut" ? "haircut, left of the village hall" : id == "tofu" ? "tofu man, by the mill" : id == "lane" ? "swept lane, follow it east from your gate" : id == "tap" ? "frozen tap, by the village hall" : "power cut, go inside the village hall"), 5f);
         }
         else if (KeyInput.Down(KeyCode.F9))
         {
@@ -137,7 +140,7 @@ public class DevKeys : MonoBehaviour
             HUD.Toast("[DEV] Daeboreum night: go to the moon house (south-east paddy) and press E. Sleep after the rite for the demo ending.", 6f);
         }
         else if (KeyInput.Down(KeyCode.F8))
-            HUD.Toast("[DEV] F1 next season  F2 +10 Heart  F3 next day  F4 items  F6 teleport  F7 ending ready  F9 Daeboreum night  F10 autumn stories  F11 small winter scenes", 6f);
+            HUD.Toast("[DEV] F1 next season  F2 +10 Heart  F3 next day  F4 items  F6 teleport  F7 ending ready  F9 Daeboreum night  F10 autumn stories  F11 small scenes (winter, spring)", 6f);
     }
 
     static int smallNext;

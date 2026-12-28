@@ -302,6 +302,16 @@ public class AutoTour : MonoBehaviour
         yield return Act("대보름 밤", "Farm", RiteScenes.DaljipAt + new Vector2(0f, -1.3f), 19, () => S.rites.boreumDone, 2, slow: true, after: true);
     }
 
+    // 봄 장면은 맑은 날에만 와서, 점검에서는 그날로 정하고 비를 그침
+    IEnumerator SpringSmall(int day, string name, string id, string scene, Vector2 at)
+    {
+        yield return ToDay(day);
+        SmallDays.Set(S, id, D.Today);
+        S.small.seen.Remove(id);
+        D.raining = false;
+        yield return Small(name, id, scene, at, 9);
+    }
+
     // 아무 날도 아닌 날: 오늘이 그 장면의 날인지부터 확인
     IEnumerator Small(string name, string id, string scene, Vector2 at, int hour)
     {
@@ -326,6 +336,11 @@ public class AutoTour : MonoBehaviour
         yield return ToDay(Spring.SamjitDay);
         D.AddItem("Azalea", Spring.HwajeonAzaleas);
         if (ForestArea.Instance != null) yield return Act("삼짇날 화전", "Farm", ForestArea.Instance.Seat + new Vector2(0f, -0.8f), 11, () => S.spring.samjitDone, 2);
+        yield return SpringSmall(SmallDays.SpringFrom, "제비집", "swallow", "Farm", SmallDayScenes.EavesAt + new Vector2(0f, -0.6f));
+        yield return SpringSmall(SmallDays.SpringFrom + 2, "뻥튀기", "pop", "Market", SmallDayScenes.PopAt + new Vector2(0.3f, -0.7f));
+        yield return SpringSmall(SmallDays.SpringFrom + 4, "이불 빨래", "quilt", "Market", SmallDayScenes.TubAt + new Vector2(0f, 1.2f));
+        yield return Look("널어 둔 이불", "Market", SmallDayScenes.LineAt + new Vector2(-1.6f, 1.2f), 14);
+        yield return SpringSmall(SmallDays.SpringFrom + 6, "마당 이발", "haircut", "Market", SmallDayScenes.ChairAt + new Vector2(0f, -0.6f));
         yield return ToDay(Spring.MonaegiDay);
         yield return Act("모내기", "Farm", SpringScenes.PlantAt, 9, () => S.spring.monaegiDone, Spring.PlantSteps + 1, after: true);
     }

@@ -181,6 +181,11 @@ sfx('lark', lowpass(lark, 7000), 0.25, 0.35)
 
 # ---------------------------------------------------------------- write the effects
 os.makedirs(OUT, exist_ok=True)
+# ordinary days in spring: the grain popper (뻥!) and a barber's scissors (싹둑)
+sfx('ppeong', mix(thud(0.5, 150, 9, 51), burst(0.3, 700, 0.6, 22, seed=52) * 0.9, place(np.zeros(1), highpass(noise(1.3, seed=53), 1800) * env_ad(int(SR * 1.3), 0.02, 3.2) * 0.35, 0.05)), 0.8, 0.25)
+snip = lambda s: mix(highpass(noise(0.05, seed=s), 3500) * env_ad(int(SR * 0.05), 0.002, 60) * 0.6, ring([(3900, 1), (5300, 0.6)], 0.09, 45) * 0.5)
+sfx('snip', mix(snip(54), place(np.zeros(1), snip(55), 0.13), place(np.zeros(1), snip(56) * 1.2, 0.42)), 0.42)
+
 # F-3b: the old school bell, struck twice
 hand_bell = lambda: ring([(622, 1.0), (628, 0.6), (1244, 0.7), (1866, 0.45), (2610, 0.3), (3420, 0.16)], 2.6, 2.1, attack=0.002)
 sfx('school_bell', mix(hand_bell(), place(np.zeros(1), hand_bell() * 0.75, 0.95)), 0.5, 0.18)     # 댕, 댕

@@ -107,6 +107,7 @@ static class Program
         Section("마을 V-1", Village);
         Section("농장의 나무와 돌", FarmGathering);
         Section("아무 날도 아닌 날", SmallWinter);
+        Section("아무 날도 아닌 날 (봄)", SmallSpring);
         Section("그림·소리 파일", AssetRefs);
 
         Evenings();
@@ -1140,7 +1141,7 @@ static class Program
         }
         Check(Enumerable.Range(1, 14).All(d => SmallDays.Morning(New(false), d, true, false) == null), "아무도 만나지 않았으면 장면이 없음");
         s = New(true); s.season = s.highestSeason = 1;
-        Check(SmallDays.Morning(s, 20, true, false) == null && SmallDays.ForcedSnow(s, 5) == null, "봄에는 없음");
+        Check(SmallDays.Morning(s, 40, true, false) == null && SmallDays.ForcedSnow(s, 5) == null, "겨울 장면은 봄에 없음");
         s = New(true); s.rites.boreumDone = true;
         Check(SmallDays.Morning(s, 14, true, false) == null, "대보름이 지나면 없음");
         s.small = null;                                                      // 예전 저장 파일
@@ -1160,20 +1161,79 @@ static class Program
         Check(!SmallDays.Dark(s, 8, 21), "이야기가 끝나면 불이 들어옴");
 
         // 글: 만나지 않은 이웃은 말하지 않음. 일기에는 그날 한 줄
-        InLang(SmallDays.DarkNotice, "정전 알림"); InLang(SmallDays.VendorName, "두부 장수");
-        foreach (string id in SmallDays.Winter)
+        InLang(SmallDays.DarkNotice, "정전 알림"); InLang(SmallDays.VendorName, "두부 장수"); InLang(SmallDays.PopperName, "뻥튀기 아저씨");
+        foreach (string id in SmallDays.Winter.Concat(SmallDays.Spring4))
         {
             var talk = SmallDays.Talk(id, w => true);
-            Check(talk.Count >= 4 && talk.Count <= 7, $"{id}: 짧은 장면 ({talk.Count}줄)");
+            Check(talk.Count >= 4 && talk.Count <= 8, $"{id}: 짧은 장면 ({talk.Count}줄)");
             foreach (var l in talk) InLang(l.Value, id + " 대사");
-            Check(SmallDays.Talk(id, w => false).All(l => l.Key == null || l.Key == "vendor"), id + ": 못 만난 이웃은 말하지 않음");
+            Check(SmallDays.Talk(id, w => false).All(l => l.Key == null || l.Key == "vendor" || l.Key == "popper"), id + ": 못 만난 이웃은 말하지 않음");
             InLang(SmallDays.Hint(id, false), id + " 안내"); if (id != "tap") InLang(SmallDays.After(id), id + " 뒤"); InLang(SmallDays.Diary(id), id + " 일기");
             string note = SmallDays.Diary(id);
             Check(DayDiary.Lines(new DayFacts { smallNote = note }, 4).Any(l => l.Contains(note)), id + ": 일기에 남음");
             Check(!DayDiary.Lines(new DayFacts(), 4).Any(l => l.Contains(note)), id + ": 못 본 날 일기에는 없음");
         }
-        foreach (string key in new[] { "tofu_man", "tofu_cart", "yard_broom", "kettle_out", "swept_lane", "candle_fire_0", "candle_fire_1" })
+        foreach (string key in new[] { "tofu_man", "tofu_cart", "yard_broom", "kettle_out", "swept_lane", "candle_fire_0", "candle_fire_1",
+                                       "pop_man", "pop_machine", "pop_steam", "popped_rice", "ears_player", "ears_rosa_0", "ears_rosa_3", "ears_mina_0", "ears_mina_3",
+                                       "quilt_tub_back", "quilt_tub_front", "quilt_line", "swallow_nest", "nest_board", "swallow_0", "swallow_1", "swallow_2", "barber_cloth" })
             Check(File.Exists($"{root}/Resources/PixelArt/World/{key}.png") && File.Exists($"{root}/Resources/PixelArt/World/{key}.png.meta"), "그림: " + key);
+    }
+
+    static void SmallSpring()
+    {
+        StoryState New(int start)
+        {
+            var n = new StoryState { season = 1, highestSeason = 1, seasonStartDay = start };
+            n.rites.boreumDone = true;
+            foreach (VillagerDef v in VillagerDB.All) n.Get(v.id).met = true;
+            foreach (string id in SmallDays.Winter) n.small.came.Add(id);
+            return n;
+        }
+
+        // 비가 30%일 때: 규칙을 지키는지, 얼마나 보게 되는지
+        int all = 0, total = 0;
+        const int Runs = 1000;
+        for (int seed = 0; seed < Runs; seed++)
+        {
+            var rng = new Random(seed);
+            StoryState s = New(13 + seed % 5);
+            int last = -9, got = 0;
+            for (int sd = 1; sd <= 24; sd++)
+            {
+                int day = s.seasonStartDay + sd - 1;
+                bool wet = rng.NextDouble() < 0.3;
+                string id = SmallDays.Morning(s, day, false, wet);
+                if (id == null) continue;
+                if (wet || sd <= Spring.SamjitDay || sd >= Spring.MonaegiDay || day - last < SmallDays.Gap || Array.IndexOf(SmallDays.Spring4, id) < 0 || (MarketState.IsMarketDay(day)))
+                    Check(false, $"봄 장면 규칙 어김: 씨앗 {seed}, 봄 {sd}일째 {id}");
+                last = day; got++;
+                SmallDays.See(s, id);
+            }
+            total += got;
+            if (got == 4) all++;
+        }
+        Console.WriteLine($"  봄 장면: 평균 {(float)total / Runs:0.0}개, 넷 다 오는 봄 {all * 100 / Runs}%");
+        Check(total >= Runs * 3, "봄마다 평균 세 장면은 옴");
+
+        // 제비집은 여름까지, 받침은 본 뒤나 다음 날부터
+        StoryState t = New(13);
+        Check(!SmallDays.Nest(t), "오기 전에는 둥지 없음");
+        SmallDays.Set(t, "swallow", 21);
+        Check(SmallDays.Nest(t) && !SmallDays.Board(t, 21) && SmallDays.Board(t, 22), "못 봐도 다음 날이면 판자가 달려 있음");
+        SmallDays.See(t, "swallow");
+        Check(SmallDays.Board(t, 21), "보면 바로");
+        t.season = 2; Check(SmallDays.Nest(t), "여름에도 둥지");
+        t.season = 3; Check(!SmallDays.Nest(t), "가을이면 떠남");
+
+        // 이발하는 동안만 가게를 비움
+        t = New(13); SmallDays.Set(t, "haircut", 27);
+        Check(SmallDays.Away(t, "myeong", 27, 9) && SmallDays.Away(t, "mayor", 27, 9) && !SmallDays.Away(t, "myeong", 27, 12) && !SmallDays.Away(t, "rosa", 27, 9), "이발: 두 사람만, 오전에만");
+        t.Get("myeong").met = false; t.small = new SmallDaysState();
+        foreach (string id in new[] { "swallow", "pop", "quilt" }) t.small.came.Add(id);
+        foreach (string id in new[] { "swallow", "pop", "quilt" }) SmallDays.See(t, id);
+        Check(SmallDays.Morning(t, 25, false, false) == null, "명숙 아주머니를 만나기 전에는 이발 장면이 없음");
+        Check(SmallDays.Talk("pop", w => true)[3].Key == "popper" && SmallDays.Talk("pop", w => w != "mina")[3].Key == "popper", "뻥 소리는 네 번째 말에 맞음");
+        foreach (string f in new[] { "ppeong", "snip" }) Check(File.Exists($"{root}/Resources/Audio/Sfx/{f}.wav"), "소리: " + f);
     }
 
     // ---------------------------------------------------------------- 코드가 부르는 그림·소리 파일이 다 있는지

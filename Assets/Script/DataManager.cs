@@ -774,7 +774,7 @@ public class DataManager : MonoBehaviour
         bool wet = Summer.ForcedRain(story, newDay) ?? Autumn.ForcedRain(story, newDay) ?? SecondWinter.ForcedSnow(story, newDay) ?? SmallDays.ForcedSnow(story, newDay) ?? rng.NextDouble() < SeasonSystem.RainChance(after, delta);   // F-2a: 장마는 꼭 비, 여름 절기 날은 꼭 맑음
         bool snowed = snowing;
         snowing = wet && after == Season.Winter;
-        SmallDays.Morning(story, newDay, snowed, snowing);                    // 오늘 마주칠 짧은 장면 (없는 날이 더 많음)
+        SmallDays.Morning(story, newDay, snowed, wet);                    // 오늘 마주칠 짧은 장면 (없는 날이 더 많음)
         raining = wet && after != Season.Winter;
         if (raining && Autumn.TakeInMat(story.autumn)) lines.Add(Loc.T("It rained before dawn. Somebody has already moved your chilies under the eaves", "새벽부터 비가 왔어요. 누가 벌써 고추를 처마 밑에 들여놓았어요"));   // F-3c
         if (raining && after == Season.Spring) Spring.WaterSeedbed(story.spring, newDay);   // 봄비가 모판을 적심
