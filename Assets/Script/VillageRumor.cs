@@ -135,6 +135,8 @@ public static class VillageRumor
             return new[] { l[0], new Line("The old freezer out front is humming again. Someone taped up a note: \"Ice pops. Myeongsuk.\"", "앞에 놓인 냉동고가 다시 웅웅 돌아가요. 쪽지 한 장. \"하드 있음. 명숙.\"") };
         if (spot == "schoolsign" && done.Contains("school_path"))
             return new[] { new Line("\"Branch School →\". The road beyond has been cleared, and you can see hopscotch lines on it.", "'○○분교 →'. 그 너머 길은 풀을 베어 훤해요. 사방치기 선이 보여요.") };
+        if (spot == "houseA" && done.Contains("lastbus"))        // 막차에서 내린 사람이 사는 집
+            return new[] { new Line("The persimmon-tree house. There are shoes on the step.", "감나무 집. 댓돌에 신발이 놓여 있어요.") };
         if (spot == "houseA" && done.Contains("letter_given"))   // F-3a: 추석에 그 집 아들이 다녀감
             return new[] { new Line("The persimmon-tree house. Someone has written the name on the gate plate again, carefully.", "감나무 집. 대문 문패의 이름을 누가 또박또박 다시 써 두었어요."), new Line("The mailbox has been wiped clean. It's empty, and it looks like it's waiting.", "우편함도 말끔히 닦여 있어요. 비어 있는데, 무언가 기다리는 것 같아요.") };
         if (spot == "houseA" && done.Contains("letter_kept") && season != 3)

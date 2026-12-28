@@ -46,6 +46,7 @@ public class StoryState
     public AutumnState autumn = new AutumnState();   // F-3a: 성묘 길, 송편, 추석, 벼 베기, 김장
     public SummerState summer = new SummerState();   // F-2a: 단오, 장마, 복날
     public SecondWinterState second = new SecondWinterState();   // F-4b: 두 번째 겨울
+    public LastBusState bus = new LastBusState();   // 막차에서 내린 사람: 게임을 끝맺는 이야기
     public SmallDaysState small = new SmallDaysState();   // 아무 날도 아닌 날: 오늘의 짧은 장면
     public EndingState ending = new EndingState();   // F-4a: 답장, 한 해가 두고 간 것, 집들이
     public int masilDay = -1;

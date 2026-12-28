@@ -85,7 +85,7 @@ public static class StoryEvents
         int day = Data.TimeManager != null ? Data.TimeManager.day : 1;
         sb.Append("<size=40>" + Loc.T("Journal", "생활 일지") + "</size>   <size=24>" + Loc.T($"Day {day}", $"{day}일째") + "</size>\n\n");
         Season season = Data.CurrentSeason;
-        string nextLine = Ending.NextText(story, day) ?? SecondWinter.NextText(story, day) ?? SeasonPacing.NextText(season, story, day);   // F-0: 다음 계절은 절기를 지나야
+        string nextLine = Ending.NextText(story, day) ?? LastBus.NextText(story, day) ?? SecondWinter.NextText(story, day) ?? SeasonPacing.NextText(season, story, day);   // F-0: 다음 계절은 절기를 지나야
         sb.Append("<color=#ff8fb1>" + Loc.T("Heart", "마음") + $"</color> {Data.heart:0}/{Data.maxHeart:0}    " + Loc.T("Gold", "골드") + $" {Data.gold}    " +
                   Loc.T("Album", "앨범") + $" {Album.Total(story)}/{AlbumDB.YearCount} [P]\n" +
                   $"<color={SeasonSystem.Color(season)}>{SeasonSystem.Name(season)}</color>" +

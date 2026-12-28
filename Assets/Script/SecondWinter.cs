@@ -12,7 +12,7 @@ using System.Collections.Generic;
 //   5일째  동지: 16~21시 이웃들이 숟가락을 들고 마당으로. 사람 수보다 한 그릇 더
 //   8일째~  달집 쌓기 (나무 5, 품앗이를 했으면 3)
 //   10일째~  대보름: 저녁 7시부터, 할 때까지 매일 저녁. 불 붙이라는 말은 내가. 소원지는 남의 것을 씀
-//  놓친 날은 벌 없이 지나감. 봄은 F-4c에서 (그때까지 겨울이 이어짐)
+//  놓친 날은 벌 없이 지나감. 대보름 다음 날 막차가 와서 이야기가 끝남 (LastBus). 그 뒤로도 겨울은 이어짐
 [System.Serializable]
 public class SecondWinterState
 {
@@ -32,7 +32,7 @@ public class SecondWinterState
 
 public static class SecondWinter
 {
-    // 끄면 집들이에서 이야기가 끝남 (예전처럼 가을에 머묾). F-4c 전에 출시하게 되면 false로
+    // 끄면 집들이에서 이야기가 끝남 (예전처럼 가을에 머묾)
     public const bool Open = true;
 
     public const int SnowFrom = 7, SnowUntil = 18, Rolls = 3;

@@ -14,7 +14,7 @@ public class Opening : MonoBehaviour
 
     static Opening instance;
 
-    static readonly (string pic, string en, string ko)[] Panels =
+    static readonly (string pic, string en, string ko)[] Story =
     {
         ("bg_city", "Overtime, then more overtime. One day the whole world started to look gray.",
                     "야근, 또 야근. 어느 날부터 세상이 온통 잿빛으로 보였어요."),
@@ -25,6 +25,8 @@ public class Opening : MonoBehaviour
         ("op_arrive_color", "I decided to take care of it, and of myself, a little at a time.",
                             "이 집도, 나도, 조금씩 돌봐 보기로 했어요."),
     };
+    static (string pic, string en, string ko)[] Panels = Story;   // 지금 트는 그림들 (막차 이야기의 끝에서는 LastBus.Panels)
+    static System.Action done;
     const float CharsPerSecond = 28f;
     const float FadeSeconds = 0.4f;
 
@@ -44,8 +46,11 @@ public class Opening : MonoBehaviour
         };
     }
 
-    public static void Play()
+    public static void Play() => Play(Story, null);
+    public static void Play((string pic, string en, string ko)[] panels, System.Action onDone)
     {
+        Panels = panels;
+        done = onDone;
         if (instance == null)
         {
             var go = new GameObject("Opening");
@@ -139,5 +144,8 @@ public class Opening : MonoBehaviour
         root.gameObject.SetActive(false);
         Time.timeScale = 1f;
         Sfx.Play("open", 0.7f);
+        System.Action then = done;
+        done = null;
+        then?.Invoke();
     }
 }

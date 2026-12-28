@@ -37,7 +37,16 @@ public class DevKeys : MonoBehaviour
                 {
                     int d = SecondWinter.Day(data.story, data.Today);
                     foreach (int n in new[] { SecondWinter.PrepFrom, SecondWinter.DongjiDay, SecondWinter.BuildFrom, SecondWinter.MoonDay }) if (n > d) { next = n; break; }
-                    if (next == 0) { HUD.Toast("[DEV] That was the last rite so far. Spring comes with F-4c."); return; }
+                    if (next == 0)
+                    {
+                        // 대보름까지 지낸 것으로 하고 막차가 오는 날 아침으로
+                        if (LastBus.Done(data.story)) { HUD.Toast("[DEV] The story is over. Sleep to see the newcomer settle in."); return; }
+                        if (!data.story.second.moonDone) SecondWinter.Finish(data.story.second, data.Today);
+                        data.DevEndDay();
+                        HUD.Toast("[DEV] The last bus comes tonight.");
+                        Reload();
+                        return;
+                    }
                     while (SecondWinter.Day(data.story, data.Today) < next) data.DevEndDay();
                 }
                 else for (int i = 0; i < 3 && !SecondWinter.On(data.story); i++) data.DevEndDay();

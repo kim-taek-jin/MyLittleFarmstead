@@ -51,12 +51,12 @@ public class VillageSpots : MonoBehaviour
         if (!hinted)
         {
             hinted = true;
-            string hint = SummerScenes.VillageHint(id) ?? AutumnScenes.VillageHint(id) ?? Hint(SeasonIndex(data));   // F-2a: 단오, 복날
+            string hint = LastBusScenes.VillageHint(id) ?? SummerScenes.VillageHint(id) ?? AutumnScenes.VillageHint(id) ?? Hint(SeasonIndex(data));   // F-2a: 단오, 복날
             if (hint != null) HUD.Toast(hint, 2.6f);
         }
         if (id == "bridge" || !AreaKit.PressedE()) return;
 
-        if (SummerScenes.TryVillage(id) || AutumnScenes.TryVillage(id)) return;
+        if (LastBusScenes.TryVillage(id) || SummerScenes.TryVillage(id) || AutumnScenes.TryVillage(id)) return;
         switch (id)
         {
             case "jeongja": Sit(data); break;

@@ -101,6 +101,7 @@ static class Program
         Section("가을 살림", AutumnYard);
         Section("엔딩과 집들이", EndingTests);
         Section("두 번째 겨울", SecondWinterTests);
+        Section("막차", LastBusTests);
         Section("절기", RiteTests);
         Section("소리 규칙", Sounds);
         Section("맵 파일", Maps);
@@ -649,6 +650,53 @@ static class Program
     }
 
     // ---------------------------------------------------------------- F-4a: 답장, 한 해가 두고 간 것, 집들이, 크레딧
+    static void LastBusTests()
+    {
+        var s = new StoryState { season = 3, highestSeason = 3, seasonStartDay = 60 };
+        foreach (VillagerDef v in VillagerDB.All) s.Get(v.id).met = true;
+        LastBus.Migrate(s);
+        Check(LastBus.Morning(s, 80) == null && s.bus.day < 0 && LastBus.ForcedSnow(s, 80) == null, "첫해에는 아무 일도 없음");
+        s.ending.partyDone = true; s.second.due = 90; SecondWinter.Turn(s, 90);
+        for (int d = 91; d < 102; d++) Check(LastBus.Morning(s, d) == null && s.bus.day < 0 && !LastBus.Done(s), "대보름 전에는 소식 없음");
+        SecondWinter.Finish(s.second, 101);
+        InLang(LastBus.NextText(s, 101), "일지: 대보름 밤"); Check(LastBus.ForcedSnow(s, 102) == false, "막차 오는 날은 맑음");
+        Check(LastBus.Morning(s, 102) == null && s.bus.day == 102 && LastBus.Today(s, 102), "다음 날 막차가 옴");
+        InLang(LastBus.Broadcast(s, 102), "방송: 빈집"); InLang(LastBus.NextText(s, 102), "일지: 준비");
+        Check(LastBus.Helper(s, 102, 5) == null && LastBus.Helper(s, 102, 6) == "mayor" && LastBus.Helper(s, 102, 19) == null, "준비는 6~19시");
+        Check(!LastBus.Smoke(s, 102, 10) && LastBus.Smoke(s, 102, 20), "준비를 덜 해도 저녁에는 연기가 남");
+        foreach (string who in new[] { "mayor", "theo", "rosa" })
+        {
+            Check(LastBus.Away(s, who, 102, 9) && VillagerDB.All.Count(v => LastBus.Away(s, v.id, 102, 9)) == 1, "거드는 이웃은 한 사람씩: " + who);
+            InLang(LastBus.Hint(s, "houseA", 102, 9), "안내 " + who);
+            foreach (var l in LastBus.PrepLines(s.bus.prep)) InLang(l.Value, "준비 " + who);
+            LastBus.Prep(s);
+        }
+        LastBus.Prep(s);
+        Check(s.bus.prep == 3 && !LastBus.PrepNow(s, 102, 12) && LastBus.Smoke(s, 102, 12), "세 번이면 끝, 굴뚝에 연기");
+        InLang(LastBus.Hint(s, "houseA", 102, 12), "안내: 준비 끝"); InLang(LastBus.Hint(s, "houseA", 102, 20), "안내: 정류장으로"); InLang(LastBus.NextText(s, 102), "일지: 마중");
+        Check(LastBus.Hint(s, "busbench", 102, 18) == null && LastBus.Hint(s, "busbench", 102, 23) == null, "막차는 19~23시"); InLang(LastBus.Hint(s, "busbench", 102, 19), "안내: 막차");
+        // 못 가면 하루씩 늦어지고, 언제까지나 기다려 줌
+        InLang(LastBus.Morning(s, 103), "하루 늦음"); Check(LastBus.Today(s, 103) && !LastBus.Today(s, 102) && s.bus.prep == 3, "준비한 것은 그대로"); InLang(LastBus.Broadcast(s, 103), "방송: 늦은 막차");
+        for (int d = 104; d < 150; d++) Check(LastBus.Morning(s, d) == null && LastBus.BusNow(s, d, 20) && LastBus.ForcedSnow(s, d) == false, "몇 번을 늦어도 옴");
+        foreach (string w in LastBus.Words)
+        {
+            s.bus.said = w; s.second.wishFor = "knee"; int n = LastBus.Meeting(s).Count; s.second.wishFor = "bus";
+            Check(n == 2 && LastBus.Meeting(s).Count == 3, "모르는 사람의 소원을 썼으면 한마디 더");
+            InLang(LastBus.WordText(w), "첫마디 " + w); foreach (string l in LastBus.Meeting(s)) InLang(l, "만남 " + w);
+            foreach (CreditPage p in LastBus.Credits(s)) InLang(p.text, "크레딧 " + p.title);
+        }
+        foreach (string a in LastBus.Answers) { InLang(LastBus.AnswerText(a), "대답 " + a); InLang(LastBus.AnswerReply(a), "반응 " + a); }
+        foreach (string l in new[] { LastBus.NotReady, LastBus.NewName, LastBus.Waiting, LastBus.GotOff, LastBus.Ask, LastBus.Door, LastBus.Warm, LastBus.AnswerAsk, LastBus.Floor, LastBus.Night, LastBus.Lit, LastBus.Diary, LastBus.Heart }.Concat(LastBus.Counting)) InLang(l, "막차 글");
+        foreach (var p in LastBus.Panels) Check(IsKo(p.ko) && !IsKo(p.en), "에필로그 " + p.pic);
+        LastBus.Finish(s, 149);
+        Check(LastBus.Done(s) && !LastBus.Today(s, 149) && LastBus.Morning(s, 150) == null && LastBus.Broadcast(s, 150) == null && LastBus.ForcedSnow(s, 150) == null && s.IsUnlocked("lastbus"), "한 번만"); InLang(LastBus.NextText(s, 150), "일지: 끝");
+        Check(LastBus.HouseLit(s, 21) && !LastBus.HouseLit(s, 12) && !LastBus.Outside(s, 149, 12) && LastBus.Outside(s, 150, 12) && !LastBus.Outside(s, 150, 20), "밤에는 불이 켜지고 다음 날부터 낮에 나와 있음");
+        Check(LastBus.Stage(s, 150) == 0 && LastBus.Stage(s, 152) == 1 && LastBus.Stage(s, 156) == 2 && LastBus.Stage(s, 163) == 3 && LastBus.Stage(s, 400) == 3, "천천히 색이 돌아옴");
+        foreach (int d in new[] { 150, 151, 153, 157, 170 }) InLang(LastBus.Hello(s, d), "인사 " + d);
+        foreach (string k in new[] { "a_bus", "ah_bus" }) InLang(SecondWinterText.T(k), k);
+        var old = new StoryState { bus = null }; LastBus.Migrate(old); Check(old.bus != null && !LastBus.Done(old), "예전 저장");
+    }
+
     static void SecondWinterTests()
     {
         // 계절 되돌리기: 집들이 다음 날 정해지고, 그다음 아침에 겨울

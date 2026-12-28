@@ -18,9 +18,20 @@ public class Credits : MonoBehaviour
     int page, openedFrame;
     float left;
 
+    static System.Action done;
+
+    // 집에서 다시 볼 때는 막차 이야기까지 이어서
     public static void Show()
     {
         if (DataManager.instance == null) return;
+        StoryState s = DataManager.instance.story;
+        List<CreditPage> all = Ending.Credits(s);
+        if (LastBus.Done(s)) { all.RemoveRange(all.Count - 2, 2); all.AddRange(LastBus.Credits(s)); }
+        Show(all, null);
+    }
+
+    public static void Show(List<CreditPage> pages, System.Action onDone)
+    {
         if (instance == null)
         {
             var go = new GameObject("Credits");
@@ -28,7 +39,8 @@ public class Credits : MonoBehaviour
             instance = go.AddComponent<Credits>();
             instance.Build();
         }
-        instance.pages = Ending.Credits(DataManager.instance.story);
+        instance.pages = pages;
+        done = onDone;
         instance.openedFrame = Time.frameCount;
         instance.root.gameObject.SetActive(true);
         instance.Turn(0);
@@ -72,7 +84,10 @@ public class Credits : MonoBehaviour
         bool last = page == pages.Count - 1, next = ScreenUI.Confirm() || Input.GetMouseButtonDown(0);
         if (!next && (left > 0f || last)) return;            // 마지막 장은 기다려 줌
         if (next) Sfx.Play("page", 0.6f);
-        if (last) root.gameObject.SetActive(false);
-        else Turn(page + 1);
+        if (!last) { Turn(page + 1); return; }
+        root.gameObject.SetActive(false);
+        System.Action then = done;
+        done = null;
+        then?.Invoke();
     }
 }

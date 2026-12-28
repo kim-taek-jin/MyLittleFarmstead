@@ -761,6 +761,8 @@ public class DataManager : MonoBehaviour
         if (SecondWinter.SharesPorridge(story, newDay)) AddItem("Red Bean Porridge", 1);
         string secondLine = SecondWinter.Morning(story, newDay);
         if (secondLine != null) lines.Add(secondLine);
+        string busLine = LastBus.Morning(story, newDay);                      // 두 번째 대보름이 지나면: 빈집에 사람이 옴
+        if (busLine != null) lines.Add(busLine);
         Autumn.Begin(story, newDay);                                          // F-3a
         Neighbors.SeasonDay = SecondWinter.On(story) ? 99 : SeasonDayOf(newDay);
         Neighbors.SeasonNow = SecondWinter.Pace(story);                                          // F-1: 이웃 이야기도 계절을 따라 열림
@@ -771,7 +773,7 @@ public class DataManager : MonoBehaviour
         if (after >= Season.Autumn) story.Unlock("season_autumn");
 
         // ---- 마음을 따라가는 날씨 (겨울에는 눈: 밭을 적시지 않음) ----
-        bool wet = Summer.ForcedRain(story, newDay) ?? Autumn.ForcedRain(story, newDay) ?? SecondWinter.ForcedSnow(story, newDay) ?? SmallDays.ForcedSnow(story, newDay) ?? rng.NextDouble() < SeasonSystem.RainChance(after, delta);   // F-2a: 장마는 꼭 비, 여름 절기 날은 꼭 맑음
+        bool wet = Summer.ForcedRain(story, newDay) ?? Autumn.ForcedRain(story, newDay) ?? LastBus.ForcedSnow(story, newDay) ?? SecondWinter.ForcedSnow(story, newDay) ?? SmallDays.ForcedSnow(story, newDay) ?? rng.NextDouble() < SeasonSystem.RainChance(after, delta);   // F-2a: 장마는 꼭 비, 여름 절기 날은 꼭 맑음
         bool snowed = snowing;
         snowing = wet && after == Season.Winter;
         SmallDays.Morning(story, newDay, snowed, wet);                    // 오늘 마주칠 짧은 장면 (없는 날이 더 많음)
@@ -877,7 +879,7 @@ public class DataManager : MonoBehaviour
             mejuSeason = after == Season.Winter && story.jang.Fermenting() == 0 && story.jang.hung.Count == 0,
             lidsOpen = story.jang.lidsOpen,
             helpWanted = Neighbors.HelpWanted(story, VillagerDB.All, day),
-            rite = SecondWinter.Broadcast(story, day) ?? Rites.Broadcast(story.rites, day) ?? Spring.Broadcast(story, day) ?? Summer.Broadcast(story, day) ?? Autumn.Broadcast(story, day) ?? Ending.Broadcast(story, day),   // F-1, F-2a, F-3a: 절기 소식
+            rite = LastBus.Broadcast(story, day) ?? SecondWinter.Broadcast(story, day) ?? Rites.Broadcast(story.rites, day) ?? Spring.Broadcast(story, day) ?? Summer.Broadcast(story, day) ?? Autumn.Broadcast(story, day) ?? Ending.Broadcast(story, day),   // F-1, F-2a, F-3a: 절기 소식
             forestOpened = !forestWas && story.forest != null && story.forest.open,
             lakeOpened = !lakeWas && story.lake != null && story.lake.open,
             hillOpened = !hillWas && story.hill != null && story.hill.open,
@@ -1080,6 +1082,7 @@ public class DataManager : MonoBehaviour
         if (story.summer == null) story.summer = new SummerState();   // F-2a: 여름 이전 저장
         if (story.autumn == null) story.autumn = new AutumnState();
         Ending.Migrate(story, data.day);                              // F-4a
+        LastBus.Migrate(story);
         SecondWinter.Migrate(story);                                  // F-4b
         Autumn.Begin(story, data.day);                                // F-3a: 이미 가을인 저장은 오늘부터 가을 1일째
         raining = data.raining;

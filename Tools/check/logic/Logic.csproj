@@ -32,6 +32,7 @@
     <Compile Include="../.build/src/SecondWinter.cs" />
     <Compile Include="../.build/src/SecondWinterText.cs" />
     <Compile Include="../.build/src/SmallDays.cs" />
+    <Compile Include="../.build/src/LastBus.cs" />
     <Compile Include="../.build/src/SoundRules.cs" />
     <Compile Include="../.build/src/VillageRumor.cs" />
     <Compile Include="../.build/src/VillageBroadcast.cs" />

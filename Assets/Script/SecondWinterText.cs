@@ -127,6 +127,8 @@ public static class SecondWinterText
             case "ah_dongji": return Loc.T("Serve the solstice porridge in your own yard.", "우리 집 마당에서 동지 팥죽을 나눠요.");
             case "a_moon": return Loc.T("You Say When", "불 붙여라");
             case "ah_moon": return Loc.T("Light the moon house in the second winter.", "두 번째 겨울에 달집에 불을 붙여요.");
+            case "a_bus": return Loc.T("The Last Bus", "막차에서 내린 사람");
+            case "ah_bus": return Loc.T("Meet the last bus at the end of the second winter.", "두 번째 겨울 끝에 막차를 마중 나가요.");
             case "i_rosa_0": return Loc.T("Same cold as last year. Doesn't feel like it, though, does it?", "춥기는 작년이랑 똑같어. 근데 똑같지가 않지?");
             case "i_rosa_1": return Loc.T("I put two cushions out now. One's yours. It's been yours a while.", "요새는 방석을 두 개 깔아 놔. 하나는 자네 거여. 자네 거 된 지 한참 됐어.");
             case "i_theo_0": return Loc.T("Fire's lit. Come in or shut the door. ...Come in.", "불 피워 놨다. 들어오든가 문을 닫든가. ...들어와.");

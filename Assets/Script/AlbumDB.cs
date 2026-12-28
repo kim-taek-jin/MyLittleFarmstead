@@ -26,7 +26,7 @@ public static class AlbumDB
 
     static string L(string en, string ko) => Loc.T(en, ko);
 
-    // F-4b: 두 번째 해. 겨울에 세 장 (봄부터는 F-4c에서)
+    // F-4b: 두 번째 해. 겨울에 네 장 (마지막은 막차)
     static void AddSecond(string id, string arg)
     {
         string n = id.Substring(2);
@@ -74,6 +74,7 @@ public static class AlbumDB
         AddSecond("y_snow", "snow2");
         AddSecond("y_dongji", "dongji2");
         AddSecond("y_moon", "moon2");
+        AddSecond("y_bus", "bus2");
     }
 
     public static List<PhotoDef> ForSeason(Season s) => All.FindAll(p => p.season == s && !p.second);

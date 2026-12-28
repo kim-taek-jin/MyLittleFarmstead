@@ -459,6 +459,16 @@ public class AutoTour : MonoBehaviour
         yield return Window("일지 두 번째 겨울", KeyCode.J, KeyCode.J);
         yield return ToDay(SecondWinter.MoonDay + 1);
         yield return Look("다음 날의 재", "Farm", RiteScenes.DaljipAt + new Vector2(0f, -1.3f), 9);
+
+        // 막차에서 내린 사람
+        Vector2 empty = MarketMap.Anchor("houseA", new Vector2(16.6f, -0.55f));
+        yield return Act("빈집 준비", "Market", empty, 11, () => S.bus.prep >= LastBus.Steps, 4);
+        yield return Look("준비를 마친 빈집", "Market", empty, 17);
+        yield return Act("막차", "Market", MarketMap.Anchor("busbench", new Vector2(-1.6f, -7.35f)), LastBus.BusFrom, () => S.bus.done, 2, slow: true);
+        yield return Look("불 켜진 빈집", "Market", empty + new Vector2(0f, -0.9f), 21);
+        yield return Window("앨범 막차", KeyCode.P, KeyCode.P);
+        yield return NextDay(false);
+        yield return Act("새 이웃에게 인사", "Market", empty, 11, () => seen.Contains("대화"), 1);
     }
 
     // ---------------------------------------------------------------- 동작
@@ -662,15 +672,24 @@ public class AutoTour : MonoBehaviour
         int presses = 0, page = 0;
         while (Time.realtimeSinceStartup - start < 120f)
         {
-            string open = ChoiceMenu.Open ? "고르기" : Credits.Open ? "크레딧" : PixelHUD.ViewOpen ? "그림" : HUD.DialogueOpen ? "대화" : HUD.AnnouncementOpen ? "안내" : null;
+            string open = ChoiceMenu.Open ? "고르기" : Opening.Open ? "에필로그" : Credits.Open ? "크레딧" : PixelHUD.ViewOpen ? "그림" : HUD.DialogueOpen ? "대화" : HUD.AnnouncementOpen ? "안내" : null;
             if (open == null)
             {
+                if (LastBusScenes.Playing) { yield return null; continue; }   // 버스가 오가는 동안
                 idle += Time.unscaledDeltaTime;
                 if (idle > (until != null && !until() ? 6f : 0.5f)) yield break;
                 yield return null;
                 continue;
             }
             idle = 0f;
+            if (open == "에필로그")
+            {
+                yield return Wait(0.6f);
+                yield return Shot($"에필로그 {++page}");
+                KeyInput.Press(KeyCode.Space);                              // 글자를 다 보여 주고, 한 번 더 눌러 다음 장
+                yield return Frames(4);
+                continue;
+            }
             if (open == "크레딧")
             {
                 yield return Wait(0.3f);

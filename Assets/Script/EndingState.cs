@@ -157,9 +157,10 @@ public static class Ending
     }
 
     // ---------------------------------------------------------------- 크레딧 (점수·등급 없음)
+    public static CreditPage MakerPage => new CreditPage(null, Loc.T("My Little Farmstead", "My Little Farmstead"), (Maker.Length > 0 ? Loc.T($"Made by {Maker}", $"만든 사람: {Maker}") + "\n\n" : "") + Loc.T("Fonts: Galmuri11, Pixelify Sans (SIL Open Font License 1.1)\nMade with Unity", "글꼴: 갈무리11, Pixelify Sans (SIL 오픈 폰트 라이선스 1.1)\nUnity로 만들었어요"));
     public static List<CreditPage> Credits(StoryState s)
     {
-        string wish = Rites.WishText(s.rites.wish), hope = Spring.HopeText(s.spring.hope), maker = Maker;
+        string wish = Rites.WishText(s.rites.wish), hope = Spring.HopeText(s.spring.hope);
         var p = new List<CreditPage>
         {
             new CreditPage("World/bg_farmmap_winter", Loc.T("Winter", "겨울"), !string.IsNullOrEmpty(s.rites.wish) ? Loc.T($"You got off the last bus with one bag.\nTo the moon house you tied: \"{wish}\".", $"가방 하나 들고 막차에서 내렸어요.\n달집에는 '{wish}'라고 매달았어요.") : Loc.T("You got off the last bus with one bag.\nSomeone had already lit the floor.", "가방 하나 들고 막차에서 내렸어요.\n누가 벌써 방에 불을 때 놓았어요.")),
@@ -173,7 +174,7 @@ public static class Ending
             new CreditPage("Photos/a_shower", VillagerDB.Get("mayor").name, Loc.T("He rings the bell at five. Some days he is the first to stop working.", "이장님은 다섯 시에 종을 쳐요. 어떤 날은 제일 먼저 일을 놓아요.")),
             new CreditPage("Photos/u_mail", VillagerDB.Get("hangyeol").name, Loc.T("No longer gets lost. Takes the long way anyway.", "이제 길을 안 잃어요. 그래도 먼 길로 돌아가요.")),
             new CreditPage("Photos/a_moon", Loc.T("And you", "그리고 나"), s.ending.reply == "stay" ? Loc.T("You're on the snow-shoveling list for three winters.", "눈 치우는 당번표에 삼 년 치 이름이 올라 있어요.") : s.ending.reply == "visit" ? Loc.T("Two days a month you take the train. You always come back with bread.", "한 달에 이틀은 기차를 타요. 돌아올 땐 늘 빵을 사 와요.") : Loc.T("You still don't know. You bought a second pair of rubber boots, though.", "아직 잘 모르겠어요. 그런데 장화를 한 켤레 더 샀어요.")),
-            new CreditPage(null, Loc.T("My Little Farmstead", "My Little Farmstead"), (maker.Length > 0 ? Loc.T($"Made by {maker}", $"만든 사람: {maker}") + "\n\n" : "") + Loc.T("Fonts: Galmuri11, Pixelify Sans (SIL Open Font License 1.1)\nMade with Unity", "글꼴: 갈무리11, Pixelify Sans (SIL 오픈 폰트 라이선스 1.1)\nUnity로 만들었어요")),
+            MakerPage,
             new CreditPage("Photos/e_party", Loc.T("Thank you for playing", "플레이해 주셔서 고마워요"), Loc.T("Life in the village goes on.\nTomorrow morning there will be a broadcast again.", "마을의 삶은 계속돼요.\n내일 아침에도 방송이 나올 거예요.")),
         };
         return p;
