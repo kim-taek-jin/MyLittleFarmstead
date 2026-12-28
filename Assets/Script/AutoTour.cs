@@ -361,6 +361,8 @@ public class AutoTour : MonoBehaviour
         yield return Act("창포 베기", "Farm", SummerScenes.ChangpoAt + new Vector2(-0.6f, 0f), 10, () => S.summer.changpo, 2);
         yield return ToDay(Summer.DanoDay);
         yield return Act("단오 창포물", "Market", SummerScenes.TreeAt + new Vector2(0f, -0.7f), 11, () => S.summer.danoDone, 2);
+        yield return ToDay(Stationery.SummerFrom);
+        yield return TabBook();
         yield return ToDay(Summer.RainFrom);
         yield return Act("장마 처마 밑", "Farm", SummerScenes.EavesAt, 10, () => S.summer.eavesDay == D.Today, 1);
         yield return Act("비 오는 날 부침개", "Market", SummerScenes.GriddleAt + new Vector2(0f, -0.6f), 13, () => S.summer.pancakeDay == D.Today, 2);
@@ -499,6 +501,21 @@ public class AutoTour : MonoBehaviour
     IEnumerator Room(string id, string name, int hour)
     {
         yield return Look(name, "Market", InteriorRooms.Anchor(id, "arrive", Vector2.zero), hour);
+    }
+
+    // 문구점 외상 장부: 셔터 → 네 이웃 → 번진 줄 → 돌려주기
+    IEnumerator TabBook()
+    {
+        Vector2 at = MarketMap.Anchor("stationery", new Vector2(11.26f, 1.7f));
+        foreach (string id in new[] { "mina", "theo", "mayor", "myeong", "rosa" }) S.Get(id).met = true;
+        D.raining = false;
+        yield return Act("문구점 셔터", "Market", at, 10, () => S.shop.lift >= Stationery.Steps, 4);
+        yield return Window("일지 외상 장부", KeyCode.J, KeyCode.J);
+        foreach (string id in Stationery.Debtors) { yield return Talk(id, 11); if (!S.shop.paid.Contains(id)) Fail(id + ": 장부 이야기가 나오지 않음"); }
+        yield return Talk("rosa", 11);
+        if (!S.shop.blurAsked) Fail("번진 줄 이야기가 나오지 않음");
+        yield return Act("장부 돌려주기", "Market", at, 14, () => S.shop.done, 2, slow: true);
+        yield return Look("색이 돌아온 문구점", "Market", at + new Vector2(-1.8f, -0.9f), 14);
     }
 
     IEnumerator Look(string name, string scene, Vector2 at, int hour)
@@ -672,7 +689,7 @@ public class AutoTour : MonoBehaviour
         int presses = 0, page = 0;
         while (Time.realtimeSinceStartup - start < 120f)
         {
-            string open = ChoiceMenu.Open ? "고르기" : Opening.Open ? "에필로그" : Credits.Open ? "크레딧" : PixelHUD.ViewOpen ? "그림" : HUD.DialogueOpen ? "대화" : HUD.AnnouncementOpen ? "안내" : null;
+            string open = ChoiceMenu.Open ? "고르기" : Opening.Open ? "에필로그" : Credits.Open ? "크레딧" : PixelHUD.ViewOpen ? "그림" : LedgerScreen.Open ? "장부" : HUD.DialogueOpen ? "대화" : HUD.AnnouncementOpen ? "안내" : null;
             if (open == null)
             {
                 if (LastBusScenes.Playing) { yield return null; continue; }   // 버스가 오가는 동안

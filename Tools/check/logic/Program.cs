@@ -102,6 +102,7 @@ static class Program
         Section("엔딩과 집들이", EndingTests);
         Section("두 번째 겨울", SecondWinterTests);
         Section("막차", LastBusTests);
+        Section("문구점", StationeryTests);
         Section("절기", RiteTests);
         Section("소리 규칙", Sounds);
         Section("맵 파일", Maps);
@@ -695,6 +696,58 @@ static class Program
         foreach (int d in new[] { 150, 151, 153, 157, 170 }) InLang(LastBus.Hello(s, d), "인사 " + d);
         foreach (string k in new[] { "a_bus", "ah_bus" }) InLang(SecondWinterText.T(k), k);
         var old = new StoryState { bus = null }; LastBus.Migrate(old); Check(old.bus != null && !LastBus.Done(old), "예전 저장");
+    }
+
+    static void StationeryTests()
+    {
+        var s = new StoryState { season = 2, highestSeason = 2, seasonStartDay = 40 };
+        int D(int n) => 39 + n;
+        Check(Stationery.Morning(s, D(8)) == null && s.shop.day < 0, "미나와 명숙을 만나기 전에는 없음");
+        foreach (VillagerDef v in VillagerDB.All) s.Get(v.id).met = true;
+        Check(Stationery.Morning(s, D(5)) == null && Stationery.Journal(s, D(5)) == null, "단오까지는 없음");
+        InLang(Stationery.Morning(s, D(6)), "아침: 셔터"); Check(Stationery.Morning(s, D(7)) == null, "아침 소식은 한 번만");
+        Check(!Stationery.LiftNow(s, D(6), 8, false) && Stationery.LiftNow(s, D(6), 9, false) && !Stationery.LiftNow(s, D(6), 17, false) && !Stationery.LiftNow(s, D(6), 12, true), "맑은 날 9~17시");
+        InLang(Stationery.Journal(s, D(6)), "일지: 셔터"); InLang(Stationery.Hint(s, D(6), 10, false), "안내: 셔터"); Check(Stationery.ClosedNote(s, D(6)) == null, "끝나기 전에는 쪽지가 없음");
+        for (int i = 0; i < Stationery.Steps; i++) { Check(!Stationery.Owes(s, "theo"), "장부가 나오기 전"); foreach (var l in Stationery.LiftLines(i)) InLang(l.Value, "셔터 " + i); Stationery.Lift(s); }
+        foreach (var l in Stationery.AfterLedger) InLang(l.Value, "장부가 나온 뒤");
+        Check(Stationery.Carrying(s) && !Stationery.LiftNow(s, D(6), 10, false) && Stationery.MinaHere(s, D(6), 10, true) && !Stationery.ReturnNow(s, 10), "장부를 들고 다님"); InLang(Stationery.Hint(s, D(6), 10, false), "안내: 쓰는 중");
+        Check(Stationery.Rows(s).Count == 5 && Stationery.Rows(s).All(r => !r.crossed) && Stationery.Rows(s).Count(r => r.blurred) == 1, "다섯 줄, 하나는 번짐");
+        Check(!Stationery.Owes(s, "mina") && !Stationery.Owes(s, "hangyeol"), "장부에 없는 이웃");
+        s.Get("theo").met = false; Check(!Stationery.Owes(s, "theo"), "안 만난 이웃은 인사부터"); s.Get("theo").met = true;
+        // 어떤 순서로 돌아도 끝까지 갈 수 있음 (할머니가 처음이어도, 마지막이어도)
+        foreach (string first in Stationery.Debtors)
+        {
+            s.shop.paid.Clear(); s.shop.blurAsked = false;
+            foreach (string id in new[] { first }.Concat(Stationery.Debtors.Where(x => x != first)))
+            {
+                Check(Stationery.Owes(s, id) && Stationery.RowFor(s, id) == id, "차례: " + id); InLang(Stationery.Journal(s, D(9)), "일지: 남은 이름");
+                Stationery.Show(s, id); if (id != "rosa") Stationery.Show(s, id);
+                Check(Stationery.Rows(s)[Stationery.RowIndex(id)].crossed, "줄을 그음: " + id);
+            }
+            Check(s.shop.paid.Count == 4 && Stationery.Debtors.Count(id => Stationery.Owes(s, id)) == 1 && Stationery.Owes(s, "rosa") && Stationery.RowFor(s, "rosa") == Stationery.Blur, "번진 줄은 할머니에게");
+            InLang(Stationery.Journal(s, D(9)), "일지: 번진 줄"); Stationery.Show(s, "rosa");
+            Check(s.shop.blurAsked && !Stationery.Owes(s, "rosa") && !Stationery.Rows(s)[4].crossed, "번진 줄은 긋지 않음");
+        }
+        foreach (string id in Stationery.Debtors) { foreach (string l in Stationery.Story(id)) InLang(l, "이야기 " + id); InLang(Stationery.Paid(id), "그은 뒤 " + id); }
+        foreach (string l in Stationery.BlurBefore.Append(Stationery.BlurAfter)) InLang(l, "번진 줄");
+        Check(Stationery.ReturnNow(s, 12) && !Stationery.ReturnNow(s, 20), "돌려주기"); InLang(Stationery.Journal(s, D(9)), "일지: 돌려주기"); InLang(Stationery.Hint(s, D(9), 12, true), "안내: 돌려주기");
+        foreach (var l in Stationery.ReturnLines.Concat(Stationery.ColorLines)) InLang(l.Value, "돌려주는 날");
+        foreach (string l in new[] { Stationery.PayAsk, Stationery.Diary, Stationery.Heart }) InLang(l, "문구점 글");
+        foreach (string p in Stationery.Pays)
+        {
+            InLang(Stationery.PayText(p), "하드 값"); InLang(Stationery.PayReply(p), "하드 값 대답");
+            Stationery.Finish(s, D(9), p); var rows = Stationery.Rows(s);
+            Check(rows.Count == 6 && rows[Stationery.RowIndex(Stationery.Mine)].crossed == (p == "cash"), "내 줄 " + p);
+            foreach (LedgerRow r in rows) { InLang(r.name, "장부 이름"); InLang(r.item, "장부 물건"); InLang(r.note, "장부 메모"); }
+        }
+        Check(Stationery.Done(s) && !Stationery.Carrying(s) && s.IsUnlocked("stationery_open"), "끝"); InLang(Stationery.Visit(s, D(9)), "그날 또 들름");
+        int opens = 0; for (int d = D(10); d < D(10) + 70; d++) { if (Stationery.ShopDay(s, d)) opens++; InLang(Stationery.Journal(s, d), "일지: 여는 날"); InLang(Stationery.ClosedNote(s, d), "쪽지"); Check((Stationery.Morning(s, d) != null) == Stationery.ShopDay(s, d), "여는 날 아침에 알려 줌"); }
+        Check(opens == 10 && Stationery.DaysToOpen(s, D(10)) == 6 && Stationery.DaysToOpen(s, D(16)) == 0, "이레에 하루");
+        InLang(Stationery.Hint(s, D(16), 12, true), "안내: 여는 날"); InLang(Stationery.Visit(s, D(16)), "들름"); Check(s.shop.visits == 1, "하루 한 번"); Stationery.Visit(s, D(16)); Check(s.shop.visits == 1, "같은 날은 세지 않음");
+        Check(Enumerable.Range(0, Stationery.VisitCount).Select(Stationery.VisitLine).Distinct().Count() == Stationery.VisitCount, "들를 때마다 다른 말"); for (int i = 0; i < Stationery.VisitCount; i++) InLang(Stationery.VisitLine(i), "여는 날 " + i);
+        var late = new StoryState { season = 0, highestSeason = 3 }; late.Get("mina").met = late.Get("myeong").met = true; Check(Stationery.Open(late, 100), "여름을 놓쳐도 나중에 할 수 있음");
+        var first1 = new StoryState { season = 0, highestSeason = 0 }; first1.Get("mina").met = first1.Get("myeong").met = true; Check(!Stationery.Open(first1, 10), "첫 겨울에는 없음");
+        var old = new StoryState { shop = null }; Stationery.Migrate(old); Check(old.shop != null && old.shop.paid != null, "예전 저장");
     }
 
     static void SecondWinterTests()

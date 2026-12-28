@@ -24,7 +24,7 @@ static class Program
         Loc.Set(args[0] == "ko" ? Lang.Ko : Lang.En);
         folder = args.Length > 1 ? args[1] : null;
         if (folder != null) Directory.CreateDirectory(folder);
-        Cursor(); Crafting(); Chest(); Market(); Haggle(); Collapse(); Settings(); Broken();
+        Cursor(); Crafting(); Chest(); Market(); Haggle(); Collapse(); Settings(); Broken(); Ledger();
         Console.WriteLine(failed == 0 ? $"창 통과 ({args[0]}, {passed})" : $"창 실패 {failed} / {passed + failed} ({args[0]})");
         return failed == 0 ? 0 : 1;
     }
@@ -291,6 +291,24 @@ static class Program
             Check(!MenuWindow.AnyOpen && HelpScreen.Busy, "닫은 그 프레임에는 타이틀이 같은 키를 듣지 않음");
             Time.frameCount++; Check(!HelpScreen.Busy, "다음 프레임부터 타이틀로");
         }
+    }
+
+    static void Ledger()
+    {
+        Fresh();
+        var s = new StoryState { season = 2, highestSeason = 2 };
+        int closed = 0;
+        LedgerScreen.Show(Stationery.Rows(s), -1, () => closed++);
+        Dump(Shade(), "ledger_new");
+        Check(LedgerScreen.Open && Shows(Shade(), Loc.T("Class leader Park", "박 반장")) && Texts(Shade()).Count >= 17, "장부 다섯 줄");
+        Press(Object.FindFirstObjectByType<LedgerScreen>(), KeyCode.E); Check(closed == 1 && !LedgerScreen.Open, "[E]로 덮음");
+        foreach (string id in Stationery.Debtors) s.shop.paid.Add(id);
+        s.shop.mine = "cash";
+        LedgerScreen.Show(Stationery.Rows(s), 5, () => closed++);
+        var l = Object.FindFirstObjectByType<LedgerScreen>();
+        Press(l, KeyCode.Space); Check(LedgerScreen.Open && closed == 1, "긋는 중에 누르면 줄부터 다 그음");
+        Dump(Shade(), "ledger_done");
+        Press(l, KeyCode.Space); Check(closed == 2 && !MenuWindow.AnyOpen, "한 번 더 누르면 덮음");
     }
 
     // ---------------------------------------------------------------- 자리 적기 (render.js가 그림으로)

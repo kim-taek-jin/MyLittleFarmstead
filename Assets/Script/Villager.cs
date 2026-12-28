@@ -110,7 +110,7 @@ public class Villager : MonoBehaviour
     {
         VillagerProgress p = Progress;
         if (p == null) return false;
-        if (!p.met) return true;
+        if (!p.met || Stationery.Owes(Data.story, def.id)) return true;
         if (sittingOut) return Neighbors.CanMasil(Data.story, p, Today, Hour) && Neighbors.MasilChapter(def, p, Today);
         ChapterDef c = Neighbors.Next(def, p);
         return c != null && c.kind != ChapterKind.Masil && Neighbors.Ready(def, p, Today) && !(Neighbors.NeedsInvite(c.kind) && p.invited);
@@ -215,6 +215,9 @@ public class Villager : MonoBehaviour
 
         // F-3c: 햅쌀 떡 한 접시
         if (AutumnScenes.TryBring(def, Hotbar.SelectedItem)) return;
+
+        // 문구점 외상 장부에 이름이 있는 이웃
+        if (StationeryScenes.TryTalk(def)) return;
 
         // W-1: 목이 마른 채로 오면 복순 할머니가 식혜 한 그릇 (하루 한 번)
         if (WaterRules.CanGetSikhye(Data.story, def.id, today, Data.thirst / Mathf.Max(1f, Data.maxThirst)))

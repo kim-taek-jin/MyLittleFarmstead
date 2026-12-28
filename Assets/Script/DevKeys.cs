@@ -10,6 +10,7 @@ using UnityEngine.SceneManagement;
 //  F7  엔딩 조건 맞추기 (주민 3명 색 회복 + 마음 95) → 집에서 자면 엔딩
 //  F8  이 목록 보기
 //  F9  대보름 밤 바로 시작 (오늘 = 대보름, 달집 다 쌓음, 저녁 7시) → 농장 남동쪽 논 달집에서 E (K-5 데모 끝 확인용)
+//  F12 (여름부터) 문구점 외상 장부를 처음부터, 끝났으면 여는 날로
 //  F10 (가을) 이웃 여섯을 모두 만나고 여름 이야기까지 마친 것으로 → 가을 이야기가 바로 열림 (F-3b)
 public class DevKeys : MonoBehaviour
 {
@@ -136,6 +137,22 @@ public class DevKeys : MonoBehaviour
             if (t != null) t.SetTime(t.day, id == "dark" ? 20 : 9, 0f);
             HUD.Toast("[DEV] Small scene: " + (id == "swallow" ? "swallows, under your own eaves" : id == "pop" ? "grain popper, middle of the village" : id == "quilt" ? "blanket washing, by the laundry stones" : id == "haircut" ? "haircut, left of the village hall" : id == "tofu" ? "tofu man, by the mill" : id == "lane" ? "swept lane, follow it east from your gate" : id == "tap" ? "frozen tap, by the village hall" : "power cut, go inside the village hall"), 5f);
         }
+        else if (KeyInput.Down(KeyCode.F12))
+        {
+            // 문구점 외상 장부를 처음부터 (이미 끝났으면 여는 날로)
+            if (data.story.highestSeason < Summer.Season) { HUD.Toast("[DEV] The stationery shop opens in summer. F1 to get there."); return; }
+            foreach (VillagerDef v in VillagerDB.All) if (v.arrives == Season.Winter) data.story.Get(v.id).met = true;
+            data.raining = data.snowing = false;
+            GameTimeManager t = GameTimeManager.instance;
+            if (Stationery.Done(data.story)) { data.story.shop.doneDay = data.Today - Stationery.Cycle; HUD.Toast("[DEV] The stationery shop is open today."); }
+            else
+            {
+                if (Summer.IsSummer(data.story) && Summer.Day(data.story, data.Today) < Stationery.SummerFrom) { HUD.Toast("[DEV] From summer day 6. F3 to pass a day."); return; }
+                data.story.shop = new StationeryState { day = data.Today };
+                HUD.Toast("[DEV] Mina is at the stationery shop, east end of the shop row.", 4f);
+            }
+            if (t != null) t.SetTime(t.day, 10, 0f);
+        }
         else if (KeyInput.Down(KeyCode.F9))
         {
             if (SecondWinter.On(data.story)) { HUD.Toast("[DEV] In the second winter, use F1 to reach Daeboreum (day 10).", 4f); return; }
@@ -149,7 +166,7 @@ public class DevKeys : MonoBehaviour
             HUD.Toast("[DEV] Daeboreum night: go to the moon house (south-east paddy) and press E. Sleep after the rite for the demo ending.", 6f);
         }
         else if (KeyInput.Down(KeyCode.F8))
-            HUD.Toast("[DEV] F1 next season  F2 +10 Heart  F3 next day  F4 items  F6 teleport  F7 ending ready  F9 Daeboreum night  F10 autumn stories  F11 small scenes (winter, spring)", 6f);
+            HUD.Toast("[DEV] F1 next season  F2 +10 Heart  F3 next day  F4 items  F6 teleport  F7 ending ready  F9 Daeboreum night  F10 autumn stories  F11 small scenes (winter, spring)  F12 stationery shop (summer on)", 6f);
     }
 
     static int smallNext;

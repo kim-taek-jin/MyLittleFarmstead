@@ -422,6 +422,10 @@ def main():
     for name, img in LB.photos(OUT).items():
         exported['Photos'].append(export_image('Photos', name, img))
 
+    import stationery as ST                                        # the stationery shop, gray and open
+    for name, img in ST.images(OUT).items():
+        export_image('World', name, img)
+
     # folder metas (Resources/, Resources/PixelArt/, groups)
     for p in [os.path.join(ROOT, 'Assets', 'Resources'), OUT] + [os.path.join(OUT, g) for g in exported]:
         write_folder_meta(p)

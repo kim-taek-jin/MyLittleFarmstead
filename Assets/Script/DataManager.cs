@@ -763,6 +763,8 @@ public class DataManager : MonoBehaviour
         if (secondLine != null) lines.Add(secondLine);
         string busLine = LastBus.Morning(story, newDay);                      // 두 번째 대보름이 지나면: 빈집에 사람이 옴
         if (busLine != null) lines.Add(busLine);
+        string shopLine = Stationery.Morning(story, newDay);                  // 문구점: 미나가 셔터 앞에, 그 뒤로는 여는 날
+        if (shopLine != null) lines.Add(shopLine);
         Autumn.Begin(story, newDay);                                          // F-3a
         Neighbors.SeasonDay = SecondWinter.On(story) ? 99 : SeasonDayOf(newDay);
         Neighbors.SeasonNow = SecondWinter.Pace(story);                                          // F-1: 이웃 이야기도 계절을 따라 열림
@@ -1083,6 +1085,7 @@ public class DataManager : MonoBehaviour
         if (story.autumn == null) story.autumn = new AutumnState();
         Ending.Migrate(story, data.day);                              // F-4a
         LastBus.Migrate(story);
+        Stationery.Migrate(story);
         SecondWinter.Migrate(story);                                  // F-4b
         Autumn.Begin(story, data.day);                                // F-3a: 이미 가을인 저장은 오늘부터 가을 1일째
         raining = data.raining;

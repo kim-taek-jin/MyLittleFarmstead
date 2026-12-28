@@ -107,6 +107,9 @@ public static class StoryEvents
         string nails = SecondWinter.On(story) && story.second.snowDone ? null : Summer.NailText(story.summer, day);   // F-2c: 봉숭아 물
         if (nails != null) sb.Append("\n<color=#f06a80>" + Loc.T("Fingernails", "손톱") + $"</color>  <size=22>{nails}</size>\n");
 
+        string shop = Stationery.Journal(story, day);
+        if (shop != null) sb.Append("\n<color=#c8a8e0>" + Loc.T("Stationery shop", "문구점") + $"</color>  <size=22>{shop}</size>\n");
+
         SpiritState sp = story.spirit;
         if (sp.found)
         {
