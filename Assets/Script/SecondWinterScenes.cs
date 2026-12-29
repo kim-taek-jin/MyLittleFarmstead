@@ -19,8 +19,14 @@ public static class SecondWinterScenes
     public static readonly Vector2 TableAt = new Vector2(3.2f, -1.8f);
     public static readonly Vector2 BowlAt = new Vector2(-1.45f, -1.5f);     // 마당 평상 위
 
+    // 팥죽 준비를 거들러 온 이웃들 (팥 고르면 할머니, 체에 내리면 동수, 새알심이면 미나). 내가 멀리 가면 돌아감
+    public static bool Helping;
+    public static readonly string[] Helpers = { "rosa", "theo", "mina" };
+    public static bool HelperHere(string id) { int i = System.Array.IndexOf(Helpers, id); return Helping && i >= 0 && W.prep > i; }
+
     public static void Create(Scene scene, Material mat)
     {
+        Helping = false;
         if (scene.name != "Farm" || !FarmMap.Active) return;
         Make(scene, "Second_Snow", SecondWinterSpot.Kind.Snow, SnowAt, mat);
         Make(scene, "Second_Pot", SecondWinterSpot.Kind.Pot, PotAt, mat);
@@ -190,6 +196,9 @@ public class SecondWinterSpot : MonoBehaviour
     static readonly Vector2[] PotCrowd = { new Vector2(0.95f, 0.2f), new Vector2(-3.4f, 0.35f), new Vector2(-2.6f, 0.5f), new Vector2(-1.7f, 0.55f), new Vector2(-0.7f, 0.85f), new Vector2(0.3f, 0.9f) };
     static readonly Vector2[] FireCrowd = { new Vector2(-1.5f, -0.2f), new Vector2(1.5f, -0.1f), new Vector2(0.95f, -0.95f), new Vector2(2.3f, -0.45f), new Vector2(-0.9f, -0.95f), new Vector2(-2.3f, -0.55f) };
 
+    // 준비할 때 서는 자리: 할머니, 동수, 미나 (Helpers 순서)
+    static readonly Vector2[] PotHelp = { new Vector2(0.95f, 0.2f), new Vector2(-1.0f, 0.35f), new Vector2(-1.75f, 0.1f) };
+
     public void Setup(Kind k, Vector2 pos, Material mat)
     {
         kind = k; at = pos;
@@ -236,12 +245,19 @@ public class SecondWinterSpot : MonoBehaviour
                    : SecondWinter.Daljip(s, Today, Hour, Helped, Mathf.FloorToInt(flicker * 6f) % 2);
         JangSpots.SetArt(view, key, at);
         if (feet != null) feet.enabled = key != null;
-        bool here = kind == Kind.Snow ? SecondWinter.SnowNow(s, Today, Hour) : kind == Kind.Pot ? SecondWinter.ServeNow(s, Today, Hour) : kind == Kind.Daljip && (SecondWinter.Gathering(s, Today, Hour, Helped) || SecondWinter.ByTheFire(s, Today, Hour));
+        bool here = kind == Kind.Snow ? SecondWinter.SnowNow(s, Today, Hour) : kind == Kind.Pot ? SecondWinter.ServeNow(s, Today, Hour) : kind == Kind.Daljip && (RiteScenes.Raising || SecondWinter.Gathering(s, Today, Hour, Helped) || SecondWinter.ByTheFire(s, Today, Hour));
         if (table != null) table.enabled = tableFeet.enabled = here;
+        if (kind == Kind.Pot && SecondWinterScenes.Helping && !RiteScenes.Talking && (here || !RiteScenes.Near(at))) SecondWinterScenes.Helping = false;
         for (int i = 0; i < crowd.Count; i++)
         {
             string id = kind == Kind.Snow ? "mina" : SummerScenes.Crowd[i];
-            crowd[i].enabled = here && s.Get(id).met;
+            int help = kind == Kind.Pot && !here && SecondWinterScenes.HelperHere(id) ? System.Array.IndexOf(SecondWinterScenes.Helpers, id) : -1;
+            if (kind == Kind.Pot)
+            {
+                Vector2 off = help >= 0 ? PotHelp[help] : PotCrowd[i];
+                crowd[i].transform.position = new Vector3(at.x + off.x, at.y + off.y + 0.45f, 0f);
+            }
+            crowd[i].enabled = (here || help >= 0) && s.Get(id).met;
             if (crowd[i].enabled) crowd[i].sprite = RiteScenes.Face(id);
         }
     }
@@ -307,6 +323,8 @@ public class SecondWinterSpot : MonoBehaviour
                 if (!SecondWinter.CanPrep(s, Today, Hour)) return;
                 if (!Data.UseEnergy(2f)) return;
                 bool ready = SecondWinter.Prep(w);
+                SecondWinterScenes.Helping = true;
+                Refresh();
                 Sfx.Play(w.prep == 2 ? "water" : "plant", 0.6f);
                 PlayerPixelAnimator.PlayAction("harvest", at);
                 string who = w.prep == 1 ? "rosa" : w.prep == 2 ? "theo" : "mina";
@@ -326,6 +344,8 @@ public class SecondWinterSpot : MonoBehaviour
                     PlayerPixelAnimator.PlayAction("harvest", at);
                     ActionFX.Dust(at);
                     if (!SecondWinter.Built(s, Helped)) { HUD.Toast(T("stack", Wood), 2.5f); return; }
+                    RiteScenes.Raising = true;
+                    Refresh();
                     Data.NotePumasi();
                     HUD.Say(VillagerDB.Get("mayor").name, new[] { T("built1"), T("built2") }, RiteScenes.Face("mayor"));
                     return;

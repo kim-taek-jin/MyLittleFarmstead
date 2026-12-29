@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 고르기 창 (K-4): 셋, 넷 중 하나를 고름. [1]~[4] 또는 클릭. (대화창의 예/아니요로는 모자랄 때)
+// 창은 대화창처럼 아래쪽에 놓아서, 모인 사람들이 가려지지 않음.
 // 의식에서 "달집에 무엇을 넣을까", "소원지에 무엇을 쓸까", "새알심을 빚으며 떠올린 것"에 씀. 취소는 없음.
 public class ChoiceMenu : MonoBehaviour
 {
@@ -37,10 +38,10 @@ public class ChoiceMenu : MonoBehaviour
         ScreenUI.EnsureEventSystem();
         RectTransform canvas = ScreenUI.Canvas("ChoiceCanvas", 515);
         canvas.SetParent(transform, false);
-        root = ScreenUI.Rect("Dim", canvas, new Color(0f, 0f, 0f, 0.45f), true);
+        root = ScreenUI.Rect("Dim", canvas, new Color(0f, 0f, 0f, 0.3f), true);
         ScreenUI.Stretch(root);
         box = ScreenUI.Box("Box", root, ScreenUI.Border, ScreenUI.Fill);
-        ScreenUI.At(box, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 420f));
+        ScreenUI.At(box, new Vector2(0.5f, 0f), new Vector2(0f, 230f), new Vector2(760f, 420f));
         title = ScreenUI.Label("Title", box, 30f, TextAlignmentOptions.Center, ScreenUI.Gold);
         ScreenUI.At((RectTransform)title.transform, new Vector2(0.5f, 1f), new Vector2(0f, -52f), new Vector2(700f, 70f));
         for (int i = 0; i < 4; i++)
@@ -74,7 +75,9 @@ public class ChoiceMenu : MonoBehaviour
         float titleH = Mathf.Max(70f, Mathf.Ceil(title.GetPreferredValues(question, 700f, 0f).y) + 4f), first = 17f + titleH + 12f;
         ScreenUI.At((RectTransform)title.transform, new Vector2(0.5f, 1f), new Vector2(0f, -17f - titleH * 0.5f), new Vector2(700f, titleH));
         for (int i = 0; i < count; i++) rows[i].anchoredPosition = new Vector2(0f, -first - 29f - i * 68f);
-        box.sizeDelta = new Vector2(760f, first + count * 68f + 14f);
+        float height = first + count * 68f + 14f;
+        box.sizeDelta = new Vector2(760f, height);
+        box.anchoredPosition = new Vector2(0f, 20f + height * 0.5f);
         onPick = pick;
         openedFrame = Time.frameCount;
         root.gameObject.SetActive(true);

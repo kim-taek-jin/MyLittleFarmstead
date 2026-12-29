@@ -22,7 +22,11 @@ public static class RiteScenes
     public static Vector2 DaljipAt => FarmMap.Anchor("daljip", new Vector2(18.5f, -9.4f));   // 농장 남동쪽, 벼를 벤 빈 논 (그루터기 S)
 
     // 대보름 밤에는 미나도 달집 둘레에 (마당 평상에는 없음)
-    public static bool MinaAtDaljip => Data != null && (Rites.Gathering(R, Today, Hour, Helped) || Rites.ByTheFire(R, Today, Hour));
+    public static bool MinaAtDaljip => Data != null && (Raising || Rites.Gathering(R, Today, Hour, Helped) || Rites.ByTheFire(R, Today, Hour));
+
+    // 달집이 다 섰을 때 짚과 솔가지를 들고 온 이웃들. 내가 멀리 가면 돌아감 (눈앞에서 사라지지 않게)
+    public static bool Raising;
+    public static bool Near(Vector2 at) => PlayerAction.instance != null && Vector2.Distance(PlayerAction.instance.transform.position, at) < 12f;
 
     public static Sprite Face(string id)
     {
@@ -36,6 +40,7 @@ public static class RiteScenes
 
     public static void Create(Scene scene, Material mat)
     {
+        Raising = false;
         if (scene.name == "Market") Make(scene, "Rite_Pot", RiteSpot.Kind.Pot, PotAt, mat, new Vector2(0.8f, 0.3f));
         if (scene.name == "Farm")
         {
@@ -265,8 +270,9 @@ public class RiteSpot : MonoBehaviour
         if (feet != null) feet.enabled = key != null;
         if (kind == Kind.Daljip)
         {
+            if (RiteScenes.Raising && !RiteScenes.Talking && !RiteScenes.Near(at)) RiteScenes.Raising = false;
             bool gathered = Data.CurrentSeason == Season.Winter && !SecondWinter.On(Data.story)
-                && (Rites.Gathering(r, RiteScenes.Today, RiteScenes.Hour, RiteScenes.Helped) || Rites.ByTheFire(r, RiteScenes.Today, RiteScenes.Hour));   // 태운 뒤에도 그날 밤은 불가에
+                && (RiteScenes.Raising || Rites.Gathering(r, RiteScenes.Today, RiteScenes.Hour, RiteScenes.Helped) || Rites.ByTheFire(r, RiteScenes.Today, RiteScenes.Hour));   // 태운 뒤에도 그날 밤은 불가에
             for (int i = 0; i < crowd.Count; i++)
             {
                 crowd[i].enabled = gathered;
@@ -342,6 +348,8 @@ public class RiteSpot : MonoBehaviour
                     PlayerPixelAnimator.PlayAction("harvest", at);
                     ActionFX.Dust(at);
                     if (!Rites.Built(r, helped)) { HUD.Toast(Loc.T($"You stack the wood. ({r.daljipWood}/{Rites.WoodNeeded(helped)})", $"나무를 쌓았어요. ({r.daljipWood}/{Rites.WoodNeeded(helped)})"), 2.5f); return; }
+                    RiteScenes.Raising = true;
+                    Refresh();
                     Data.NotePumasi();
                     var lines = new List<string>();
                     if (helped) lines.Add(Loc.T("See? One announcement and the whole village came out. Pumasi pays back.", "봐, 방송 한 번 하니께 온 동네가 다 나왔지. 품앗이는 이렇게 돌아오는 거여."));

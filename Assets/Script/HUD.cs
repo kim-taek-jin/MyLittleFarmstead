@@ -460,8 +460,8 @@ public class HUD : MonoBehaviour
         UpdateDialogue();
         UpdateAlbum();
 
-        // 키가 큰 창(여름부터의 일지)이 알림 자리까지 올라오면, 알림은 창을 닫을 때까지 기다림
-        bool covered = AnnouncementOpen && AnnounceTop() < 64f + ToastHeight;
+        // 앨범이나 키가 큰 창(여름부터의 일지)이 알림 자리까지 올라오면, 알림은 창을 닫을 때까지 기다림
+        bool covered = AlbumOpen || (AnnouncementOpen && AnnounceTop() < 64f + ToastHeight);
         for (int i = toasts.Count - 1; i >= 0; i--)
         {
             ToastEntry t = toasts[i];
