@@ -5,7 +5,7 @@ public static class DemoConfig
 {
     public const string Version = "0.5.0";
 
-    // TODO: itch.io에 게임 페이지를 만들면 그 주소로 (예: https://아이디.itch.io/my-little-farmstead)
+    // TODO: itch.io에 게임 페이지를 만들면 그 주소로 (예: https://아이디.itch.io/moonhouse)
     public const string StoreUrl = "https://itch.io/";
     public const string StoreNameEn = "itch.io", StoreNameKo = "itch.io";
     public static string StoreName => Loc.T(StoreNameEn, StoreNameKo);

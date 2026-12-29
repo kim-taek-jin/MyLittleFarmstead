@@ -1,4 +1,4 @@
-// My Little Farmstead - browser preview.
+// Moonhouse - browser preview.
 // A JavaScript port of the Unity game's rules (ItemDB, CropDB, DataManager, villagers, spirit,
 // seasons of the heart, album...) using the same pixel art. Coordinates are Unity world units.
 'use strict';
@@ -1879,7 +1879,7 @@ const ET = {
   m_stay: "You're on the snow-shoveling list for three winters.",
   m_visit: "Two days a month you take the train. You always come back with bread.",
   m_unsure: "You still don't know. You bought a second pair of rubber boots, though.",
-  c_made: "My Little Farmstead",
+  c_made: "Moonhouse",
   c_fonts: "Fonts: Galmuri11, Pixelify Sans (SIL Open Font License 1.1)\nMade with Unity",
   c_maker: "Made by {0}",
   c_end: "Thank you for playing",
@@ -4487,18 +4487,18 @@ function drawScreen() {
   hit(0, 0, CW, CH, () => {});
   if (screen.kind === 'title') {
     const bg = IMG['World/title_bg']; if (bg) ctx.drawImage(bg, 0, 0, CW, CH);
-    drawRich('My Little Farmstead', CW / 2 + 3, 62 + 3, 58, 1000, 'center', '#1a100a');
-    drawRich('[#ffd84a]My Little Farmstead[/]', CW / 2, 62, 58, 1000, 'center');
-    ctx.fillStyle = 'rgba(20,12,8,0.55)'; ctx.fillRect(CW / 2 - 300, 140, 600, 30);
-    drawRich('A tired heart, a quiet village, and the colors slowly coming back.', CW / 2, 145, 17, 700, 'center');
-    if (screen.confirm) drawRich('[#ffd84a]Start over? Your current save will be erased.[/]', CW / 2, CH - 250, 18, 800, 'center');
+    const kx = CW / 384, ky = CH / 216, fire = IMG['World/title_fire'], logo = IMG['World/title_logo_en'];      // same places as TitleScreen.cs
+    if (fire) ctx.drawImage(fire, 120 * (Math.floor(performance.now() / 111) % 8), 0, 120, 164, 208 * kx, 16 * ky, 120 * kx, 164 * ky);
+    if (logo) ctx.drawImage(logo, 22 * kx, 22 * ky, logo.width * kx, logo.height * ky);
+    drawRich('A tired heart, a quiet village, and color slowly coming back.', 68, 262, 17, 640);
+    if (screen.confirm) drawRich('[#ffd84a]Start over? Your current save will be erased.[/]', 68, 300, 18, 640);
     titleItems().forEach(([text, act], i) => {
-      const w = 312, h = 40, x = CW / 2 - w / 2, y = CH - 210 + i * 50, on = i === screen.sel;
+      const w = 312, h = 40, x = 68, y = 340 + i * 50, on = i === screen.sel;
       box(x, y, w, h, 'rgba(20,14,11,0.96)', on ? '#ffd84a' : '#c89552');
-      drawRich(on ? `[#ffd84a]${text.replace(/\[#c8c0b0\]|\[\/\]/g, '')}[/]` : text, CW / 2, y + 10, 20, 300, 'center');
+      drawRich(on ? `[#ffd84a]${text.replace(/\[#c8c0b0\]|\[\/\]/g, '')}[/]` : text, x + w / 2, y + 10, 20, 300, 'center');
       hit(x, y, w, h, () => { screen.sel = i; act(); });
     });
-    drawRich('Up/Down choose   Enter select   (mouse works too)', CW / 2, CH - 26, 13, 800, 'center', '#c8c0b0');
+    drawRich('Up/Down choose   Enter select   (mouse works too)', 68, CH - 26, 13, 640, 'left', '#c8c0b0');
   } else {
     const [key, line] = OPENING[screen.i], im = IMG['World/' + key];
     ctx.fillStyle = '#c89552'; ctx.fillRect(CW / 2 - 434, 20, 868, 494);

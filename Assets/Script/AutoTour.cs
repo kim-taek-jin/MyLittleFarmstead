@@ -8,7 +8,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 자동 점검 (에디터 전용, 메뉴: 내 작은 농장 > 자동 점검). 출시판에는 들어가지 않음.
+// 자동 점검 (에디터 전용, 메뉴: 달집 > 자동 점검). 출시판에는 들어가지 않음.
 //  겨울부터 두 번째 겨울까지 스스로 돌며 [E]를 누르고, 장면마다 사진을 찍고, Console 오류와 되지 않은 일을 적음.
 //  결과: 프로젝트 폴더의 AutoTour/날짜_시각/  (계절별로 묶은 큰 그림 sheet_*.jpg, 낱장 shots/*.png, 기록 report.txt)
 //  저장은 따로 (save_autotour.json) 써서, 하던 저장은 읽지도 쓰지도 않음.

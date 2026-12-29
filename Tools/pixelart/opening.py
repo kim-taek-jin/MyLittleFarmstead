@@ -1,6 +1,5 @@
 """Title screen and the short opening (D-1).
 
-  title_bg       640 x 360  the homestead, gray on the left and in colour on the right (the whole game in one picture)
   op_bus         640 x 360  a country bus stop at dusk: the bus pulls away, you stand there with a suitcase
   op_arrive      640 x 360  the gate of the empty house, all gray
   op_arrive_color 640 x 360 the same, with a round patch of colour coming back around you and the persimmon tree
@@ -65,27 +64,6 @@ def _dither_mix(gray, color, inside):
             if t >= 1 or (t > 0 and t * 16 > BAYER[y % 4][x % 4]):
                 op[x, y] = cp[x, y]
     return out
-
-
-# ---------------------------------------------------------------- title
-def title_bg():
-    """The yard, the house and the plots in autumn: gray on the left, colour on the right, split by a
-    gentle diagonal with a dithered seam. The bottom is darkened a little so the menu reads on top."""
-    color = _farm('autumn').crop((96, 0, 96 + W, H))
-    gray = forest.gray(color)
-
-    def inside(x, y):                                  # colour on the left (house, persimmon tree), gray on the right
-        seam = 360 - (y - H / 2) * 0.35 + 10 * math.sin(y / 23)
-        return (seam - x + 40) / 80
-    img = _dither_mix(gray, color, inside)
-    px = img.load()
-    for y in range(H - 120, H):                       # darker band at the bottom, in dithered steps
-        t = (y - (H - 120)) / 120
-        for x in range(W):
-            if t * 16 > BAYER[y % 4][x % 4]:
-                r, g, b, a = px[x, y]
-                px[x, y] = (int(r * 0.55), int(g * 0.55), int(b * 0.6), a)
-    return img
 
 
 # ---------------------------------------------------------------- the bus stop
@@ -328,14 +306,14 @@ def guide_arrow():
 
 
 def images():
-    return {'title_bg': title_bg(), 'op_bus': op_bus(), 'op_arrive': op_arrive(), 'op_arrive_color': op_arrive_color(), 'op_floor': op_floor()}
+    return {'op_bus': op_bus(), 'op_arrive': op_arrive(), 'op_arrive_color': op_arrive_color(), 'op_floor': op_floor()}
 
 
 if __name__ == '__main__':
     out = '/tmp/opening_preview.png'
     imgs = images()
     sheet = Image.new('RGBA', (W * 2, H * 2))
-    for i, k in enumerate(['title_bg', 'op_bus', 'op_arrive', 'op_arrive_color']):
+    for i, k in enumerate(['op_bus', 'op_arrive', 'op_arrive_color', 'op_floor']):
         sheet.paste(imgs[k], ((i % 2) * W, (i // 2) * H))
     sheet.save(out)
     print(out)

@@ -232,6 +232,15 @@ static class Program
             File.Delete(Path.Combine(now, "save.json"));
             Check(!SaveMove.Adopt(old, now) && S(now) == null, "그 저장을 지워도 예전 것이 끼어들지 않음");
             Check(!SaveMove.Adopt(old, old) && S(old) == "A", "이름이 그대로면 아무 일 없음");
+            // 게임 이름을 달집으로 바꾼 뒤: 가장 최근 이름의 저장을 가져오고, 한 번만
+            string moon = Path.Combine(root, "MyLittleFarmstead", "Moonhouse"), late = Path.Combine(root, "MyLittleFarmstead", "My Little Farmstead"), early = Path.Combine(root, "DefaultCompany", "My Little Farmstead");
+            Directory.CreateDirectory(early); File.WriteAllText(Path.Combine(early, "save.json"), "EARLY");
+            Directory.CreateDirectory(late); File.WriteAllText(Path.Combine(late, "save.json"), "LATE");
+            Check(SaveMove.AdoptNewest(root, moon) == late && S(moon) == "LATE" && S(late) == "LATE", "이름을 바꿔도 가장 최근 저장을 이어 함");
+            File.Delete(Path.Combine(moon, "save.json"));
+            Check(SaveMove.AdoptNewest(root, moon) == null && S(moon) == null, "바꾼 뒤 새로 시작해도 더 예전 저장이 끼어들지 않음");
+            Directory.Delete(moon, true); Directory.Delete(late, true);
+            Check(SaveMove.AdoptNewest(root, moon) == early && S(moon) == "EARLY", "아주 예전 폴더만 있어도 이어 함");
         }
         finally { Directory.Delete(root, true); }
     }

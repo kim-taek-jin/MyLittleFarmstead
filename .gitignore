@@ -107,5 +107,5 @@ __pycache__/
 !/Tools/check/**/*.csproj
 /Tools/check/**/obj/
 
-# 자동 점검(메뉴: 내 작은 농장 > 자동 점검)이 만든 사진과 기록
+# 자동 점검(메뉴: 달집 > 자동 점검)이 만든 사진과 기록
 /AutoTour/

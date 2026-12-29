@@ -1,13 +1,13 @@
 using UnityEditor;
 using UnityEditor.SceneManagement;
 
-// 메뉴: 내 작은 농장 > 자동 점검. 게임을 켜고 AutoTour가 스스로 한 바퀴 돌게 함 (에디터 전용)
+// 메뉴: 달집 > 자동 점검. 게임을 켜고 AutoTour가 스스로 한 바퀴 돌게 함 (에디터 전용)
 static class AutoTourMenu
 {
-    [MenuItem("내 작은 농장/자동 점검/한국어")] static void RunKo() => Run("ko");
-    [MenuItem("내 작은 농장/자동 점검/영어")] static void RunEn() => Run("en");
-    [MenuItem("내 작은 농장/자동 점검/한국어", true)] static bool CanRunKo() => CanRun();
-    [MenuItem("내 작은 농장/자동 점검/영어", true)] static bool CanRunEn() => CanRun();
+    [MenuItem("달집/자동 점검/한국어")] static void RunKo() => Run("ko");
+    [MenuItem("달집/자동 점검/영어")] static void RunEn() => Run("en");
+    [MenuItem("달집/자동 점검/한국어", true)] static bool CanRunKo() => CanRun();
+    [MenuItem("달집/자동 점검/영어", true)] static bool CanRunEn() => CanRun();
 
     static void Run(string language)
     {
@@ -24,10 +24,10 @@ static class AutoTourMenu
     static bool CanRun() => !EditorApplication.isPlayingOrWillChangePlaymode && !EditorApplication.isCompiling;
 
     // 상점에 올릴 1920x1080 사진 (F-5c). 언어마다 한 번씩
-    [MenuItem("내 작은 농장/상점 사진 찍기/한국어")] static void StoreKo() => Store("ko");
-    [MenuItem("내 작은 농장/상점 사진 찍기/영어")] static void StoreEn() => Store("en");
-    [MenuItem("내 작은 농장/상점 사진 찍기/한국어", true)] static bool CanStoreKo() => CanRun();
-    [MenuItem("내 작은 농장/상점 사진 찍기/영어", true)] static bool CanStoreEn() => CanRun();
+    [MenuItem("달집/상점 사진 찍기/한국어")] static void StoreKo() => Store("ko");
+    [MenuItem("달집/상점 사진 찍기/영어")] static void StoreEn() => Store("en");
+    [MenuItem("달집/상점 사진 찍기/한국어", true)] static bool CanStoreKo() => CanRun();
+    [MenuItem("달집/상점 사진 찍기/영어", true)] static bool CanStoreEn() => CanRun();
 
     static void Store(string language)
     {

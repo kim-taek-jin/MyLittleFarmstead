@@ -1,4 +1,4 @@
-"""Generate all pixel art for My Little Farmstead.
+"""Generate all pixel art for Moonhouse.
 
 Usage (from repo root):  python3 Tools/pixelart/generate.py
 
@@ -379,8 +379,8 @@ def main():
         exported['World'].append(export('World', name, canvas))
 
     # ---- title screen, the short opening and the first-day guide arrow (D-1) ----
-    import opening
-    for name, img in opening.images().items():
+    import opening, moonhouse
+    for name, img in {**opening.images(), **moonhouse.images()}.items():
         export_image('World', name, img)
     exported['World'].append(export('World', 'guide_arrow', opening.guide_arrow()))
     for name, canvas in (('step_meal', opening.step_meal()), ('step_seeds', opening.step_seeds())):

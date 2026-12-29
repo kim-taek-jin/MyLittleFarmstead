@@ -19,6 +19,7 @@ def check(final):
     ps = read('ProjectSettings/ProjectSettings.asset')
     get = lambda k: (re.search(r'(?m)^  ' + k + r': ?(.*)$', ps) or ['', ''])[1].strip()
     if get('companyName') in ('', 'DefaultCompany'): bad.append('회사 이름이 DefaultCompany')
+    if get('productName') != 'Moonhouse': bad.append('게임 이름이 Moonhouse가 아님: ' + get('productName'))
     if 'DefaultCompany' in ps: bad.append('앱 식별자(applicationIdentifier)에 DefaultCompany')
     if get('m_ShowUnitySplashScreen') != '0': bad.append('유니티 로고 화면이 켜짐')
     icon = re.search(r'm_BuildTargetIcons:\n  - m_BuildTarget: \n    m_Icons:\n    - serializedVersion: 2\n      m_Icon: \{fileID: 2800000, guid: (\w+)', ps)
@@ -48,7 +49,7 @@ def check(final):
     for f in ('Galmuri-OFL', 'OFL', 'LiberationSans-OFL'):
         if f not in shown or not os.path.exists(os.path.join(ROOT, 'Assets/Resources/Fonts', f + '.txt')): bad.append('게임 안에서 볼 수 없는 글꼴 사용권: ' + f)
     if final:
-        if get('companyName') == 'MyLittleFarmstead' and 'Maker = ""' in read('Assets/Script/EndingState.cs'): bad.append('제작자 이름을 아직 안 정함 (companyName, Ending.Maker, SaveMove의 OldCompanies)')
+        if get('companyName') == 'MyLittleFarmstead' and 'Maker = ""' in read('Assets/Script/EndingState.cs'): bad.append('제작자 이름을 아직 안 정함 (companyName, Ending.Maker, SaveMove의 OldNames)')
         if re.search(r'StoreUrl = "https://itch.io/"', demo): bad.append('가게 주소(DemoConfig.StoreUrl)가 임시 주소')
     return bad
 

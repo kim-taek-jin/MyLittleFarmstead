@@ -1546,7 +1546,7 @@ Unity 없이 게임을 볼 수 있게, 같은 픽셀 아트와 규칙을 자바�
 - **아이콘**: `Assets/Icon/app_icon.png` ← `Tools/pixelart/icon.py` (반은 회색, 반은 색이 돌아온 감)
 - **유니티 로고 화면** 끔, 버전은 `DemoConfig.Version`과 같게
 - **회사 이름**: 임시로 `MyLittleFarmstead`. 저장 폴더가 바뀌므로 `SaveMove.cs`가 처음 켤 때 예전 저장을 한 번 복사함 (예전 것은 남김). 소리 크기와 언어 설정은 처음 값으로 돌아감
-  - 제작자 이름을 정하면: `ProjectSettings`의 companyName과 applicationIdentifier, `Ending.Maker`(크레딧)를 바꾸고, `SaveMove.OldCompanies` 맨 앞에 `"MyLittleFarmstead"`를 더하기
+  - 제작자 이름을 정하면: `ProjectSettings`의 companyName과 applicationIdentifier, `Ending.Maker`(크레딧)를 바꾸고, `SaveMove.OldNames` 맨 앞에 `("MyLittleFarmstead", "Moonhouse")`를 더하기
 - **개발용 키**: F1~F10은 출시판에서 원래 꺼져 있음. 묻지 않고 저장을 지우던 Ctrl+Shift+N도 개발용으로만. F9 불러오기는 뺌
 - **검사**: `Tools/check/release.py` (check.sh에 들어 있음). 출처 목록에 없는 그림이나 사용권 파일 없는 글꼴이 들어오면 알려 줌. 출시 바로 전에는 `--final`
 
@@ -1562,12 +1562,12 @@ Unity 없이 게임을 볼 수 있게, 같은 픽셀 아트와 규칙을 자바�
 ## F-5c: 상점 자료
 
 - 글과 순서표: `Docs/store/STORE_PAGE.md` (소개 글 한/영, 고를 스크린샷, 예고편 순서, AI 사용 공개 문구, 페이지 설정)
-- 상점 그림: `python3 Tools/pixelart/store.py` → `Docs/store/art`. 게임 그림을 그대로 읽어 배치하므로, 집이나 이웃 그림이 바뀌면 다시 돌리기
-- 스크린샷: 메뉴 **내 작은 농장 > 상점 사진 찍기 > 한국어 / 영어** (`AutoTour.StoreShots`). Game 창이 1920x1080이 아니면 알려 주고 멈춤. 언어 설정은 끝나면 원래대로
+- 상점 그림: `python3 Tools/pixelart/moonhouse.py` → `Docs/store/art`. 게임 그림을 그대로 읽어 배치하므로, 이웃 그림이 바뀌면 다시 돌리기
+- 스크린샷: 메뉴 **달집 > 상점 사진 찍기 > 한국어 / 영어** (`AutoTour.StoreShots`). Game 창이 1920x1080이 아니면 알려 주고 멈춤. 언어 설정은 끝나면 원래대로
 
 ## F-5d: 빌드와 친구 테스트
 
-- **빌드 메뉴** (`Assets/Editor/BuildMenu.cs`): 내 작은 농장 > 빌드. 점검용 맥, 맥·윈도우 체험판, 맥·윈도우 정식판 → `Builds/`에 폴더와 zip. 체험판은 `DEMO_BUILD`를 그 빌드에만 붙임. 순서는 `Docs/RELEASE_STEPS.md`
+- **빌드 메뉴** (`Assets/Editor/BuildMenu.cs`): 달집 > 빌드. 점검용 맥, 맥·윈도우 체험판, 맥·윈도우 정식판 → `Builds/`에 폴더와 zip. 체험판은 `DEMO_BUILD`를 그 빌드에만 붙임. 순서는 `Docs/RELEASE_STEPS.md`
 - **빌드에서만 깨지는 것**: `Shader.Find`로만 찾는 셰이더는 빌드에서 빠질 수 있음 → `Sprite-Unlit-Default`(밤 불빛, 별, 반딧불이)를 GraphicsSettings의 Always Included Shaders에 넣음. 새 셰이더를 이름으로 찾으면 `release.py`가 알려 줌 (목록 `known`에 guid를 더하기)
 - **영어 점검**: 자동 점검을 언어별로 (`AutoTour.LanguageFlag`). 영어 화면에 남은 한글은 `[안 됨]`, 칸을 벗어난 글은 `[넘침]`. `Tools/check/texts.py`는 코드의 두 언어 글을 짝지어 빠진 영어, 다른 키 표시, 다른 색 태그를 잡음. `--dump 파일`로 영어 글만 뽑아 원어민에게 보여 줄 수 있음
 - **영어 복수**: `Loc.T`의 영어에 `{n} day(s)`라고 쓰면 화면에는 "1 day", "3 days"
@@ -1660,6 +1660,14 @@ Unity 없이 게임을 볼 수 있게, 같은 픽셀 아트와 규칙을 자바�
 - 새 게임에서만 켜짐 (`story.first.on`). 예전 저장에는 안내가 없음
 - **막차와 짝**: 할머니가 "볕이 잘 들어서"라고 둘러댄 방바닥 이야기가 `LastBus.PrepLines(2)`에서 풀림. 에필로그의 엎어 둔 그릇도 여기서 옴
 - 웹 미리보기(`game.js`)는 예전 안내 그대로
+
+## 게임 이름: 달집 (Moonhouse)
+
+- 정월 대보름의 달집에서. 화면 글자는 한국어 **달집**, 영어 **Moonhouse**(한 단어). `productName`은 Moonhouse, 빌드 파일은 `Moonhouse.app` / `Moonhouse.exe`, 유니티 메뉴는 **달집 >** …
+- 바꾸지 않은 것: 저장소와 맥의 폴더 이름, 회사 이름(제작자 이름을 정하면), 앱 식별자, `generate.py`와 `icon.py`의 guid 씨앗 `mylittlefarmstead/` (바꾸면 그림 연결이 모두 끊어짐)
+- **저장**: 게임 이름이 저장 폴더 이름이라 폴더가 바뀜 → `SaveMove.OldNames`에서 가장 최근 저장을 한 번 복사. 소리 크기와 언어는 처음 값으로 돌아감
+- **그림**: `Tools/pixelart/moonhouse.py` 한 곳. 제목 화면(`title_bg` 384x216, `title_fire` 여덟 장, `title_logo_ko/en`)과 상점 그림. 불이 닿는 곳만 색이 있고 멀수록 회색
+- 제목 화면의 불과 이름 자리는 `TitleScreen.cs`의 상수(칸 단위)와 `moonhouse.py`의 `TITLE_*`가 같아야 함
 
 ## 여덟 번째 자동 점검 (한국어)
 

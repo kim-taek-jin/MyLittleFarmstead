@@ -1,12 +1,16 @@
 using System.IO;
 using UnityEngine;
 
-// 회사 이름이 바뀌어도 하던 저장을 잃지 않게 (F-5a)
+// 회사 이름이나 게임 이름이 바뀌어도 하던 저장을 잃지 않게 (F-5a)
 public static class SaveMove
 {
-    // 저장 폴더 이름에는 회사 이름이 들어가서, 이름을 바꾸면 예전 저장이 안 보임. 처음 켤 때 한 번만 옮겨 옴.
-    // 제작자 이름을 정해 회사 이름을 또 바꾸면, 그때까지 쓰던 이름을 여기에 덧붙이기 (새것이 앞)
-    static readonly string[] OldCompanies = { "DefaultCompany" };
+    // 저장 폴더 이름에는 회사 이름과 게임 이름이 들어가서, 이름을 바꾸면 예전 저장이 안 보임. 처음 켤 때 한 번만 옮겨 옴.
+    // 제작자 이름을 정해 회사 이름을 또 바꾸면, 그때까지 쓰던 이름을 여기에 덧붙이기 (새것이 앞). 게임 이름은 2026년 12월에 Moonhouse로 바꿈
+    public static readonly (string company, string game)[] OldNames =
+    {
+        ("MyLittleFarmstead", "My Little Farmstead"),
+        ("DefaultCompany", "My Little Farmstead"),
+    };
     const string MovedMark = "save_moved.txt";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -17,10 +21,21 @@ public static class SaveMove
         {
             string here = Application.persistentDataPath;                                   // .../회사 이름/게임 이름
             string root = Path.GetDirectoryName(Path.GetDirectoryName(here));
-            foreach (string company in OldCompanies)
-                if (Adopt(Path.Combine(root, company, Application.productName), here)) { Debug.Log("[SaveSystem] Copied the save from the old folder: " + company); break; }
+            string from = AdoptNewest(root, here);
+            if (from != null) Debug.Log("[SaveSystem] Copied the save from the old folder: " + from);
         }
         catch (System.Exception e) { Debug.LogWarning("[SaveSystem] Could not copy the old save: " + e.Message); }
+    }
+
+    // 새 이름부터 차례로 보고, 저장을 찾은 첫 폴더에서만 가져옴 (더 오래된 저장이 섞이지 않게)
+    public static string AdoptNewest(string root, string to)
+    {
+        foreach (var (company, game) in OldNames)
+        {
+            string from = Path.Combine(root, company, game);
+            if (Adopt(from, to)) return from;
+        }
+        return null;
     }
 
     // 예전 폴더의 저장을 새 폴더로 복사 (예전 것은 그대로 둠). 이미 옮겼거나 새 폴더에 저장이 있으면 아무것도 안 함

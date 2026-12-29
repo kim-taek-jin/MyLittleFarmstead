@@ -3,6 +3,12 @@
 스팀과 itch.io에 그대로 옮겨 붙일 수 있게 적은 초안입니다. **[확인]**은 올리기 전에 직접 정하거나 확인할 것입니다.
 글에는 지금 게임에 있는 것만 적었습니다. 내용이 바뀌면 여기도 고칩니다.
 
+## 0. 이름
+
+**달집** (영어 **Moonhouse**, 한 단어). 정월 대보름에 이웃들이 함께 쌓고 태우는 달집에서 왔습니다. 도시에서 가져온 것 하나를 태우는 날이고, 마을에 색이 번지는 날이며, 두 번째 겨울에 다시 돌아오는 날입니다.
+
+**[확인]** 스팀 검색(moonhouse, moon house, 달집)과 특허정보검색 KIPRIS에서 같은 이름의 게임이나 상표가 있는지 직접 찾아보기. 웹 검색으로만 확인했습니다.
+
 ## 1. 짧은 소개 (스팀 300자까지)
 
 **English**
@@ -17,7 +23,7 @@
 
 **The last bus leaves. You are standing in front of an old house, holding one suitcase.**
 
-*My Little Farmstead* is a quiet pixel-art game about resting, set in a village in the Korean countryside. The world starts almost gray. Color comes back a little at a time, as you live there and spend time with the people around you.
+*Moonhouse* is a quiet pixel-art game about resting, set in a village in the Korean countryside. The world starts almost gray. Color comes back a little at a time, as you live there and spend time with the people around you.
 
 **Things that take time**
 Boil soybeans and hang them to dry, then open and close the jar lids with the weather until the soy sauce is ready. Dry persimmons and red peppers. Make kimchi for the winter with the whole village. You can't hurry any of it.
@@ -42,7 +48,7 @@ Your heart sets the seasons. When the year is over, a letter arrives from your o
 
 **막차가 떠납니다. 여행 가방 하나를 들고, 오래 비어 있던 집 앞에 서 있습니다.**
 
-《My Little Farmstead》는 한국 시골 마을에서 쉬어 가는 조용한 픽셀 게임입니다. 세상은 거의 회색으로 시작합니다. 그곳에서 살고 사람들과 시간을 보내는 동안, 색이 조금씩 돌아옵니다.
+《달집》은 한국 시골 마을에서 쉬어 가는 조용한 픽셀 게임입니다. 세상은 거의 회색으로 시작합니다. 그곳에서 살고 사람들과 시간을 보내는 동안, 색이 조금씩 돌아옵니다.
 
 **기다려야 익는 것들**
 콩을 삶아 메주를 매달고, 날씨에 맞춰 장독 뚜껑을 여닫으며 장이 익기를 기다립니다. 곶감과 고추를 말리고, 온 마을이 모여 김장을 합니다. 서두를 수 있는 일은 하나도 없습니다.
@@ -65,7 +71,7 @@ Your heart sets the seasons. When the year is over, a letter arrives from your o
 
 ## 3. 그림 (`Docs/store/art`)
 
-`python3 Tools/pixelart/store.py`로 다시 만듭니다. 글씨는 게임 이름만 들어 있습니다 (스팀은 할인, 평점, 홍보 문구를 그림에 넣지 못하게 함).
+보름달 아래 타오르는 달집과 이웃들, 왼쪽 회색 속에 가방을 든 나. `python3 Tools/pixelart/moonhouse.py`로 다시 만듭니다. 파일 이름 끝에 `_ko`가 붙은 것은 한국어 이름(달집), 없는 것은 영어 이름(Moonhouse)입니다. 스팀에서는 언어마다 다른 그림을 올릴 수 있습니다. 글씨는 게임 이름만 들어 있습니다 (스팀은 할인, 평점, 홍보 문구를 그림에 넣지 못하게 함).
 
 | 쓰는 곳 | 파일 |
 |---|---|
@@ -81,13 +87,13 @@ Your heart sets the seasons. When the year is over, a letter arrives from your o
 | itch.io 표지 630x500 | `itch_cover_630x500.png` |
 | 앱 아이콘 | `Assets/Icon/app_icon.png` |
 
-**[확인]** 스팀 공식 문서를 이 작업 환경에서 직접 열 수 없어서 크기는 검색 결과로 확인했습니다. 큰 그림, 세로 그림, 페이지 배경, 라이브러리 이름의 크기는 공식 문서가 아니라 다른 안내 글에서 온 값입니다. 스팀 관리 화면에 올릴 때 적혀 있는 크기와 다르면 `store.py`의 `SIZES`를 고치면 됩니다.
+**[확인]** 스팀 공식 문서를 이 작업 환경에서 직접 열 수 없어서 크기는 검색 결과로 확인했습니다. 큰 그림, 세로 그림, 페이지 배경, 라이브러리 이름의 크기는 공식 문서가 아니라 다른 안내 글에서 온 값입니다. 스팀 관리 화면에 올릴 때 적혀 있는 크기와 다르면 `moonhouse.py`의 `SIZES`를 고치면 됩니다.
 
 ## 4. 스크린샷
 
 ### 찍는 법
 1. 유니티 Game 창 위쪽에서 크기를 **Full HD (1920x1080)** 로 고르기
-2. 메뉴 **내 작은 농장 > 상점 사진 찍기 > 한국어**, 끝나면 **영어**로 한 번 더
+2. 메뉴 **달집 > 상점 사진 찍기 > 한국어**, 끝나면 **영어**로 한 번 더
 3. `AutoTour/store_ko_…`, `AutoTour/store_en_…` 폴더의 `shots`가 원본, `sheet_*.jpg`가 한눈에 보는 그림, `report.txt`가 번호와 장면 이름
 
 ### 고를 여덟 장 (올릴 순서)
@@ -123,7 +129,7 @@ Your heart sets the seasons. When the year is over, a letter arrives from your o
 | 22~27초 | 여름 개울에 발 담그기, 봉숭아 물들이기 | Rest is part of the work. / 쉬는 것도 일이에요. |
 | 27~33초 | 가을 논, 벼 베기, 추석 보름달 | (자막 없음) |
 | 33~39초 | 김장 날, 온 마을이 모임 | A year in a Korean village. / 한국 시골 마을에서 보내는 한 해. |
-| 39~45초 | 4~8초와 같은 농장, 이번에는 색이 가득. 게임 이름 | My Little Farmstead / 찜하기 안내 |
+| 39~45초 | 4~8초와 같은 농장, 이번에는 색이 가득. 게임 이름 | Moonhouse / 달집, 찜하기 안내 |
 
 **찍는 법**
 - 맥에서 `Shift + Command + 5`로 Game 창만 녹화 (또는 무료 프로그램 OBS). 1920x1080, 초당 60장

@@ -5,17 +5,17 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// 메뉴: 내 작은 농장 > 빌드 (F-5d). 결과는 프로젝트 폴더의 Builds/ (저장소에는 안 올라감). 순서는 Docs/RELEASE_STEPS.md
+// 메뉴: 달집 > 빌드 (F-5d). 결과는 프로젝트 폴더의 Builds/ (저장소에는 안 올라감). 순서는 Docs/RELEASE_STEPS.md
 //  체험판은 DEMO_BUILD를 이 빌드에만 붙이므로 프로젝트 설정은 바뀌지 않음
 static class BuildMenu
 {
-    const string Exe = "MyLittleFarmstead", ReadMe = "Docs/playtest/READ_ME_FIRST.txt";
+    const string Exe = "Moonhouse", ReadMe = "Docs/playtest/READ_ME_FIRST.txt";
 
-    [MenuItem("내 작은 농장/빌드/1 점검용 맥 (개발 키 켜짐)")] static void MacDev() => Build(BuildTarget.StandaloneOSX, false, true);
-    [MenuItem("내 작은 농장/빌드/2 맥 체험판")] static void MacDemo() => Build(BuildTarget.StandaloneOSX, true, false);
-    [MenuItem("내 작은 농장/빌드/3 윈도우 체험판")] static void WinDemo() => Build(BuildTarget.StandaloneWindows64, true, false);
-    [MenuItem("내 작은 농장/빌드/4 맥 정식판")] static void MacFull() => Build(BuildTarget.StandaloneOSX, false, false);
-    [MenuItem("내 작은 농장/빌드/5 윈도우 정식판")] static void WinFull() => Build(BuildTarget.StandaloneWindows64, false, false);
+    [MenuItem("달집/빌드/1 점검용 맥 (개발 키 켜짐)")] static void MacDev() => Build(BuildTarget.StandaloneOSX, false, true);
+    [MenuItem("달집/빌드/2 맥 체험판")] static void MacDemo() => Build(BuildTarget.StandaloneOSX, true, false);
+    [MenuItem("달집/빌드/3 윈도우 체험판")] static void WinDemo() => Build(BuildTarget.StandaloneWindows64, true, false);
+    [MenuItem("달집/빌드/4 맥 정식판")] static void MacFull() => Build(BuildTarget.StandaloneOSX, false, false);
+    [MenuItem("달집/빌드/5 윈도우 정식판")] static void WinFull() => Build(BuildTarget.StandaloneWindows64, false, false);
 
     static void Build(BuildTarget target, bool demo, bool dev)
     {

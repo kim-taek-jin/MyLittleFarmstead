@@ -157,7 +157,7 @@ public static class Ending
     }
 
     // ---------------------------------------------------------------- 크레딧 (점수·등급 없음)
-    public static CreditPage MakerPage => new CreditPage(null, Loc.T("My Little Farmstead", "My Little Farmstead"), (Maker.Length > 0 ? Loc.T($"Made by {Maker}", $"만든 사람: {Maker}") + "\n\n" : "") + Loc.T("Fonts: Galmuri11, Pixelify Sans (SIL Open Font License 1.1)\nMade with Unity", "글꼴: 갈무리11, Pixelify Sans (SIL 오픈 폰트 라이선스 1.1)\nUnity로 만들었어요"));
+    public static CreditPage MakerPage => new CreditPage(null, Loc.T("Moonhouse", "달집"), (Maker.Length > 0 ? Loc.T($"Made by {Maker}", $"만든 사람: {Maker}") + "\n\n" : "") + Loc.T("Fonts: Galmuri11, Pixelify Sans (SIL Open Font License 1.1)\nMade with Unity", "글꼴: 갈무리11, Pixelify Sans (SIL 오픈 폰트 라이선스 1.1)\nUnity로 만들었어요"));
     public static List<CreditPage> Credits(StoryState s)
     {
         string wish = Rites.WishText(s.rites.wish), hope = Spring.HopeText(s.spring.hope);
