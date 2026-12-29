@@ -436,6 +436,13 @@ public class HUD : MonoBehaviour
         panel.localScale = new Vector3(scale, scale, 1f);
     }
 
+    // 화면 위 끝에서 공지 창까지의 거리
+    float AnnounceTop()
+    {
+        RectTransform panel = (RectTransform)announcePanel.transform;
+        return root.rect.height * 0.5f - panel.anchoredPosition.y - panel.sizeDelta.y * panel.localScale.y * 0.5f;
+    }
+
     void ShowAnnouncement(string message, float duration)
     {
         if (announcePanel == null) return;
@@ -453,9 +460,12 @@ public class HUD : MonoBehaviour
         UpdateDialogue();
         UpdateAlbum();
 
+        // 키가 큰 창(여름부터의 일지)이 알림 자리까지 올라오면, 알림은 창을 닫을 때까지 기다림
+        bool covered = AnnouncementOpen && AnnounceTop() < 64f + ToastHeight;
         for (int i = toasts.Count - 1; i >= 0; i--)
         {
             ToastEntry t = toasts[i];
+            if (covered) { t.group.alpha = 0f; continue; }
             t.timeLeft -= dt;
             if (t.timeLeft <= 0f)
             {

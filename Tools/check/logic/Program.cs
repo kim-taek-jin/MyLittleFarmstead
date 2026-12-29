@@ -920,7 +920,7 @@ static class Program
         Check(Autumn.TakeInMat(a) && !Autumn.TakeInMat(a) && a.peppers == 8 && a.sun == 1, "걷어도 잃지 않음");
         Autumn.MatNight(a, false); Check(a.sun == 1, "처마 밑에서는 안 마름");
         a.matOut = true; Autumn.MatNight(a, false); Check(!Autumn.PeppersDry(a), "아직 이틀"); Autumn.MatNight(a, false);
-        Check(Autumn.PeppersDry(a) && !Autumn.TakeInMat(a) && Autumn.TakePowder(a) == 4 && a.peppers == 0 && Autumn.CanSpread(st, 4), "맑은 사흘 뒤 고춧가루, 다시 널 수 있음");
+        Check(Autumn.PeppersDry(a) && Autumn.TakeInMat(a) && !a.matOut && Autumn.PeppersDry(a) && Autumn.TakePowder(a) == 4 && a.peppers == 0 && Autumn.CanSpread(st, 4), "맑은 사흘 뒤 고춧가루, 다시 널 수 있음");
         Check(ItemDB.Get("Gochugaru").sellPrice <= 2 * ItemDB.Get("Red Pepper").sellPrice, "말려서 버는 장사가 아님");
         // 소나기
         Check(Autumn.Shower(st, D(9), 15) == null && Autumn.Shower(st, D(10), 14) == false && Autumn.Shower(st, D(10), 15) == true && Autumn.Shower(st, D(10), 16) == true && Autumn.Shower(st, D(10), 17) == false, "10일째 3~5시에만");

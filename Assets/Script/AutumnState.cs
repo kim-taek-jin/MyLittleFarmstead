@@ -140,7 +140,7 @@ public static class Autumn
     // 비 오는 아침, 또는 소나기: 널려 있으면 누가 걷어 둠. 걷었으면 true
     public static bool TakeInMat(AutumnState a)
     {
-        if (a.peppers == 0 || !a.matOut || PeppersDry(a)) return false;
+        if (a.peppers == 0 || !a.matOut) return false;     // 다 마른 것도 비는 피함 (바구니에서 그대로 거둠)
         a.matOut = false;
         return true;
     }

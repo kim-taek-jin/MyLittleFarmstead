@@ -22,7 +22,7 @@ public class AutoTour : MonoBehaviour
     static bool Store => store != "";
     Lang languageBefore;
 
-    const int CellWidth = 800, Columns = 3, Rows = 4, Gap = 8;
+    const int CellWidth = 800, Columns = 3, Rows = 6, Gap = 8;
 
     static string folder;
     readonly List<Color32[]> cells = new List<Color32[]>();
@@ -562,8 +562,21 @@ public class AutoTour : MonoBehaviour
         Villager who = Villager.Find(id);
         if (who == null) { Fail(def.name + ": 마을에 없음"); yield break; }
         yield return Frames(2);
-        if (!who.Shown) { hour = 19; yield return Go("Market", new Vector2(0f, -4.6f), hour); }   // 부탁한 일터에 나가 있으면 저녁에
+        if (!who.Shown)                                             // 부탁한 일터에 나가 있으면 그리로 가서
+        {
+            int work = System.Array.FindIndex(NeighborScenes.Spots, x => x.who == id && Neighbors.WaitingAt(def, S.Get(id), Clock.day, hour, x.id));
+            if (work < 0) { Fail(def.name + ": 마을에도 일터에도 없음"); yield break; }
+            NeighborScenes.Spot spot = NeighborScenes.Spots[work];
+            yield return Go(spot.scene, spot.at + new Vector2(0f, -0.5f), hour);
+            yield return Press(def);
+            yield break;
+        }
         yield return Go("Market", (Vector2)who.transform.position + new Vector2(0f, -0.8f), hour);
+        yield return Press(def);
+    }
+
+    IEnumerator Press(VillagerDef def)
+    {
         KeyInput.Press(KeyCode.E);
         yield return Frames(4);
         if (!HUD.DialogueOpen) Fail(def.name + ": E를 눌러도 대화가 열리지 않음");
