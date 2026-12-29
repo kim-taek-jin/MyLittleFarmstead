@@ -205,14 +205,18 @@ public class TitleScreen : MonoBehaviour
         Time.timeScale = 1f;
         DataManager data = DataManager.instance;
         if (data != null)
+        {
             HUD.Toast(Loc.T($"Welcome back. Day {data.Today}.", $"다시 왔어요. {data.Today}일째."));
+            SceneManager.LoadScene("Farm");      // 타이틀 뒤의 농장은 저장을 읽기 전에 만들어진 것이라, 읽은 상태로 다시
+        }
     }
 
-    // 저장이 없을 때: DataManager가 이미 새 게임 상태라, 바로 오프닝
+    // 저장이 없을 때: DataManager가 이미 새 게임 상태라, 농장만 그 상태로 다시 불러오고 오프닝
     void StartFresh()
     {
         Close();
-        Opening.Play();
+        Opening.PlayOnNextLoad = true;
+        SceneManager.LoadScene("Farm");
     }
 
     // 저장이 있을 때: 저장을 지우고 농장을 다시 불러온 뒤 오프닝

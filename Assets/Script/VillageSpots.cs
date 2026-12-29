@@ -54,7 +54,7 @@ public class VillageSpots : MonoBehaviour
             string hint = LastBusScenes.VillageHint(id) ?? StationeryScenes.VillageHint(id) ?? SummerScenes.VillageHint(id) ?? AutumnScenes.VillageHint(id) ?? Hint(SeasonIndex(data));   // F-2a: 단오, 복날
             if (hint != null) HUD.Toast(hint, 2.6f);
         }
-        if (id == "bridge" || !AreaKit.PressedE()) return;
+        if (id == "bridge" || !AreaKit.PressedE() || SmallDayScenes.Claims(p.transform.position)) return;
 
         if (LastBusScenes.TryVillage(id) || StationeryScenes.TryVillage(id) || SummerScenes.TryVillage(id) || AutumnScenes.TryVillage(id)) return;
         switch (id)

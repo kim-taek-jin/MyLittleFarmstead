@@ -75,7 +75,7 @@ public class Opening : MonoBehaviour
         RectTransform box = ScreenUI.Box("Caption", root, ScreenUI.Border, ScreenUI.Fill);
         ScreenUI.At(box, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(1448f, 116f));
         caption = ScreenUI.Label("Text", box, 36f, TextAlignmentOptions.Center, ScreenUI.Text);
-        ScreenUI.Stretch(caption.rectTransform, 18f);
+        ScreenUI.Stretch(caption.rectTransform, 12f);
         hint = ScreenUI.Label("Hint", root, 22f, TextAlignmentOptions.Right, ScreenUI.Dim);
         ScreenUI.At(hint.rectTransform, new Vector2(1f, 0f), new Vector2(-260f, 28f), new Vector2(480f, 34f));
         fade = ScreenUI.Rect("Fade", root, Color.black).GetComponent<Image>();

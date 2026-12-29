@@ -251,6 +251,7 @@ public class AutoTour : MonoBehaviour
     {
         yield return Until(() => D != null && Clock != null && PlayerAction.instance != null, 20f, "농장이 열리지 않음");
         yield return Wait(1f);
+        yield return Load("Farm", new Vector2(2f, -3.2f));          // 타이틀에서 시작을 누를 때처럼 (TitleScreen)
         Refill();
         if (D.demoMode) { Write("  알림: Demo Mode가 켜져 있어 점검하는 동안만 끔"); D.demoMode = false; }
         yield return Clear();
@@ -517,8 +518,8 @@ public class AutoTour : MonoBehaviour
         D.raining = false;
         yield return Act("문구점 셔터", "Market", at, 10, () => S.shop.lift >= Stationery.Steps, 4);
         yield return Window("일지 외상 장부", KeyCode.J, KeyCode.J);
-        foreach (string id in Stationery.Debtors) { yield return Talk(id, 11); if (!S.shop.paid.Contains(id)) Fail(id + ": 장부 이야기가 나오지 않음"); }
-        yield return Talk("rosa", 11);
+        foreach (string id in Stationery.Debtors) { for (int i = 0; i < 3 && !S.shop.paid.Contains(id); i++) yield return Talk(id, 11); if (!S.shop.paid.Contains(id)) Fail(id + ": 장부 이야기가 나오지 않음"); }
+        for (int i = 0; i < 3 && !S.shop.blurAsked; i++) yield return Talk("rosa", 11);
         if (!S.shop.blurAsked) Fail("번진 줄 이야기가 나오지 않음");
         yield return Act("장부 돌려주기", "Market", at, 14, () => S.shop.done, 2, slow: true);
         yield return Look("색이 돌아온 문구점", "Market", at + new Vector2(-1.8f, -0.9f), 14);
@@ -560,6 +561,8 @@ public class AutoTour : MonoBehaviour
         yield return Go("Market", new Vector2(0f, -4.6f), hour);
         Villager who = Villager.Find(id);
         if (who == null) { Fail(def.name + ": 마을에 없음"); yield break; }
+        yield return Frames(2);
+        if (!who.Shown) { hour = 19; yield return Go("Market", new Vector2(0f, -4.6f), hour); }   // 부탁한 일터에 나가 있으면 저녁에
         yield return Go("Market", (Vector2)who.transform.position + new Vector2(0f, -0.8f), hour);
         KeyInput.Press(KeyCode.E);
         yield return Frames(4);

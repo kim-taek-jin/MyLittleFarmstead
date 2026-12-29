@@ -218,7 +218,8 @@ public class HUD : MonoBehaviour
 
             TextMeshProUGUI cap = CreateText("Caption" + i, panel, 22f);
             cap.color = new Color(0.3f, 0.2f, 0.12f);
-            Place(cap.rectTransform, x - 10f, y - 204f, 320f, 64f);
+            cap.lineSpacing = -14f;                     // 도움말이 두 줄이어도 다음 줄 사진에 닿지 않게
+            Place(cap.rectTransform, x - 10f, y - 202f, 320f, 72f);
             albumCaptions[i] = cap;
         }
         albumPanel = panel.gameObject;

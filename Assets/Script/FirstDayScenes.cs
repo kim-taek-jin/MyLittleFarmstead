@@ -21,7 +21,6 @@ public class FirstDayScenes : MonoBehaviour
         if (Data == null) return;
         if (scene.name == "Market") { FirstDayGuide.SeeMarket(Story, Today); return; }
         if (scene.name != "Farm" || !FarmMap.Active) return;
-        if (!Story.first.on || Story.first.seeds) return;
         var go = new GameObject("FrontStep");
         SceneManager.MoveGameObjectToScene(go, scene);
         FirstDayScenes s = go.AddComponent<FirstDayScenes>();
@@ -32,7 +31,7 @@ public class FirstDayScenes : MonoBehaviour
     void Refresh()
     {
         string key = FirstDayGuide.MealOut(Story, Today) ? "step_meal" : FirstDayGuide.SeedsOut(Story, Today) ? "step_seeds" : null;
-        view.enabled = key != null;
+        view.enabled = key != null;                          // 자리는 늘 만들어 두고 (처음 켤 때는 새 게임 상태가 나중에 정해짐) 그림만 켜고 끔
         if (key != null) AreaKit.SetSprite(view, key, StepAt);
     }
 

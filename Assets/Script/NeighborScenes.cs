@@ -326,6 +326,8 @@ public class ChoreSpot : MonoBehaviour
         PlayerAction p = PlayerAction.instance;
         if (p == null || Vector2.Distance(p.transform.position, spot.at + new Vector2(0f, 0.3f)) > Reach) return;
         if (Villager.InRange != null || HUD.DialogueOpen || !(Open() || Kept) || !AreaKit.PressedE()) return;
+        if (SmallDayScenes.Claims(p.transform.position)) return;                             // 바로 옆에 오늘의 장면이 있으면 그쪽이 먼저
+        if (Neighbors.WaitingAt(Who, Progress, Today, Hour, spot.id) && StationeryScenes.TryTalk(Who)) return;   // 일자리에 나와 있어도 외상 장부 이야기부터
         if (Open()) Use(); else Look();
         Refresh();
     }

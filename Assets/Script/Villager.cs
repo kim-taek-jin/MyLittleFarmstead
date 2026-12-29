@@ -75,6 +75,7 @@ public class Villager : MonoBehaviour
     VillagerProgress Progress => Data != null ? Data.story.Get(villagerId) : null;
     static int Today => GameTimeManager.instance != null ? GameTimeManager.instance.day : 1;
     static int Hour => GameTimeManager.instance != null ? GameTimeManager.instance.hour : 12;
+    public bool Shown => body != null && body.enabled;      // 지금 이 자리에 보이는지 (일터에 나가 있으면 false)
     public Sprite Portrait => body != null ? body.sprite : null;
 
     public void Pulse() { pulse = 1f; RefreshVisual(); }

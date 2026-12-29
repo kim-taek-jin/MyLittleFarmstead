@@ -17,7 +17,7 @@ public static class SmallDayScenes
     public static Vector2 HallSeat => HallPoint(142, 110);                     // 비어 있는 자리
 
     public static Vector2 EavesAt => FarmMap.Anchor("door", new Vector2(3.5f, -0.15f)) + new Vector2(-1.3f, 0.15f);   // 왼쪽 창 앞 댓돌
-    public static readonly Vector2 PopAt = new Vector2(0.4f, -1.6f);
+    public static readonly Vector2 PopAt = new Vector2(0.6f, -0.45f);     // 장날 노점(지붕 끝 y -0.9)보다 위
     public static readonly Vector2 TubAt = new Vector2(7.2f, -8.8f), LineAt = new Vector2(12.2f, -8.85f);
     public static readonly Vector2 ChairAt = new Vector2(3.4f, -2.5f);
 
@@ -57,6 +57,13 @@ public static class SmallDayScenes
         Make(scene, "tofu", TofuAt, mat);
         Make(scene, "tap", TapAt, mat);
         Make(scene, "dark", CandleAt, mat);
+    }
+
+    // 오늘의 장면을 아직 안 봤고 그 앞에 서 있으면, 옆의 다른 [E]는 양보함
+    public static bool Claims(Vector2 player)
+    {
+        foreach (SmallDaySpot s in Object.FindObjectsByType<SmallDaySpot>(FindObjectsSortMode.None)) if (s.Claims(player)) return true;
+        return false;
     }
 
     static void Make(Scene scene, string id, Vector2 at, Material mat)
@@ -329,6 +336,9 @@ public class SmallDaySpot : MonoBehaviour
             p.transform.position = new Vector3(at.x + 0.42f, at.y + 0.85f + Mathf.Max(0f, -Mathf.Sin(beat)) * 0.1f, p.transform.position.z);
     }
 
+    float Near => id == "dark" ? 1.1f : 1.4f;
+    public bool Claims(Vector2 player) => Data != null && SmallDays.Here(Data.story, id, Today, Hour) && !SmallDays.Seen(Data.story, id) && Vector2.Distance(player, Front) <= Near;
+
     Vector2 Front => id == "swallow" ? at + new Vector2(0f, -0.5f) : id == "pop" ? at + new Vector2(0.3f, -0.6f) : id == "quilt" ? at + new Vector2(0f, 0.7f) : id == "haircut" ? at + new Vector2(0f, -0.4f) : id == "dark" ? SmallDayScenes.HallSeat : id == "tofu" ? at + new Vector2(0f, -0.4f) : id == "tap" ? at + new Vector2(0f, -0.2f) : at;
 
     void Update()
@@ -349,7 +359,7 @@ public class SmallDaySpot : MonoBehaviour
             bellAt = Time.time + 7f;
             Sfx.Play("door_bell", Mathf.Clamp01(1f - far / 16f) * 0.7f);                  // 가까울수록 크게
         }
-        if (far > (id == "dark" ? 1.1f : 1.4f)) { lastHint = null; return; }
+        if (far > Near) { lastHint = null; return; }
         string hint = SmallDays.Hint(id, seen);
         if (hint != null && hint != lastHint) HUD.Toast(hint, 2.6f);
         lastHint = hint;
