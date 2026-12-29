@@ -1000,7 +1000,6 @@ public class DataManager : MonoBehaviour
         inventory["Hoe"] = 1;
         inventory["Watering Can"] = 1;
         inventory["Scythe"] = 1;
-        inventory["Carrot Seed"] = 5;
         inventory["Apple"] = 3;
 
         gold = startingGold;
@@ -1016,7 +1015,7 @@ public class DataManager : MonoBehaviour
         market.StartNewDay(rng, Season.Winter);
         today = new DayLog();
         story = new StoryState();
-        story.Unlock(FirstDayGuide.OnKey);      // 첫날 안내는 새 게임에서만
+        FirstDayGuide.Begin(story);             // 첫 사흘 안내는 새 게임에서만 (당근 씨앗은 둘째 날 그릇에 담겨 옴)
         clearedResources.Clear();
         raining = false;
         snowing = false;
@@ -1086,6 +1085,7 @@ public class DataManager : MonoBehaviour
         Ending.Migrate(story, data.day);                              // F-4a
         LastBus.Migrate(story);
         Stationery.Migrate(story);
+        FirstDayGuide.Migrate(story);
         SecondWinter.Migrate(story);                                  // F-4b
         Autumn.Begin(story, data.day);                                // F-3a: 이미 가을인 저장은 오늘부터 가을 1일째
         raining = data.raining;

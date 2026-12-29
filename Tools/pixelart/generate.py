@@ -383,6 +383,8 @@ def main():
     for name, img in opening.images().items():
         export_image('World', name, img)
     exported['World'].append(export('World', 'guide_arrow', opening.guide_arrow()))
+    for name, canvas in (('step_meal', opening.step_meal()), ('step_seeds', opening.step_seeds())):
+        exported['World'].append(export('World', name, canvas))
 
     for name, img in AU.images(OUT).items():                       # F-3a: needs the village picture
         export_image('World', name, img)

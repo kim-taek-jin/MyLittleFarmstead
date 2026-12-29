@@ -259,6 +259,11 @@ public class AutoTour : MonoBehaviour
     IEnumerator Winter()
     {
         yield return Begin();
+        yield return Act("댓돌의 밥상", "Farm", FirstDayScenes.StepAt + new Vector2(0f, -0.7f), 7, () => S.first.ate, 2);
+        yield return Look("마을 가는 길 안내", "Farm", new Vector2(2f, -4.2f), 8);
+        foreach (string id in new[] { "theo", "mayor", "myeong", "rosa" }) yield return Talk(id, 10);
+        if (!S.first.returned) Fail("그릇 주인을 찾지 못함");
+        yield return Act("첫날 아궁이", "Farm", FarmMap.Anchor("agungi", new Vector2(1f, 0f)) + new Vector2(0f, -0.6f), 18, () => S.jang.fireToday, 2);
         yield return Places("겨울");
         yield return Look("집 안", "Home", new Vector2(0f, -1.6f), 9);
         yield return Room("mill", "방앗간", 11);
@@ -276,6 +281,7 @@ public class AutoTour : MonoBehaviour
         yield return Menus();
         Meet();
         yield return Card("첫 아침 요약");
+        yield return Act("둘째 날 씨앗 그릇", "Farm", FirstDayScenes.StepAt + new Vector2(0f, -0.7f), 8, () => S.first.seeds, 2);
 
         yield return ToDay(SmallDays.First);
         yield return Small("두부 장수", "tofu", "Market", SmallDayScenes.TofuAt + new Vector2(0f, -0.5f), 8);

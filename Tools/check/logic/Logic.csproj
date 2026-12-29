@@ -34,6 +34,7 @@
     <Compile Include="../.build/src/SmallDays.cs" />
     <Compile Include="../.build/src/LastBus.cs" />
     <Compile Include="../.build/src/Stationery.cs" />
+    <Compile Include="../.build/src/FirstDayGuide.cs" />
     <Compile Include="../.build/src/SoundRules.cs" />
     <Compile Include="../.build/src/VillageRumor.cs" />
     <Compile Include="../.build/src/VillageBroadcast.cs" />

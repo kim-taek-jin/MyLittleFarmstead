@@ -195,11 +195,15 @@ public class Villager : MonoBehaviour
         {
             Neighbors.Meet(p);
             Album.Report("villager_met", villagerId);
+            // 첫날: 빈 그릇을 들고 왔으면 인사만 하고 그릇 이야기로 (부탁은 다음에 말을 걸 때)
+            if (FirstDayScenes.Asking(def)) { HUD.Say(def.name, new[] { def.intro }, Portrait, () => FirstDayScenes.TryTalk(def)); return; }
             var first = new List<string> { def.intro };
             if (c != null && c.kind != ChapterKind.Letter && !Neighbors.NotYet(c)) first.AddRange(Invite(c, p));   // F-1: 다음 계절 이야기는 그 계절에
             HUD.Say(def.name, first.ToArray(), Portrait);
             return;
         }
+
+        if (FirstDayScenes.TryTalk(def)) return;
 
         // 절기 의식 (K-4): 동짓날 팥죽, 대보름 아침 부럼
         if (RiteScenes.TryTalk(def)) return;

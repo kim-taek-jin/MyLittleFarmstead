@@ -46,6 +46,7 @@ public static class WorldSpawner
         AutumnScenes.Create(scene, mat);          // F-3a: 송편, 추석, 벼 베기, 김장
         SecondWinterScenes.Create(scene, mat);    // F-4b: 두 번째 겨울
         LastBusScenes.Create(scene, mat);         // 막차에서 내린 사람
+        FirstDayScenes.Create(scene, mat);        // 첫 사흘: 댓돌의 밥상과 그릇
         StationeryScenes.Create(scene, mat);      // 문구점 외상 장부
         SmallDayScenes.Create(scene, mat);        // 아무 날도 아닌 날: 두부 장수, 쓸어 놓은 길, 언 수도, 정전
         SummerScenes.Create(scene, mat);          // F-2a: 처마 밑, 부침개, 모 세우기, 단오, 복날

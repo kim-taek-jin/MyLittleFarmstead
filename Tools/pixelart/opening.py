@@ -232,6 +232,92 @@ def op_arrive_color():
     return _dither_mix(gray, color, inside)
 
 
+def op_floor():
+    """The first night: a dark gray room, a suitcase nobody has opened, and one warm patch of floor under the quilt."""
+    room = _sprite('World/bg_home.png')
+    you = _sprite('Player/player_down_0.png')
+    box = you.getbbox()
+    head = you.crop((box[0], box[1], box[2], box[1] + 12))
+    room.alpha_composite(head, (25 - head.width // 2, 62))
+    px = room.load()
+    quilt = [px[x, 74] for x in range(room.width)]
+    for y in range(72, 76):                              # the quilt pulled up to the chin
+        for x in range(14, 37):
+            px[x, y] = quilt[x] if y > 72 else (250, 244, 236, 255)
+    _paste_canvas(room, _suitcase(), 226, 138)
+    gray = forest.gray(room)
+    gp = gray.load()
+    for y in range(gray.height):
+        for x in range(gray.width):
+            r, g, b, a = gp[x, y]
+            moon = 8 < y - 40 < 34 and 124 + (y - 40) * 0.5 < x < 164 + (y - 40) * 0.5      # moonlight through the paper window
+            k = 0.66 if moon or (125 <= x <= 162 and 7 <= y <= 29) else 0.36
+            gp[x, y] = (int(r * k * 0.92), int(g * k * 0.98), min(255, int(b * k * 1.22) + 4), a)
+    warm = room.copy()
+    wp = warm.load()
+    for y in range(warm.height):
+        for x in range(warm.width):
+            r, g, b, a = wp[x, y]
+            wp[x, y] = (int(r * 0.92), int(g * 0.78), int(b * 0.66), a)
+
+    def inside(x, y):
+        if y < 40 or x < 6 or y > 143:
+            return 0
+        return (1 - math.hypot((x - 26) / 62, (y - 82) / 46)) * 2.2
+    return _dither_mix(gray, warm, inside)
+
+
+# ---------------------------------------------------------------- the breakfast on the step, and the bowl
+BRASS = ramp('#6a4c22', '#9c7838', '#caa654', '#efd890')
+CLOTH = ramp('#7a3a44', '#a85460', '#ce7c84', '#eaaeb0')
+
+
+def _soban(c):
+    c.shadow(16, 25, 14, 1.5)
+    for x in (5, 25):
+        c.rect(x, 17, x + 1, 24, P['wood'][1])
+    c.ellipse(16, 15, 14, 4.4, P['wood'])
+    c.ellipse(16, 14, 12.5, 3.4, [P['wood'][2]] * 4, flat=True)
+
+
+def step_meal():
+    """A small table with a cloth thrown over it, still steaming."""
+    c = Canvas(32, 28)
+    _soban(c)
+    c.poly([(5, 15), (8, 9), (15, 6), (23, 8), (27, 15), (21, 18), (11, 18)], CLOTH, light_axis='y')
+    c.line(11, 10, 9, 16, CLOTH[1]); c.line(20, 9, 22, 16, CLOTH[1]); c.line(15, 7, 16, 17, CLOTH[3])
+    for x in range(8, 26, 4):
+        c.set(x, 15, P['white'][3])
+    c.outline()
+    for x, y in ((13, 4), (13, 3), (14, 2), (18, 4), (19, 3), (19, 1)):
+        c.set(x, y, (240, 240, 246, 190))
+    return c
+
+
+def _brass_bowl(c, cx, top):
+    for y in range(8):
+        half = 8 * math.sqrt(1 - (y / 9.5) ** 2)
+        for x in range(int(cx - half), int(cx + half) + 1):
+            c.set(x, top + y, BRASS[1] if x > cx + half * 0.45 else BRASS[3] if x < cx - half * 0.6 else BRASS[2])
+    c.rect(cx - 4, top + 8, cx + 4, top + 8, BRASS[0])
+    c.ellipse(cx, top, 8, 2.8, [BRASS[3]] * 4, flat=True)
+    c.ellipse(cx, top, 6.6, 1.8, [BRASS[0]] * 4, flat=True)
+
+
+def step_seeds():
+    """The same bowl, back on the step, with a twist of newspaper full of seeds in it."""
+    c = Canvas(22, 22)
+    c.shadow(11, 20, 9, 1.2)
+    c.poly([(5, 11), (7, 3), (11, 5), (15, 2), (17, 11)], ramp('#8e8a7c', '#b8b4a4', '#dcd8c8', '#f4f0e2'), light_axis='x')
+    for y in (6, 8):
+        c.line(8, y, 13, y, (120, 116, 108, 255))
+    _brass_bowl(c, 11, 11)
+    for x in (7, 10, 13):
+        c.set(x, 11, (226, 150, 70, 255))
+    c.outline()
+    return c
+
+
 def guide_arrow():
     c = Canvas(14, 16)
     gold = ramp('#7a5410', '#c49018', '#f0c848', '#fff2a0')
@@ -242,7 +328,7 @@ def guide_arrow():
 
 
 def images():
-    return {'title_bg': title_bg(), 'op_bus': op_bus(), 'op_arrive': op_arrive(), 'op_arrive_color': op_arrive_color()}
+    return {'title_bg': title_bg(), 'op_bus': op_bus(), 'op_arrive': op_arrive(), 'op_arrive_color': op_arrive_color(), 'op_floor': op_floor()}
 
 
 if __name__ == '__main__':

@@ -3,9 +3,9 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 새로 시작할 때 나오는 짧은 오프닝 (D-1): 그림 네 장, 한 줄씩. Space/Enter/클릭으로 넘기고 Esc로 건너뜁니다.
-//   회색 도시 → 시골 가는 버스 정류장 → 아무도 살지 않던 회색 집 → 나를 중심으로 색이 조금 돌아옴
-// 그림: World/bg_city, World/op_bus, World/op_arrive, World/op_arrive_color (Tools/pixelart/opening.py)
+// 새로 시작할 때 나오는 짧은 오프닝 (D-1): 그림 다섯 장, 한 줄씩. Space/Enter/클릭으로 넘기고 Esc로 건너뜁니다.
+//   회색 도시 → 시골 가는 버스 정류장 → 아무도 살지 않던 회색 집 → 나를 중심으로 색이 조금 돌아옴 → 첫날 밤의 따뜻한 방바닥
+// 그림: World/bg_city, World/op_bus, World/op_arrive, World/op_arrive_color, World/op_floor (Tools/pixelart/opening.py)
 // 끝나면 첫날 안내(FirstDayGuide)가 화면 왼쪽에 나옵니다.
 public class Opening : MonoBehaviour
 {
@@ -24,6 +24,8 @@ public class Opening : MonoBehaviour
                       "몇 해째 아무도 살지 않은 낡은 집. 나처럼 잿빛이었어요."),
         ("op_arrive_color", "I decided to take care of it, and of myself, a little at a time.",
                             "이 집도, 나도, 조금씩 돌봐 보기로 했어요."),
+        ("op_floor", "That first night, the floor was warm. I was too tired to wonder why.",
+                     "그 첫날 밤, 방바닥이 따뜻했어요. 너무 지쳐서, 까닭은 궁금해하지도 못했어요."),
     };
     static (string pic, string en, string ko)[] Panels = Story;   // 지금 트는 그림들 (막차 이야기의 끝에서는 LastBus.Panels)
     static System.Action done;

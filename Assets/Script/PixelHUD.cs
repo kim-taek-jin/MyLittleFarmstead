@@ -417,7 +417,8 @@ public class PixelHUD : MonoBehaviour
     // ---------------------------------------------------------------- 첫날 안내 (FirstDayGuide)
     private RectTransform guideCard;
     private TextMeshProUGUI guideTitle, guideTask, guideHint;
-    private int guideStep = -2;
+    private FirstDayGuide.Step guideStep;
+    private string guideShown;                    // 지금 카드에 쓰인 할 일
     private GameObject guideArrow;
 
     void BuildGuide()
@@ -432,7 +433,7 @@ public class PixelHUD : MonoBehaviour
         guideHint.color = new Color(0.78f, 0.75f, 0.69f);
         Place(guideHint.rectTransform, 22f, -88f, 600f, 34f);
         guideCard.gameObject.SetActive(false);
-        Loc.Changed += () => guideStep = -2;     // 언어가 바뀌면 다시 씀
+        Loc.Changed += () => guideShown = null;     // 언어가 바뀌면 다시 씀
     }
 
     // 글 길이에 맞춰 할 일, 힌트를 아래로 쌓고 카드 높이를 맞춤
@@ -450,24 +451,27 @@ public class PixelHUD : MonoBehaviour
     {
         DataManager data = DataManager.instance;
         if (guideCard == null) BuildGuide();
-        int step = data != null ? FirstDayGuide.Step(data.story, data.farm, data.Today) : -1;
-        if (TitleScreen.Blocking) step = -1;
-        if (step == 3)
+        FirstDayGuide.Step step = data != null ? FirstDayGuide.Now(data.story, data.farm.crops.Count > 0, data.farm.crops.Exists(c => c.isWatered), data.Today, GameTimeManager.instance != null ? GameTimeManager.instance.hour : 12,
+                                                                   data.HasItem("Wood"), data.story.jang != null && data.story.jang.fireToday) : FirstDayGuide.Step.None;
+        if (TitleScreen.Blocking || HUD.DialogueOpen) step = step == FirstDayGuide.Step.Done || TitleScreen.Blocking ? FirstDayGuide.Step.None : guideStep;   // 이야기하는 동안은 그대로
+        if (step == FirstDayGuide.Step.Done)
         {
             data.story.Unlock(FirstDayGuide.DoneKey);
             HUD.Toast(FirstDayGuide.Done(), 7f);
             Sfx.Play("heart", 0.8f);
-            step = -1;
+            step = FirstDayGuide.Step.None;
         }
-        if (step != guideStep)
+        string task = step == FirstDayGuide.Step.None ? "" : FirstDayGuide.Task(data.story, step);
+        if (step != guideStep || task != guideShown)
         {
-            if (guideStep >= 0 && step > guideStep) Sfx.Play("pickup", 0.8f);   // 한 단계 끝
+            if (guideStep != FirstDayGuide.Step.None && step > guideStep) Sfx.Play("pickup", 0.8f);   // 한 단계 끝
             guideStep = step;
-            guideCard.gameObject.SetActive(step >= 0);
-            if (step >= 0)
+            guideShown = task;
+            guideCard.gameObject.SetActive(task != "");
+            if (task != "")
             {
-                guideTitle.text = "<color=#ffd84a>" + Loc.T("Today", "오늘 할 일") + $"</color>  <color=#c8c0b0>{step + 1}/{FirstDayGuide.Steps}</color>";
-                guideTask.text = FirstDayGuide.Task(step);
+                guideTitle.text = "<color=#ffd84a>" + Loc.T("Today", "오늘 할 일") + "</color>";
+                guideTask.text = task;
                 guideHint.text = FirstDayGuide.Hint(step);
                 LayoutGuide();
             }
@@ -475,8 +479,17 @@ public class PixelHUD : MonoBehaviour
         UpdateGuideArrow(step);
     }
 
-    // 금색 화살표: 안내가 가리키는 곳(앞 텃밭, 집 문) 위에서 통통 튐. 농장에서만
-    void UpdateGuideArrow(int step)
+    // 마을로 가는 길: 길 끝은 멀어서 화면 밖이므로, 길을 따라 조금 앞을 가리킴
+    static Vector2 RoadArrow()
+    {
+        PlayerAction p = PlayerAction.instance;
+        const float gate = 2.0f, laneY = -3.3f, end = 26.2f;               // 대문 앞, 길 위, 마을 어귀
+        if (p == null || (p.transform.position.x < 14f && p.transform.position.y > -3.0f)) return new Vector2(gate, laneY);   // 아직 마당 안
+        return new Vector2(Mathf.Min(end, Mathf.Round(p.transform.position.x) + 4f), laneY);
+    }
+
+    // 금색 화살표: 안내가 가리키는 곳(댓돌, 아궁이, 앞 텃밭, 집 문, 마을 길) 위에서 통통 튐. 농장에서만
+    void UpdateGuideArrow(FirstDayGuide.Step step)
     {
         string target = FirstDayGuide.Target(step);
         bool show = target != null && SceneManager.GetActiveScene().name == FarmMap.SceneName && FarmMap.Active;
@@ -484,6 +497,9 @@ public class PixelHUD : MonoBehaviour
         if (show)
         {
             if (target == "door") at = FarmMap.Anchor("door", new Vector2(3.5f, -0.15f)) + new Vector2(0f, 1.6f);
+            else if (target == "step") at = FirstDayScenes.StepAt + new Vector2(0f, 1.35f);
+            else if (target == "agungi") at = FarmMap.Anchor("agungi", new Vector2(1.0f, 0f)) + new Vector2(0f, 1.7f);
+            else if (target == "road") at = RoadArrow();
             else
             {
                 MapPlot front = null;

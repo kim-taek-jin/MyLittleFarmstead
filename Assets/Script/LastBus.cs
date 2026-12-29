@@ -98,7 +98,7 @@ public static class LastBus
         {
             Say("rosa", "Put it down now, not later. Then it's warm when they get under it. (She pats the quilt flat.)", "이불은 미리 깔아 놔야 돼. 그래야 들어갈 때 뜨뜻하지. (할머니가 이불을 손으로 판판하게 펴요.)");
             Say("rosa", "What are you looking at? You didn't think that floor of yours got warm by itself, the night you came?", "뭘 그렇게 봐? 자네 오던 날 밤에, 그 방이 저절로 뜨뜻했는 줄 알았어?");
-            Say(null, "(You think of that first night. You were too tired to wonder.)", "(그 첫날 밤을 떠올려요. 그때는 너무 지쳐서, 궁금해하지도 못했어요.)");
+            Say(null, "(You think of that first night, and the breakfast on the step. \"Old houses get good sun,\" she'd said.)", "(그 첫날 밤과, 댓돌의 밥상을 떠올려요. 할머니는 \"볕이 잘 들어서 그래\"라고 했었지요.)");
         }
         return l;
     }

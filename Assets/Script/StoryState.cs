@@ -47,6 +47,7 @@ public class StoryState
     public SummerState summer = new SummerState();   // F-2a: 단오, 장마, 복날
     public SecondWinterState second = new SecondWinterState();   // F-4b: 두 번째 겨울
     public LastBusState bus = new LastBusState();   // 막차에서 내린 사람: 게임을 끝맺는 이야기
+    public FirstDaysState first = new FirstDaysState();   // 첫 사흘: 밥상과 빈 그릇
     public StationeryState shop = new StationeryState();   // 문구점 외상 장부
     public SmallDaysState small = new SmallDaysState();   // 아무 날도 아닌 날: 오늘의 짧은 장면
     public EndingState ending = new EndingState();   // F-4a: 답장, 한 해가 두고 간 것, 집들이

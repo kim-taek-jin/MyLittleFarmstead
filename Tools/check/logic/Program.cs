@@ -103,6 +103,7 @@ static class Program
         Section("두 번째 겨울", SecondWinterTests);
         Section("막차", LastBusTests);
         Section("문구점", StationeryTests);
+        Section("첫 사흘", FirstDaysTests);
         Section("절기", RiteTests);
         Section("소리 규칙", Sounds);
         Section("맵 파일", Maps);
@@ -696,6 +697,40 @@ static class Program
         foreach (int d in new[] { 150, 151, 153, 157, 170 }) InLang(LastBus.Hello(s, d), "인사 " + d);
         foreach (string k in new[] { "a_bus", "ah_bus" }) InLang(SecondWinterText.T(k), k);
         var old = new StoryState { bus = null }; LastBus.Migrate(old); Check(old.bus != null && !LastBus.Done(old), "예전 저장");
+    }
+
+    static void FirstDaysTests()
+    {
+        var s = new StoryState(); bool planted = false, watered = false;
+        FirstDayGuide.Step Now(int day, int hour, bool wood = false, bool fire = false) => FirstDayGuide.Now(s, planted, watered, day, hour, wood, fire);
+        Check(Now(1, 8) == FirstDayGuide.Step.None && !FirstDayGuide.MealOut(s, 1) && !FirstDayGuide.SeedsOut(s, 2), "예전 저장에는 안내가 없음");
+        FirstDayGuide.Begin(s);
+        Check(Now(1, 6) == FirstDayGuide.Step.Eat && FirstDayGuide.MealOut(s, 1) && !FirstDayGuide.HasBowl(s) && !FirstDayGuide.CanAsk(s, "rosa"), "첫 할 일은 밥상");
+        Check(Now(1, 21) == FirstDayGuide.Step.Sleep, "늦으면 자라고 함");
+        // 밥상을 못 본 채로 자도 둘째 날 씨앗이 옴
+        Check(!FirstDayGuide.MealOut(s, 2) && FirstDayGuide.SeedsOut(s, 2) && Now(2, 8) == FirstDayGuide.Step.Seeds, "밥상을 못 봐도 씨앗은 옴"); foreach (string l in FirstDayGuide.SeedLines(s)) InLang(l, "씨앗 (주인을 모름)");
+        FirstDayGuide.Eat(s);
+        Check(Now(1, 8) == FirstDayGuide.Step.Return && FirstDayGuide.HasBowl(s) && !FirstDayGuide.SeedsOut(s, 2) && Now(2, 8) == FirstDayGuide.Step.Return && Now(1, 21) == FirstDayGuide.Step.Sleep, "그릇을 못 돌려줬으면 다음 날에도");
+        InLang(FirstDayGuide.Task(s, FirstDayGuide.Step.Return), "주인 찾기"); string vague = FirstDayGuide.Task(s, FirstDayGuide.Step.Return);
+        Check(!FirstDayGuide.CanAsk(s, "hangyeol"), "여름에 오는 이웃은 모름");
+        foreach (string id in FirstDayGuide.Others) { Check(FirstDayGuide.CanAsk(s, id), "물어봄: " + id); FirstDayGuide.Ask(s, id, 1); Check(!FirstDayGuide.CanAsk(s, id) && FirstDayGuide.HasBowl(s), "한 번씩만: " + id); }
+        Check(FirstDayGuide.Task(s, FirstDayGuide.Step.Return) != vague, "두 사람에게 물으면 방앗간을 알려 줌"); InLang(FirstDayGuide.Task(s, FirstDayGuide.Step.Return), "방앗간");
+        FirstDayGuide.Ask(s, "rosa", 2); Check(!FirstDayGuide.SeedsOut(s, 2) && Now(2, 12, true) == FirstDayGuide.Step.Fire && FirstDayGuide.SeedsOut(s, 3), "둘째 날 돌려주면 씨앗은 셋째 날"); s.first.returnedDay = 1;
+        Check(!FirstDayGuide.HasBowl(s) && !FirstDayGuide.SeedsOut(s, 1) && Now(1, 12, true) == FirstDayGuide.Step.Fire && Now(1, 12, true, true) == FirstDayGuide.Step.Sleep && Now(1, 12) == FirstDayGuide.Step.Sleep, "장작이 있으면 불, 그다음 잠");
+        Check(FirstDayGuide.SeedsOut(s, 2) && FirstDayGuide.SeedsOut(s, 9), "씨앗은 가져갈 때까지 기다림"); foreach (string l in FirstDayGuide.SeedLines(s)) InLang(l, "씨앗");
+        FirstDayGuide.TakeSeeds(s); Check(!FirstDayGuide.SeedsOut(s, 2) && Now(2, 9) == FirstDayGuide.Step.Plant, "심기");
+        planted = true; Check(Now(2, 9) == FirstDayGuide.Step.Water, "물 주기"); watered = true; Check(Now(2, 9) == FirstDayGuide.Step.None, "둘째 날 할 일 끝");
+        FirstDayGuide.SeeMarket(s, 2); Check(!s.first.market && MarketState.IsMarketDay(3) && Now(3, 9) == FirstDayGuide.Step.Market, "셋째 날은 첫 장날");
+        FirstDayGuide.SeeMarket(s, 3); Check(Now(3, 9) == FirstDayGuide.Step.Done, "장터에 가면 끝");
+        s.first.market = false; Check(Now(4, 9) == FirstDayGuide.Step.Done, "안 가도 넷째 날에는 끝"); s.Unlock(FirstDayGuide.DoneKey); Check(Now(4, 9) == FirstDayGuide.Step.None, "한 번만");
+        foreach (FirstDayGuide.Step st in System.Enum.GetValues(typeof(FirstDayGuide.Step)))
+        {
+            if (st == FirstDayGuide.Step.None || st == FirstDayGuide.Step.Done) continue;
+            InLang(FirstDayGuide.Task(s, st), "할 일 " + st); InLang(FirstDayGuide.Hint(st), "조작 " + st); Check(FirstDayGuide.Target(st) != null, "화살표 " + st);
+        }
+        foreach (string id in FirstDayGuide.Others.Append("rosa")) foreach (string l in FirstDayGuide.AskLines(id)) InLang(l, "그릇 " + id);
+        foreach (string l in FirstDayGuide.Meal.Concat(new[] { FirstDayGuide.StepHint(true), FirstDayGuide.StepHint(false), FirstDayGuide.Diary, FirstDayGuide.Heart, FirstDayGuide.Done() })) InLang(l, "첫 사흘 글");
+        var old = new StoryState { first = null }; FirstDayGuide.Migrate(old); Check(old.first != null && !old.first.on && old.first.asked != null, "예전 저장");
     }
 
     static void StationeryTests()
