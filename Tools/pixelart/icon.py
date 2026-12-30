@@ -1,9 +1,10 @@
-"""앱 아이콘: 반은 아직 회색, 반은 색이 돌아온 감 하나.
+"""앱 아이콘: 보름달 앞에서 타오르는 달집.
 
-64x64 칸으로 그리고 같은 크기의 칸으로만 키움 (흐려지지 않게).
+64x64 칸으로 그리고 같은 크기의 칸으로만 키움 (흐려지지 않게). 작게 줄여도 보이게 달과 달집 둘만 크게.
   python3 Tools/pixelart/icon.py   ->  Assets/Icon/app_icon.png (1024x1024)
 """
 import hashlib
+import math
 import os
 from PIL import Image
 
@@ -12,19 +13,14 @@ ROOT = os.path.join(HERE, '..', '..')
 N = 64                      # 칸 수
 SCALE = 16                  # 64 x 16 = 1024
 
-OUT = '#2a1a14'
-BODY = ['#8f3412', '#c2541a', '#e0701f', '#ee8f33', '#ffb95a']     # 어두움 -> 밝음
-LEAF = ['#1f4527', '#356b34', '#5a9640', '#92c262']
-BG_TOP, BG_LOW = '#f3e2b8', '#e6cc94'
+SKY = ['#14173c', '#1f2050', '#322a66', '#4a3576']                 # 위 -> 아래
+MOON = ['#fff9e4', '#f8eccb', '#e4d2a4']
+FIRE = ['#8a2a28', '#d8481f', '#f58228', '#ffc34c', '#fff0ae']     # 가장자리 -> 속
+POLE, OUT = '#4a1a1e', '#2a1022'
 
 
 def rgb(h):
     return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
-
-
-def gray(c):
-    v = int(0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2])
-    return (int(v * 0.93), int(v * 0.95), min(255, int(v * 1.02)))
 
 
 def tile():
@@ -36,60 +32,59 @@ def tile():
         d = min(y - a, b - y)
         c = cut[d] if d < len(cut) else 0
         for x in range(a + c, b - c + 1):
-            px[x, y] = rgb(BG_TOP) if y < 44 else rgb(BG_LOW)
+            px[x, y] = rgb(SKY[min(3, y // 12)]) if y < 48 else rgb('#5a5888')
     return px
 
 
-def persimmon():
-    """가로로 넓적한 감. 빛은 위에서 (어느 쪽 반도 어둡지 않게), 밝은 면은 둥글게."""
-    px, cx = {}, 31.5
-    half = [8, 13, 16, 18, 19, 20, 21, 22, 22, 23, 23, 23, 23, 23, 23, 23, 22, 22, 22, 21, 21, 20, 19, 18, 17, 15, 13, 11, 8, 4]
-    top = 21
-    for i, h in enumerate(half):
-        y = top + i
-        for x in range(int(cx - h + .5), int(cx + h + .5)):
-            u, v = (x - cx) / 23.0, (i - 14.5) / 15.0
-            lit = ((u - .30) / 1.0) ** 2 + ((v + .38) / .95) ** 2           # 밝은 곳은 오른쪽 어깨
-            t = 4 if lit < .07 else 3 if lit < .32 else 2 if lit < .85 else 1 if lit < 1.75 else 0
-            px[x, y] = rgb(BODY[t])
-            if (u * u + v * v) > .80 and u > .3 and v > .35: px[x, y] = rgb(BODY[1])   # 오른쪽 아래 되비친 빛
-    for x, y in ((41, 27), (42, 27), (43, 28), (44, 29), (44, 30)):
-        px[x, y] = rgb('#ffe0a0')
-    # 꼭지: 위에서 본 네 잎. 가운데 (31.5, 25)에서 왼쪽, 오른쪽, 앞, 뒤로
-    leaf = {20: [(29, 34)], 21: [(28, 35)], 22: [(20, 24), (28, 35), (39, 43)], 23: [(17, 46)], 24: [(16, 47)], 25: [(18, 45)],
-            26: [(21, 42)], 27: [(24, 39)], 28: [(27, 36)], 29: [(27, 36)], 30: [(28, 35)], 31: [(29, 34)], 32: [(31, 32)]}
-    shape = {(x, y) for y, spans in leaf.items() for l, r in spans for x in range(l, r + 1)}
-    for x, y in shape:
-        under = (x, y + 1) not in shape
-        px[x, y] = rgb(LEAF[0 if under else 3 if (x, y - 1) not in shape else 2 if y < 26 else 1])
-        if under and (x, y + 1) in px: px[x, y + 1] = rgb(BODY[0])          # 잎 그림자
-    for x, y in [(x, 24) for x in range(20, 44)] + [(31, y) for y in range(26, 31)]:
-        if (x + y) % 3: px[x, y] = rgb(LEAF[1])                            # 잎맥
-    for y in range(13, 25):                                               # 가지
-        x0 = 31 + (y < 20) + (y < 16)
-        for x in range(x0, x0 + 3):
-            px[x, y] = rgb('#a87a4a' if x == x0 else '#7a4f2a' if x == x0 + 1 else '#4f3019')
-    for x in range(31, 37): px[x, 12] = rgb('#8a623c')
-    edge = {(x + dx, y + dy) for x, y in px for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))} - set(px)
-    for p in edge: px[p] = rgb(OUT)
-    return px
-
-
-# 색이 돌아오는 경계: 위에서 아래로 물결치는 선 (게임 속 엔딩 방의 번짐과 같은 느낌)
-WAVE = [0, 0, 1, 2, 2, 3, 3, 3, 2, 1, 0, -1, -2, -3, -3, -3, -2, -2, -1, 0, 1, 1]
+def tongues(x):
+    """x에서 불꽃 끝의 높이 (y). 가운데가 가장 높고 양옆으로 갈라진 혀"""
+    top = 99
+    for tip, y, half, foot in ((33, 7, 9, 40), (23, 21, 7, 48), (42, 19, 7, 48), (15, 37, 5, 53), (49, 36, 5, 53)):
+        d = abs(x - tip) / half
+        if d < 1: top = min(top, y + (foot - y) * d ** 1.35)
+    return top
 
 
 def draw():
     img = Image.new('RGBA', (N, N), (0, 0, 0, 0))
-    px = tile()
-    for x in range(14, 50):                                               # 바닥 그림자
-        for y in range(50, 54):
-            if ((x - 31.5) / 18.0) ** 2 + ((y - 51.5) / 2.2) ** 2 < 1: px[x, y] = rgb('#c4a066')
-    px.update(persimmon())
-    for (x, y), c in px.items():
-        line = 28 + WAVE[(y // 2) % len(WAVE)]
-        still = x < line or (x == line + 1 and y % 5 == 0)
-        img.putpixel((x, y), (gray(c) if still else c) + (255,))
+    base = tile()
+    px = dict(base)
+    put = lambda x, y, c: px.__setitem__((x, y), rgb(c)) if (x, y) in base else None
+    for x, y in ((9, 10), (13, 19), (54, 9), (57, 25), (7, 29)): put(x, y, '#c8c4e8')
+    for y in range(N):
+        for x in range(N):
+            d = math.hypot(x - 32, y - 27)
+            if d < 22.5: put(x, y, MOON[2] if d > 20 and x - 32 + y - 27 > 6 else MOON[0] if math.hypot(x - 27, y - 22) < 16 else MOON[1])
+            if math.hypot((x - 32) / 26, (y - 54) / 6) < 1 and y >= 48: put(x, y, '#f0a050' if math.hypot((x - 32) / 19, (y - 54) / 4) < 1 else '#b0687a')
+    for cx, cy, r in ((19, 21, 3.2), (24, 12, 2.2), (47, 27, 2.6), (43, 12, 1.8)):
+        for y in range(N):
+            for x in range(N):
+                if math.hypot(x - cx, y - cy) < r: put(x, y, MOON[2])
+    fire = {}
+    for x in range(8, 57):                                                # 불: 달집을 감싸고 위로
+        top, foot = tongues(x), 54
+        for y in range(8, foot + 1):
+            tent = abs(x - 32) <= 2 + (y - 16) * .47 and y >= 16
+            if y >= top or tent: fire[x, y] = 1
+    for x, y in fire:                                                     # 가장자리에서 안쪽으로 밝아짐
+        d = min([12] + [math.hypot(x - a, y - b) for a in range(x - 11, x + 12) for b in range(y - 11, min(y + 12, 55)) if (a, b) not in fire])
+        d += 1.1 * math.sin(x * .9 + y * .22) - max(0, y - 44) * .12
+        put(x, y, FIRE[0 if d < .6 else 1 if d < 2.6 else 2 if d < 5.6 else 3 if d < 11 else 4])
+    for y in range(17, 55):                                               # 집의 뼈대: 엇갈려 묶은 기둥
+        s = (y - 20) * .47
+        for t in (-1, 1):
+            for w in (0, 1): put(int(31.5 + t * s) + w, y, POLE)
+        if y in (38, 39):
+            for x in range(int(32 - s), int(33 + s)): put(x, y, POLE)
+    for y in range(44, 55):                                               # 문: 달을 보고 열린 자리
+        for x in range(27, 38):
+            if y > 45 or 29 <= x <= 35: put(x, y, POLE if x in (27, 28, 36, 37) or y < 46 else FIRE[4])
+    for x, y in ((21, 52), (24, 47), (41, 50), (43, 53), (33, 27), (30, 33), (36, 35), (25, 43), (40, 44)):      # 짚 매듭
+        for dy in (0, 1): put(x, y + dy, FIRE[2])
+    edge = {(x + dx, y + dy) for x, y in fire for dx, dy in ((1, 0), (-1, 0), (0, -1))} - set(fire)
+    for x, y in edge: put(x, y, OUT)
+    for x, y in ((21, 9), (44, 6), (50, 16), (13, 27)): put(x, y, FIRE[2])
+    for p, c in px.items(): img.putpixel(p, c + (255,))
     return img
 
 

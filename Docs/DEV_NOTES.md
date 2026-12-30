@@ -1543,7 +1543,7 @@ Unity 없이 게임을 볼 수 있게, 같은 픽셀 아트와 규칙을 자바�
 - **옛 그림을 뺌**: AI 생성 그림, Pngtree 그림처럼 출처나 사용권이 불분명한 것이 장면과 프리팹에 연결돼 출시 파일에 들어가고 있었음
   - 자리와 크기를 재는 데 쓰는 12장(`Assets/Sprites`)은 **파일 크기, 조각 자리, 불투명한 범위를 그대로 두고** 우리 그림으로 바꿈. 이 크기를 바꾸면 `PixelArt.Overlay`가 놓는 자리도 달라짐
   - 아이템 칸 13개(`ItemAssets`의 옛 그림)와 작물 3장은 아무 데서도 안 보여서 연결을 끊고 지움. TextMesh Pro의 EmojiOne 그림도 지움 (`<sprite>`를 안 씀)
-- **아이콘**: `Assets/Icon/app_icon.png` ← `Tools/pixelart/icon.py` (반은 회색, 반은 색이 돌아온 감)
+- **아이콘**: `Assets/Icon/app_icon.png` ← `Tools/pixelart/icon.py` (보름달 앞에서 타오르는 달집. 처음에는 반쯤 회색인 감이었음)
 - **유니티 로고 화면** 끔, 버전은 `DemoConfig.Version`과 같게
 - **회사 이름**: 임시로 `MyLittleFarmstead`. 저장 폴더가 바뀌므로 `SaveMove.cs`가 처음 켤 때 예전 저장을 한 번 복사함 (예전 것은 남김). 소리 크기와 언어 설정은 처음 값으로 돌아감
   - 제작자 이름을 정하면: `ProjectSettings`의 companyName과 applicationIdentifier, `Ending.Maker`(크레딧)를 바꾸고, `SaveMove.OldNames` 맨 앞에 `("MyLittleFarmstead", "Moonhouse")`를 더하기
@@ -1667,6 +1667,7 @@ Unity 없이 게임을 볼 수 있게, 같은 픽셀 아트와 규칙을 자바�
 - 바꾸지 않은 것: 저장소와 맥의 폴더 이름, 회사 이름(제작자 이름을 정하면), 앱 식별자, `generate.py`와 `icon.py`의 guid 씨앗 `mylittlefarmstead/` (바꾸면 그림 연결이 모두 끊어짐)
 - **저장**: 게임 이름이 저장 폴더 이름이라 폴더가 바뀜 → `SaveMove.OldNames`에서 가장 최근 저장을 한 번 복사. 소리 크기와 언어는 처음 값으로 돌아감
 - **그림**: `Tools/pixelart/moonhouse.py` 한 곳. 제목 화면(`title_bg` 384x216, `title_fire` 여덟 장, `title_logo_ko/en`)과 상점 그림. 불이 닿는 곳만 색이 있고 멀수록 회색
+- **앱 아이콘**도 달집 (`icon.py`). 16칸 크기로 줄여도 보이게 달과 달집만
 - 제목 화면의 불과 이름 자리는 `TitleScreen.cs`의 상수(칸 단위)와 `moonhouse.py`의 `TITLE_*`가 같아야 함
 
 ## 여덟 번째 자동 점검 (한국어)
