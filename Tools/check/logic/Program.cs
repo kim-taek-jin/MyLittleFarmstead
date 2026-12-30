@@ -1092,6 +1092,9 @@ static class Program
         Check(!Rites.DongjiPassed(r, Rites.DongjiDay), "동지 당일은 아직 지나지 않음");
         Check(Rites.WoodNeeded(true) <= Rites.WoodNeeded(false), "도움을 받으면 나무가 덜 듦");
         r.boreumDay = 12; Check(!Rites.ByTheFire(r, 12, 20), "태우기 전");
+        var said = new HashSet<string>();
+        foreach (string who in Rites.FireTalkers) foreach (bool again in new[] { false, true }) { string line = Rites.FireLine(who, again); if (line != null) said.Add(line); }
+        Check(said.Count == 12 && Rites.FireLine("hangyeol", false) == null, "불가의 한마디: 사람마다, 해마다 다름");
         Check(Rites.HoldSpring(r), "대보름 전에는 봄이 오지 않음");
         Rites.Finish(r);
         Check(!Rites.HoldSpring(r), "대보름이 끝나면 봄");

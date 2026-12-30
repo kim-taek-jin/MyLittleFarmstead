@@ -28,9 +28,55 @@ public class ColorWave : MonoBehaviour
     readonly List<(RectTransform rt, Image img, float ang, float phase)> sparks = new List<(RectTransform, Image, float, float)>();
     readonly List<(RectTransform rt, Image img, Vector2 v, float spin)> leaves = new List<(RectTransform, Image, Vector2, float)>();
 
-    public static void Request(bool bigWave)
+    // 어떤 자리 둘레만 제 색으로 보이게 머무름 (달집 불빛). 물결이 시작되면 그 크기에서 이어서 커짐
+    static bool holding;
+    static Vector2 holdAt;
+    static float holdGoal, holdNow;
+    static Vector2? origin;                   // 물결이 시작될 자리 (null이면 주인공)
+    float startRadius;
+
+    public static void Hold(Vector2 world, float radius)
     {
         Ensure();
+        if (!holding) holdNow = 0f;
+        holding = true; holdAt = world; holdGoal = radius;
+    }
+
+    public static void Release()
+    {
+        holding = false;
+        if (instance != null && !instance.playing) instance.Stop();
+    }
+
+    void DrawHold()
+    {
+        Camera main = Camera.main;
+        if (main == null) return;
+        holdNow = Mathf.Lerp(holdNow, holdGoal, 1f - Mathf.Exp(-2.5f * Time.unscaledDeltaTime));
+        EnsureCamera(main);
+        Follow(main);
+        root.gameObject.SetActive(true);
+        world.texture = rt;
+        world.color = Color.white;
+        float r = ToCanvas(main, holdAt, holdNow * (1f + 0.02f * Mathf.Sin(Time.unscaledTime * 7f)));   // 불처럼 조금 일렁임
+        maskRT.anchoredPosition = center;
+        maskRT.sizeDelta = new Vector2(r * 2f, r * 2f);
+        worldRT.sizeDelta = root.rect.size;
+        worldRT.anchoredPosition = -center;
+    }
+
+    // 월드 자리와 길이를 화면으로: center를 채우고 반지름을 돌려줌
+    float ToCanvas(Camera main, Vector2 at, float length)
+    {
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(root, main.WorldToScreenPoint(at), null, out center);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(root, main.WorldToScreenPoint(at + new Vector2(length, 0f)), null, out Vector2 edge);
+        return Mathf.Abs(edge.x - center.x);
+    }
+
+    public static void Request(bool bigWave, Vector2? from = null)
+    {
+        Ensure();
+        origin = from;
         pending = true;
         pendingBig |= bigWave;
     }
@@ -102,7 +148,7 @@ public class ColorWave : MonoBehaviour
             pending = pendingBig = false;
             Play(b);
         }
-        if (!playing) return;
+        if (!playing) { if (holding) DrawHold(); return; }
 
         Camera main = Camera.main;
         if (main == null || revealCam == null) { Stop(); return; }
@@ -112,7 +158,7 @@ public class ColorWave : MonoBehaviour
         Vector2 canvasSize = root.rect.size;
         // 원: 처음엔 빠르게, 끝으로 갈수록 천천히 커짐
         float g = Mathf.Clamp01(age / grow);
-        float radius = maxRadius * (1f - (1f - g) * (1f - g));
+        float radius = Mathf.Lerp(startRadius, maxRadius, 1f - (1f - g) * (1f - g));
         maskRT.anchoredPosition = center;
         maskRT.sizeDelta = new Vector2(radius * 2f, radius * 2f);
         // 안의 화면은 늘 화면 전체에 맞춤 (원이 어디 있든 같은 자리)
@@ -152,7 +198,7 @@ public class ColorWave : MonoBehaviour
         Camera main = Camera.main;
         if (main == null) return;
         big = bigWave;
-        grow = big ? 2.0f : 1.3f;
+        grow = origin.HasValue ? 3.0f : big ? 2.0f : 1.3f;
         hold = big ? 0.6f : 0.3f;
         fade = big ? 1.0f : 0.7f;
         age = 0f;
@@ -165,8 +211,10 @@ public class ColorWave : MonoBehaviour
 
         // 시작점: 화면 위 플레이어 자리, 끝: 가장 먼 화면 모서리까지
         center = Vector2.zero;
+        startRadius = 0f;
         GameObject player = GameObject.FindGameObjectWithTag("Player");
-        if (player != null)
+        if (origin.HasValue) startRadius = ToCanvas(main, origin.Value, holding ? holdNow : 0f);
+        else if (player != null)
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root, main.WorldToScreenPoint(player.transform.position), null, out center);
         Vector2 half = root.rect.size * 0.5f;
         maxRadius = 0f;
@@ -179,6 +227,8 @@ public class ColorWave : MonoBehaviour
         for (int i = 0; i < n; i++) AddSpark(i / (float)n * Mathf.PI * 2f, Random.value * 6f);
         if (big) AddLeaves();
 
+        origin = null;
+        holding = false;
         Sfx.Play("heart", big ? 1f : 0.75f);
         playing = true;
     }

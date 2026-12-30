@@ -100,6 +100,27 @@ public static class Rites
     public static readonly string[] WishIds = { "sleep", "laugh", "eat", "rest" };
     public static readonly string[] MemoryIds = { "dinner", "train", "office" };
 
+    // 불이 잦아들 때까지 곁에 남아 있으면 듣는 말. null = 나
+    public static readonly string[] FireTalkers = { "rosa", "theo", "mina", "mayor", null, "myeong", "hangyeol" };   // 뒤의 둘은 두 번째 겨울에만
+    public static string FireLine(string who, bool second)
+    {
+        switch (who)
+        {
+            case "rosa": return second ? Loc.T("Last year you stood right there, shivering. You're not shivering now.", "작년엔 자네가 딱 거기 서서 덜덜 떨었지. 올해는 안 떠네.")
+                                       : Loc.T("You watch a fire until it's done. That's manners. You don't walk off on somebody halfway.", "불은 다 탈 때까지 봐 주는 거여. 그게 예의지. 하다 말고 가면 쓰나.");
+            case "theo": return second ? Loc.T("...I didn't put anything in this year. I looked. There wasn't anything.", "...올해는 아무것도 안 넣었다. 찾아봤는데, 없더라.")
+                                       : Loc.T("...I put one in too. Don't ask what.", "...나도 하나 넣었다. 뭔지는 묻지 마라.");
+            case "mina": return second ? Loc.T("My eyebrows smell funny! ...Is that good? I think that's good.", "나 눈썹에서 이상한 냄새 나! ...이거 좋은 거야? 좋은 거 같아.")
+                                       : Loc.T("My wish is a secret. It's about Grandma's knees. ...Oh no.", "내 소원은 비밀이야. 할머니 무릎 얘기거든. ...앗.");
+            case "mayor": return second ? Loc.T("Forty years I've shouted 'light it'. First time I just got to stand here and look. ...It's pretty, isn't it.", "'불 붙여라' 소리만 사십 년을 했는데, 가만히 서서 본 건 올해가 처음이여. ...곱네, 이거.")
+                                        : Loc.T("Do you know how long it's been since this many people stood in this paddy? I don't either. I stopped counting.", "이 논에 사람이 이렇게 모인 게 몇 해 만인지 아는가? 나도 몰라. 세다가 말았어.");
+            case "myeong": return !second ? null : Loc.T("I sold out of matches today. Everybody bought one box. We needed one match.", "오늘 성냥이 다 팔렸어요. 다들 한 통씩 사 갔어. 쓴 건 한 개비인데.");
+            case "hangyeol": return !second ? null : Loc.T("I've carried so many letters here. I didn't know you could send one up.", "여기서 편지를 그렇게 날랐는데, 위로도 보낼 수 있는 줄은 몰랐어요.");
+            default: return second ? Loc.T("(Your face is hot and your back is cold. Somebody has put a blanket over your shoulders. You don't look to see who.)", "(얼굴은 뜨겁고 등은 시려요. 누가 어깨에 담요를 덮어 줘요. 누군지 돌아보지 않아요.)")
+                                   : Loc.T("(Your face is hot and your back is cold. Nobody asks when you're going home. You stand there a long time.)", "(얼굴은 뜨겁고 등은 시려요. 언제 들어가냐고 묻는 사람이 없어요. 한참을 서 있어요.)");
+        }
+    }
+
     public static void Finish(RiteState r) { r.lit = true; r.boreumDone = true; }
 
     // 소원지가 봄부터 조용히 지켜 주는 것 (마음 +1)

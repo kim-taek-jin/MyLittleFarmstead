@@ -8,6 +8,8 @@ public class CameraFollow : MonoBehaviour
     [Tooltip("클수록 빨리 따라감")]
     public float smoothing = 10f;
 
+    public static Vector2? Focus;            // 장면 중에 주인공 대신 볼 자리 (대보름 밤). null이면 주인공
+
     private Camera cam;
     private readonly System.Collections.Generic.List<Rect> regions = new System.Collections.Generic.List<Rect>();
     private Transform target;
@@ -81,9 +83,9 @@ public class CameraFollow : MonoBehaviour
         PickRegion();
         KeepInside();
 
-        Vector2 goal = ClampView(target.position);
+        Vector2 goal = ClampView(Focus ?? (Vector2)target.position);
         Vector3 pos = transform.position;
-        Vector2 now = placed ? Vector2.Lerp(pos, goal, 1f - Mathf.Exp(-smoothing * Time.deltaTime)) : goal;
+        Vector2 now = placed ? Vector2.Lerp(pos, goal, 1f - Mathf.Exp(-(Focus.HasValue ? 3f : smoothing) * Time.deltaTime)) : goal;
         placed = true;
         // 픽셀 격자에 맞춰 움직여서 그림이 떨리지 않게 (32px = 1유닛)
         now.x = Mathf.Round(now.x * PixelArt.PixelsPerUnit) / PixelArt.PixelsPerUnit;

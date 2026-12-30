@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -132,45 +133,68 @@ public static class SecondWinterScenes
         HUD.Say(Name("mina"), new[] { T("g1") }, Face("mina"), () => daljip.StartCoroutine(RiteSpot.Jwibul(daljip.at, () => { W.jwibul = true; Moonrise(daljip); })));
     }
 
-    static void Moonrise(SecondWinterSpot daljip) => HUD.Say("", new[] { T("g2") }, null, () => Choose(T("g_ask"), "g_", SecondWinter.Shouts, said =>
+    // 작년에 받은 횃불을 올해는 미나에게 건넴 (미나와 동수 아저씨를 모르면 내가 붙임)
+    static void Moonrise(SecondWinterSpot daljip)
     {
-        W.said = said;
-        HUD.Say("", new[] { T("ga_" + said) }, null, () =>
+        bool pass = Story.Get("mina").met && Story.Get("theo").met;
+        MoonNight.Begin(daljip.at, new MoonNight.Script
         {
-            W.lit = true;
-            daljip.Refresh();
-            Sfx.Play("fire_whoosh");
-            PixelHUD.ShowView(new List<string> { "rite_moon" }, T("view"), Loc.T("[E] Continue", "[E] 계속"), LastYear);
-        });
-    }));
+            second = true,
+            moonLine = T("g2"),
+            onMoon = Say,
+            minaLights = pass,
+            torchPrompt = T(pass ? "t_pass" : "t_light"),
+            handOver = new[] { T("t_mina1"), T("t_mina2") },
+            lit = () => W.lit = true,
+            onLit = LastYear,
+            onBurn = Burn,
+            onWish = Wish,
+            colorCaption = T("view"),
+            onColor = () => MoonNight.Speak("mayor", T("e_mayor")),
+            finish = Finish,
+        }, daljip.Refresh);
+    }
 
-    static void LastYear() => HUD.Say(Name("rosa"), new[] { SecondWinter.LastWish(Story) }, Face("rosa"), () =>
+    static IEnumerator Pick(string ask, string prefix, string[] ids, System.Action<string> picked) =>
+        MoonNight.Choose(T(ask), System.Array.ConvertAll(ids, id => T(prefix + id)), i => picked(ids[i]));
+
+    static IEnumerator Say()
     {
+        yield return Pick("g_ask", "g_", SecondWinter.Shouts, id => W.said = id);
+        yield return MoonNight.Speak(null, T("ga_" + W.said));
+    }
+
+    static IEnumerator LastYear()
+    {
+        yield return MoonNight.Speak("rosa", SecondWinter.LastWish(Story));
         string mine = SecondWinter.LastWishAnswer(Story);
-        if (mine == null) Burn(); else HUD.Say("", new[] { mine }, null, Burn);
-    });
+        if (mine != null) yield return MoonNight.Speak(null, mine);
+    }
 
-    static void Burn() => Choose(T("b_ask"), "b_", SecondWinter.Burns, id =>
+    static IEnumerator Burn()
     {
-        W.burned = id;
-        HUD.Say("", new[] { T("ba_" + id) }, null, Wish);
-    });
+        yield return Pick("b_ask", "b_", SecondWinter.Burns, id => W.burned = id);
+        if (W.burned != "nothing") yield return MoonNight.Throw("burn_" + W.burned);
+        yield return MoonNight.Speak(null, T("ba_" + W.burned));
+    }
 
-    static void Wish() => Choose(T("y_ask"), "y_", SecondWinter.Wishes, id =>
+    static IEnumerator Wish()
     {
-        W.wishFor = id;
-        string who = id == "phone" ? "theo" : id == "summer" ? "mina" : "rosa";
-        Chain(new List<KeyValuePair<string, string>> { L(who, "ya_" + id), L("mayor", "e_mayor") }, 0, () =>
-        {
-            SecondWinter.Finish(W, Today);
-            Album.Report("rite", "moon2");
-            Data.NoteTalk();
-            Data.NoteRite(SecondWinterText.T("e_diary", T("y_" + id)));
-            Data.ChangeHeart(6f, T("e_heart"));
-            ColorWave.Request(true);
-            Data.SaveGame();
-        });
-    });
+        yield return Pick("y_ask", "y_", SecondWinter.Wishes, id => W.wishFor = id);
+        yield return MoonNight.Speak(W.wishFor == "phone" ? "theo" : W.wishFor == "summer" ? "mina" : "rosa", T("ya_" + W.wishFor));
+        yield return MoonNight.Rise();
+    }
+
+    static void Finish()
+    {
+        SecondWinter.Finish(W, Today);
+        Album.Report("rite", "moon2");
+        Data.NoteTalk();
+        Data.NoteRite(SecondWinterText.T("e_diary", T("y_" + W.wishFor)));
+        Data.ChangeHeart(6f, T("e_heart"));
+        Data.SaveGame();
+        HUD.Toast(RiteScenes.StayHint, 5f);
+    }
 }
 
 // 두 번째 겨울의 자리 하나
@@ -181,8 +205,8 @@ public class SecondWinterSpot : MonoBehaviour
     Kind kind;
     SpriteRenderer view, table;
     BoxCollider2D feet, tableFeet;
+    NightGlow glow;
     string lastHint;
-    float flicker;
     readonly List<SpriteRenderer> crowd = new List<SpriteRenderer>();
 
     static DataManager Data => DataManager.instance;
@@ -210,7 +234,7 @@ public class SecondWinterSpot : MonoBehaviour
             table = AreaKit.SpriteAt(transform, "Table", "dongji_table", SecondWinterScenes.TableAt, 6, mat);
             tableFeet = Feet(off, new Vector2(1.8f, 0.4f));
         }
-        if (kind == Kind.Daljip) NightGlow.Add(gameObject, view, "fire", new Vector2(0f, 1.1f), 4.2f, 1.25f, NightLight.FireColor, 0.10f);
+        if (kind == Kind.Daljip) glow = NightGlow.Add(gameObject, view, "fire", new Vector2(0f, 1.1f), 4.2f, 1.25f, NightLight.FireColor, 0.10f);
         Vector2[] spots = kind == Kind.Pot ? PotCrowd : kind == Kind.Daljip ? FireCrowd : kind == Kind.Snow ? new[] { new Vector2(-1.1f, 0.05f) } : new Vector2[0];
         foreach (Vector2 off in spots)
         {
@@ -242,8 +266,8 @@ public class SecondWinterSpot : MonoBehaviour
         string key = kind == Kind.Snow ? SecondWinter.Snowman(s)
                    : kind == Kind.Pot ? (SecondWinter.PotOut(s, Today) ? "rite_pot" : null)
                    : kind == Kind.Bowl ? SecondWinter.ExtraBowl(s, Today)
-                   : SecondWinter.Daljip(s, Today, Hour, Helped, Mathf.FloorToInt(flicker * 6f) % 2);
-        JangSpots.SetArt(view, key, at);
+                   : SecondWinter.Daljip(s, Today, Hour, Helped, 0);
+        if (kind == Kind.Daljip) MoonNight.Draw(view, glow, key, at, Hour); else JangSpots.SetArt(view, key, at);
         if (feet != null) feet.enabled = key != null;
         bool here = kind == Kind.Snow ? SecondWinter.SnowNow(s, Today, Hour) : kind == Kind.Pot ? SecondWinter.ServeNow(s, Today, Hour) : kind == Kind.Daljip && (RiteScenes.Raising || SecondWinter.Gathering(s, Today, Hour, Helped) || SecondWinter.ByTheFire(s, Today, Hour));
         if (table != null) table.enabled = tableFeet.enabled = here;
@@ -287,8 +311,7 @@ public class SecondWinterSpot : MonoBehaviour
     void Update()
     {
         if (Data == null || Data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen || MenuWindow.Busy) return;
-        flicker += Time.deltaTime;
-        if (Time.frameCount % 10 == 0) Refresh();
+        if (Time.frameCount % (kind == Kind.Daljip && Data.story.second.lit ? 4 : 10) == 0) Refresh();
         if (!SecondWinter.On(Data.story)) return;
         PlayerAction p = PlayerAction.instance;
         if (p == null || HUD.DialogueOpen || HUD.AnnouncementOpen || ChoiceMenu.Open) return;
@@ -351,7 +374,8 @@ public class SecondWinterSpot : MonoBehaviour
                     return;
                 }
                 if (SecondWinter.Gathering(s, Today, Hour, Helped)) { SecondWinterScenes.Ceremony(this); return; }
-                if (w.moonDone) HUD.Toast(T("h_ash"), 2.5f);
+                if (SecondWinter.ByTheFire(s, Today, Hour)) RiteScenes.ByTheFire(true);
+                else if (w.moonDone) HUD.Toast(T("h_ash"), 2.5f);
                 else if (SecondWinter.MoonOpen(s, Today)) HUD.Toast(Hint(), 3f);
                 return;
         }

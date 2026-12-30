@@ -709,12 +709,19 @@ public class AutoTour : MonoBehaviour
     {
         float idle = 0f, start = Time.realtimeSinceStartup;
         int presses = 0, page = 0;
-        while (Time.realtimeSinceStartup - start < 120f)
+        while (Time.realtimeSinceStartup - start < 180f)
         {
             string open = ChoiceMenu.Open ? "고르기" : Opening.Open ? "에필로그" : Credits.Open ? "크레딧" : PixelHUD.ViewOpen ? "그림" : LedgerScreen.Open ? "장부" : HUD.DialogueOpen ? "대화" : HUD.AnnouncementOpen ? "안내" : null;
             if (open == null)
             {
                 if (LastBusScenes.Playing) { yield return null; continue; }   // 버스가 오가는 동안
+                if (MoonNight.Playing)                                         // 달집의 밤: 장면마다 한 번 찍고, 물어보면 [E]
+                {
+                    if (MoonNight.Cue != null && seen.Add(MoonNight.Cue)) { yield return Wait(0.5f); yield return Shot($"{label} · {CueName(MoonNight.Cue)}"); }
+                    else if (MoonNight.WaitingForE) { KeyInput.Press(KeyCode.E); yield return Frames(4); }
+                    else yield return null;
+                    continue;
+                }
                 idle += Time.unscaledDeltaTime;
                 if (idle > (until != null && !until() ? 6f : 0.5f)) yield break;
                 yield return null;
@@ -743,8 +750,10 @@ public class AutoTour : MonoBehaviour
             KeyInput.Press(open == "고르기" ? KeyCode.Alpha1 : open == "대화" && presses % 4 == 0 ? KeyCode.Y : KeyCode.Space);   // 예/아니요 대화는 Y로만 닫힘
             yield return Frames(4);
         }
-        Fail(label + ": 창이 2분 동안 끝나지 않음");
+        Fail(label + ": 창이 3분 동안 끝나지 않음");
     }
+
+    static string CueName(string cue) => cue == "moon" ? "달맞이" : cue == "torch" ? "횃불" : cue == "catch" ? "불붙이기" : cue == "blaze" ? "타오르는 달집" : cue == "burn" ? "태우기" : cue == "wish" ? "소원지" : cue == "spread" ? "색이 번짐" : "다 모인 밤";
 
     // 떠 있는 카드와 방송을 찍지 않고 치움
     IEnumerator Clear()

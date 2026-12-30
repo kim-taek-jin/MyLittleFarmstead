@@ -42,6 +42,8 @@ public class PlayerPixelAnimator : MonoBehaviour
         Instance.actionT = ActionFirst + ActionSecond;
     }
 
+    public static void LookAt(Vector2 target) { if (Instance != null) Instance.Face(target); }
+
     void Face(Vector2 target)
     {
         Vector2 d = target - (Vector2)transform.position;

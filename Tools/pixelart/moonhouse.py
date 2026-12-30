@@ -49,8 +49,9 @@ MOON = [(255, 250, 230), (248, 238, 204), (226, 210, 166), (206, 186, 142)]
 CROWD = [('rosa_3', -45, -3), ('mayor_3', -66, 4), ('theo_3', 60, -5), ('myeong_3', 80, 2), ('hangyeol_3', 100, 9)]
 
 
-def paint(w, h, fx, gy, mr=40, me=True, fire=True, reach=1.0):
-    """(fx, gy): 달집 발치 한가운데. mr: 달 반지름. fire=False면 달집은 빼고 (제목 화면은 불이 따로 흔들림)"""
+def paint(w, h, fx, gy, mr=40, me=True, fire=True, reach=1.0, crowd=None, bag=True, seen=None):
+    """(fx, gy): 달집 발치 한가운데. mr: 달 반지름. fire=False면 달집은 빼고 (제목 화면은 불이 따로 흔들림)
+    crowd: 둘레에 선 이웃, bag: 떨어져 서서 가방을 든 나 / 아니면 불가에 선 내 뒷모습, seen: 색이 번진 반지름 (None이면 불빛만큼)"""
     img = Image.new('RGBA', (w, h)); px = img.load()
     hz = gy - 34                                              # 땅이 시작되는 곳
     mx, my = fx + 4, gy - 88 - round(mr * .28)                # 달집 꼭대기가 달 안으로 들어감
@@ -123,7 +124,7 @@ def paint(w, h, fx, gy, mr=40, me=True, fire=True, reach=1.0):
                 if p[3] < 128 or not (0 <= X < w and 0 <= Y < h): continue
                 near = (xx - s.width / 2) * (fx - x) > 0       # 불을 보는 쪽이 밝음
                 px[X, Y] = mul(p[:3], tuple(t * (1.12 if near else .8) for t in tint)) + (255,)
-    for who, q, dy in CROWD:
+    for who, q, dy in crowd or CROWD:
         shade(fx + q, gy + dy, 5)
         k = 1.0 - abs(q) / 420
         stand(art('Villagers/' + who), fx + q, gy + dy, (1.0 * k, .84 * k, .74 * k))
@@ -133,14 +134,16 @@ def paint(w, h, fx, gy, mr=40, me=True, fire=True, reach=1.0):
             for x in range(FIRE_W):
                 X, Y = fx - FIRE_W // 2 + x, gy + 4 - FIRE_H + y
                 if q[x, y][3] and 0 <= X < w and 0 <= Y < h: px[X, Y] = q[x, y]
+    if me and not bag:
+        shade(fx + me, gy + 28, 5); stand(art('Player/player_up_0'), fx + me, gy + 28, (.92, .78, .74))
     mina = (fx + 46, gy + 20)
     shade(*mina, 4); stand(art('Villagers/mina_3'), *mina, (1.0, .84, .72))
     # 불에서 멀면 회색
     for y in range(h):
         for x in range(w):
             d = math.hypot((x - fx) / (150 * reach), (y - (gy - 40)) / (150 * reach)) + .05 * math.sin(y / 9)
-            if dith(x, y, (d - .82) / .3): px[x, y] = gray(px[x, y][:3]) + (255,)
-    if me:                                                    # 나: 색이 없는 곳에서 불빛 쪽을 봄
+            if dith(x, y, (d - .82) / .3 if seen is None else (d - seen) / .14): px[x, y] = gray(px[x, y][:3]) + (255,)
+    if me and bag:                                            # 나: 색이 없는 곳에서 불빛 쪽을 봄
         X, F = fx + me, gy + 19
         for i in range(1, 12):
             a, b = X - 12 - i * 9, F + 1 + i + (i % 2) * 3
@@ -164,20 +167,26 @@ FIRE_W, FIRE_H, FRAMES = 120, 164, 8
 FLAME = [(122, 34, 36), (204, 66, 32), (244, 124, 38), (254, 190, 70), (255, 238, 164)]
 
 
-def blaze(k):
+def blaze(k, size='full'):
+    """full: 활활 (여덟 장), catch: 막 붙은 불 (네 장), low: 잦아든 불 (네 장)"""
     img = Image.new('RGBA', (FIRE_W, FIRE_H)); px = img.load()
-    ph = k / FRAMES * 2 * math.pi
+    ph = k / (FRAMES if size == 'full' else 4) * 2 * math.pi
+    tall, wide, lit = {'full': (128, 37, (.62, .34, .24)), 'catch': (46, 15, (.94, .80, .66)), 'low': (62, 25, None)}[size]
     foot, cx = FIRE_H - 4, FIRE_W // 2
     cone = art('World/daljip_built'); q = cone.load()
     for y in range(cone.height):                              # 속에서 타는 짚과 솔가지
         for x in range(cone.width):
             p = q[x, y]
-            if p[3] > 127: px[cx - 32 + x, foot - 86 + y] = mul(p[:3], (.62, .34, .24)) + (255,)
+            if p[3] > 127 and lit: px[cx - 32 + x, foot - 86 + y] = mul(p[:3], lit) + (255,)
+    if size == 'low':                                         # 짚은 다 타고 기둥만 기대어 섬
+        for x0, x1, top in ((-22, 1, 60), (22, -2, 66), (-9, 4, 48), (11, -4, 40)):
+            for i in range(top + 1):
+                for w in range(3): px[round(cx + x0 + (x1 - x0) * i / top) + w - 1, foot - i] = ((38, 20, 24) if w else (120, 50, 38)) + (255,)
     for y in range(foot, 24, -1):
-        t = (foot - y) / 128
+        t = (foot - y) / tall
         if t >= 1: break
-        half = 37 * (1 - t) ** .9 + 2
-        sway = 7 * t * math.sin(y / 17 + ph) + 3 * t * math.sin(y / 7 + 2 * ph)
+        half = wide * (1 - t) ** .9 + 2
+        sway = (7 if size == 'full' else 4) * t * math.sin(y / 17 + ph) + 3 * t * math.sin(y / 7 + 2 * ph)
         for x in range(cx - 46, cx + 47):
             u = (x - cx - sway) / half
             lick = .30 * math.sin(x * .42 + 1.7 * math.sin(y / 13 + ph)) + .20 * math.sin(x * .19 - y * .11 - ph + 1) + .14 * math.sin(x * .83 + y * .16 + 2 * ph)
@@ -187,7 +196,7 @@ def blaze(k):
             i = -1 if v < .18 else 0 if v < .28 else 1 if v < .50 else 2 if v < .80 else 3 if v < 1.08 else 4
             if i > 0 or (i == 0 and px[x, y][3] == 0): px[x, y] = FLAME[i] + (255,)
             h = foot - y                                      # 불 속에 비치는 집의 뼈대: 기둥 넷과 묶은 띠, 문
-            if h < 92 and i < 4:
+            if size == 'full' and h < 92 and i < 4:
                 side = 31 * (1 - h / 90)
                 pole = min(abs(x - cx - side), abs(x - cx + side), abs(x - cx - side * .36), abs(x - cx + side * .36)) < 1.1
                 band = h in (30, 31, 58, 59) and abs(x - cx) < side
@@ -196,10 +205,10 @@ def blaze(k):
         for y in (foot, foot + 1):
             if (x * 7 + y * 3) % 5 < 3 and abs(x - cx) < 31 - (y - foot) * 3: px[x, y] = ((64, 28, 28) if x % 3 else (214, 88, 40)) + (255,)
     r = seeded(5)                                             # 불티: 한 바퀴에 한 칸씩 이어 올라감
-    for i in range(5):
+    for i in range({'full': 5, 'catch': 0, 'low': 1}[size]):
         x0, start, drift = r.gauss(0, 13), r.random() * 16, r.random() * 5
         for j in range(9):
-            t = ((start + j * 16 + k * 2) % 144) / 144
+            t = ((start + j * 16 + k * (2 if size == 'full' else 4)) % 144) / 144
             x, y = round(cx + x0 * (.6 + 1.2 * t) + 9 * math.sin(t * 9 + drift)), round(foot - 60 - t * 98)
             if 0 <= x < FIRE_W and 0 <= y < FIRE_H and px[x, y][3] == 0: px[x, y] = (FLAME[3] if t < .4 else FLAME[2] if t < .7 else FLAME[1]) + (255,)
     return img
@@ -303,7 +312,119 @@ TITLE_W, TITLE_H, TITLE_X, TITLE_Y = 384, 216, 268, 176       # TitleScreen.cs�
 def title_bg(): return paint(TITLE_W, TITLE_H, TITLE_X, TITLE_Y, 46, me=-98, fire=False)
 
 
-def images(): return {'title_bg': title_bg(), 'title_logo_ko': logo(True), 'title_logo_en': logo(False), 'title_fire': fire_sheet()}
+# ---------------------------------------------------------------- 대보름 밤 (MoonNight.cs): 떠오르는 달, 색이 번지는 다섯 장
+NIGHT_X, NIGHT_Y = 214, 172
+FIRST = [('rosa_3', -45, -3), ('mayor_3', -66, 4), ('theo_3', 60, -4)]
+SECOND = FIRST + [('myeong_3', 82, 3), ('hangyeol_3', -88, 9)]
+SPREAD = (.30, .56, .92, 1.45, 9)                             # 불, 이웃들, 논, 마을, 하늘까지
+
+
+def night_moon():
+    r = 36; n = r * 4; img = Image.new('RGBA', (n, n)); px = img.load(); c = n / 2 - .5
+    for y in range(n):
+        for x in range(n):
+            u, v = (x - c) / r, (y - c) / r; d = math.hypot(u, v)
+            if d <= 1:
+                k = 0 if (u + .25) ** 2 + (v + .25) ** 2 < .62 else 1
+                if d * d > .88 and u + v > .2: k = 2
+                for a, b, s in ((-.42, -.30, .17), (-.16, -.02, .10), (.38, -.42, .12), (.50, .02, .16), (-.55, .20, .09), (.12, -.62, .08)):
+                    if math.hypot(u - a, (v - b) * 1.25) < s: k = 2
+                px[x, y] = MOON[k] + (255,)
+            elif d < 1.95 and dith(x, y, (1 - (d - 1) / .95) * .5): px[x, y] = (255, 230, 176, 46)
+    return img
+
+
+def night_sky():
+    img = Image.new('RGBA', (TITLE_W, TITLE_H)); px = img.load(); r = seeded(31)
+    for y in range(TITLE_H):
+        for x in range(TITLE_W): px[x, y] = ladder(x, y, y / 170, SKY) + (255,)
+    for _ in range(120):
+        x, y = r.randint(0, TITLE_W - 1), r.randint(0, 128); px[x, y] = (232, 230, 250, 255) if r.random() < .25 else (128, 130, 172, 255)
+    return img
+
+
+def night_front(lit):
+    """산과 마을, 눈 논, 달을 보고 선 뒷모습들. lit: 달빛이 닿은 뒤"""
+    w, h, hz = TITLE_W, TITLE_H, 146
+    img = Image.new('RGBA', (w, h)); px = img.load(); r = seeded(9)
+    for base, amp, col, rim, p in ((hz - 16, 17, (24, 25, 54), (112, 108, 150), .4), (hz - 3, 8, (17, 18, 40), (74, 74, 114), 2.7)):
+        for x in range(w):
+            top = int(base - amp * (.6 * math.sin(x / 47 + p) + .3 * math.sin(x / 19 + p * 2) + .1 * math.sin(x / 7)))
+            for y in range(top, h): px[x, y] = (rim if lit and y == top else col) + (255,)
+    for x0, ww, on in ((14, 26, 1), (48, 22, 0), (78, 24, 1), (292, 26, 1), (326, 22, 0), (352, 26, 1)):
+        for y in range(14):
+            for x in range(-3, ww + 3):
+                inset = max(0, 5 - y)
+                if x < inset - 3 or x > ww + 2 - inset or (y >= 6 and not 0 <= x < ww) or not 0 <= x0 + x < w: continue
+                c = ((150, 154, 190) if lit else (62, 64, 98)) if y < 2 else (30, 31, 56) if y < 6 else (22, 22, 42)
+                if on and 8 <= y <= 10 and x % 8 in (3, 4, 5): c = (250, 190, 98)
+                px[x0 + x, hz - 9 + y] = c + (255,)
+    for y in range(hz + 3, h):
+        for x in range(w):
+            v = max(0., 1 - math.hypot((x - 150) / 210, (y - hz) / 66)) if lit else .06
+            c = ladder(x, y, v, [(40, 44, 78), (58, 64, 104), (88, 94, 138), (128, 132, 172)])
+            q = r.random(); px[x, y] = (mul(c, (1.14,) * 3) if q > .975 else mul(c, (.86,) * 3) if q < .02 else c) + (255,)
+    dark, edge = (18, 17, 36), (150, 148, 190)
+
+    def back(s, x, feet):                                     # 뒷모습: 윤곽만, 위쪽 가장자리에 달빛
+        q = s.load(); b = s.getbbox(); on = lambda a, c: 0 <= a < s.width and 0 <= c < s.height and q[a, c][3] > 127
+        half = lambda i: 28 - i if s.width > 50 else 6 - i // 6
+        if lit:
+            for i in range(26):
+                for a in range(-half(i), half(i) + 1):
+                    X, Y = x + a, feet + i
+                    if 0 <= X < w and Y < h and px[X, Y][3]: px[X, Y] = mul(px[X, Y][:3], (.72, .72, .8)) + (255,)
+        for y in range(s.height):
+            for a in range(s.width):
+                if not on(a, y): continue
+                X, Y = x - s.width // 2 + a, feet - b[3] + y
+                if 0 <= X < w and 0 <= Y < h: px[X, Y] = (edge if lit and not on(a, y - 1) else dark) + (255,)
+    back(art('World/daljip_built'), 300, 186)
+    for who, x, y in (('Villagers/rosa_3', 98, 182), ('Villagers/mayor_3', 74, 189), ('Villagers/theo_3', 212, 184), ('Player/player_up_0', 150, 194), ('Villagers/mina_3', 176, 191)): back(art(who), x, y)
+    for i in range(7):                                        # 달을 가리키는 미나의 팔
+        for d in (0, 1): px[169 - i, 173 - i + d] = (edge if lit and d == 0 else dark) + (255,)
+    return img
+
+
+def night_color(k, second):
+    return paint(TITLE_W, TITLE_H, NIGHT_X, NIGHT_Y, 44, me=-38, fire=False, crowd=SECOND if second else FIRST, bag=False, seen=SPREAD[k])
+
+
+def small(rows, pal):
+    img = Image.new('RGBA', (max(map(len, rows)), len(rows)))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in pal: img.putpixel((x, y), pal[ch] + (255,))
+    return img
+
+
+INK = {'o': (44, 26, 30), 'w': (250, 246, 232), 'g': (206, 200, 190), 'b': (62, 106, 170), 'B': (40, 70, 122), 's': (232, 184, 146), 'h': (70, 46, 38),
+       'r': (196, 66, 52), 'y': (240, 206, 110), 't': (112, 70, 42), 'T': (76, 46, 30), 'p': (170, 132, 88)}
+THINGS = {
+    'burn_badge': ['....b....b....', '.....b..b.....', '......bb......', '......oo......', '..oooooooooo..', '.obbbbbbbbbbo.', '.owwwwwwwwwwo.', '.owhhhwgggwwo.', '.owhshwwwwwwo.', '.owssswgggwwo.', '.owbbbwwwwwwo.', '.owwwwwwwwwwo.', '..oooooooooo..'],
+    'burn_overtime': ['.oooooooooooo.', 'oBBBBBBBBBBBBo', 'oBwwwwwwwwwwBo', 'oBwggggggggwBo', 'oBwwwwwwwwwwBo', 'oBwgggggrrrwBo', 'oBwwwwwwwwwwBo', 'oBwggggggggwBo', 'oBwwwwwwwwwwBo', 'oBwgggggrrrwBo', 'oBwwwwwwwwwwBo', 'oBBBBBBBBBBBBo', '.oooooooooooo.'],
+    'burn_mail': ['...oooooooooo.', '..owwwwwwwwwo.', '.oooooooooowo.', '.owwwwwwwwowo.', '.owbbbwggwowo.', '.owwwwwwwwowo.', '.owggggggwowo.', '.owwwwwwwwowo.', '.owgggggwwowo.', '.owwwwwwwwoo..', '.owggggggwo...', '.owwwwwwwwo...', '.oooooooooo...'],
+    'burn_calendar': ['..o..o..o..o..', '.oooooooooooo.', '.orrrrrrrrrro.', '.orrrrrrrrrro.', '.owwwwwwwwwwo.', '.owgwgwrwgwwo.', '.owwwwwwwwwwo.', '.owgwrwgwgwwo.', '.owwwwwwwwwwo.', '.owrwgwgwrwwo.', '.owwwwwwwwwwo.', '.oooooooooooo.'],
+    'burn_envelope': ['oooooooooooooo', 'owowwwwwwwwowo', 'owwowwwwwwowwo', 'owwwowwwwowwwo', 'owwwwoooowwwwo', 'owwwwwrrwwwwwo', 'owwwwwwwwwwwwo', 'owbbbwwwwwwwwo', 'oooooooooooooo'],
+    'wish_paper': ['...p....', '...pp...', '.oooooo.', '.owwwwo.', '.owggwo.', '.owwwwo.', '.owggwo.', '.owwwwo.', '.owgwwo.', '.owwwwo.', '.oooooo.'],
+}
+TORCH = (['....y.....', '...yy.....', '...yww....', '..ryyyr...', '..ryyyr...', '...ryr....'], ['.....y....', '....yy....', '...wwy....', '..ryyyr...', '..ryyyr...', '...ryr....'])
+STICK = ['...ttt....', '...tTt....', '....t.....', '....t.....', '....tT....', '....tT....', '....tT....', '....tT....', '....tT....', '....tT....', '....tT....', '....tT....']
+
+
+def night_images():
+    out = {'night_sky': night_sky(), 'night_moon': night_moon(), 'night_front_0': night_front(False), 'night_front_1': night_front(True)}
+    for k in range(5):
+        out[f'night_color_{k}'] = night_color(k, False)
+    out['night_color_all'] = night_color(4, True)
+    for k in range(FRAMES): out[f'moonfire_{k}'] = blaze(k)
+    for k in range(4): out[f'moonfire_catch_{k}'] = blaze(k, 'catch'); out[f'moonfire_low_{k}'] = blaze(k, 'low')
+    for n, rows in THINGS.items(): out[n] = small(rows, INK)
+    for k in range(2): out[f'torch_{k}'] = small(TORCH[k] + STICK, {**INK, 'y': FLAME[3], 'w': FLAME[4], 'r': FLAME[1]})
+    return out
+
+
+def images(): return {**night_images(), 'title_bg': title_bg(), 'title_logo_ko': logo(True), 'title_logo_en': logo(False), 'title_fire': fire_sheet()}
 
 
 # ---------------------------------------------------------------- 상점: 이름 (폭, 높이, 배율, 불 자리 x y, 달 크기, 나, 글자 자리 x y)  없으면 글자 없음

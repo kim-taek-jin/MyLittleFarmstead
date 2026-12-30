@@ -67,7 +67,7 @@ public static class RiteScenes
         if (kind == RiteSpot.Kind.Daljip)
         {
             spot.MakeCrowd(mat);
-            NightGlow.Add(go, spot.view, "fire", new Vector2(0f, 1.1f), 4.2f, 1.25f, NightLight.FireColor, 0.10f);   // N-1: 달집 불이 마당을 밝힘
+            spot.glow = NightGlow.Add(go, spot.view, "fire", new Vector2(0f, 1.1f), 4.2f, 1.25f, NightLight.FireColor, 0.10f);   // N-1: 달집 불이 마당을 밝힘
         }
         spot.Refresh();
     }
@@ -156,59 +156,62 @@ public static class RiteScenes
         Moonrise(daljip);
     }
 
-    static void Moonrise(RiteSpot daljip)
+    static void Moonrise(RiteSpot daljip) => MoonNight.Begin(daljip.at, new MoonNight.Script
     {
-        HUD.Say(Name("mayor"), new[]
-        {
-            Loc.T("There! The moon's up! Light it, light it!", "달 떴다! 불 붙여라!"),
-            Loc.T("Everyone, make a wish when the flames go up.", "다들 불 올라갈 때 소원 빌어!"),
-        }, Face("mayor"), () =>
-        {
-            R.lit = true;
-            daljip.Refresh();
-            Sfx.Play("fire_whoosh");
-            PixelHUD.ShowView(new List<string> { "rite_moon" },
-                Loc.T("<color=#ffd84a>The first full moon of the year</color>   The moon house burns, and the village stands around it.",
-                      "<color=#ffd84a>정월대보름 달</color>   달집이 타오르고, 마을 사람들이 둘레에 서 있어요."),
-                Loc.T("[E] Continue", "[E] 계속"), Burn);
-        });
+        moonWho = "mina",
+        moonLine = Loc.T("Over there! Over there, look! ...The moon's up! THE MOON'S UP!", "저기! 저기 봐! ...떴다! 달 떴다!"),
+        onMoon = () => MoonNight.Speak("mayor",
+            Loc.T("Mina saw it first this year. That's good luck, that is.", "올해는 미나가 먼저 봤네. 먼저 본 사람이 복 받는 거여."),
+            Loc.T("Now then. You light it this year. It should be whoever carried the heaviest thing up here.", "자, 올해 불은 자네가 붙여. 제일 무거운 걸 지고 온 사람이 붙이는 거여.")),
+        torchPrompt = Loc.T("[E] Light the moon house", "[E] 달집에 불 붙이기"),
+        lit = () => R.lit = true,
+        onLit = () => MoonNight.Speak("mayor", Loc.T("There she goes! Everyone, make your wish while the flames are climbing!", "올라간다! 다들 불 올라갈 때 소원 빌어!")),
+        onBurn = Burn,
+        onWish = Wish,
+        colorCaption = Loc.T("The color comes back from where the fire is.", "불이 있는 곳부터 색이 돌아와요."),
+        onColor = () => MoonNight.Speak("mayor", Loc.T("Well then. Spring will be here tomorrow morning. You'll see.", "자, 이제 내일 아침이면 봄이여. 두고 봐.")),
+        finish = Finish,
+    }, daljip.Refresh);
+
+    static IEnumerator Burn()
+    {
+        yield return MoonNight.Choose(Loc.T("You brought something from the city. What goes into the fire?", "도시에서 가져온 것 하나. 무엇을 달집에 넣을까요?"),
+                                      System.Array.ConvertAll(Rites.BurnIds, Rites.BurnText), i => R.burned = Rites.BurnIds[i]);
+        yield return MoonNight.Throw("burn_" + R.burned);
+        yield return MoonNight.Speak(null, Rites.BurnLine(R.burned));
     }
 
-    static void Burn()
+    static IEnumerator Wish()
     {
-        var options = new string[Rites.BurnIds.Length];
-        for (int i = 0; i < options.Length; i++) options[i] = Rites.BurnText(Rites.BurnIds[i]);
-        ChoiceMenu.Show(Loc.T("You brought something from the city. What goes into the fire?", "도시에서 가져온 것 하나. 무엇을 달집에 넣을까요?"), options, i =>
-        {
-            R.burned = Rites.BurnIds[i];
-            HUD.Say(Loc.T("Me", "나"), new[] { Rites.BurnLine(R.burned) }, null, Wish);
-        });
+        yield return MoonNight.Choose(Loc.T("A wish paper. One wish, just for you.", "소원지. 나를 위한 바람 하나."), System.Array.ConvertAll(Rites.WishIds, Rites.WishText), i => R.wish = Rites.WishIds[i]);
+        yield return MoonNight.Speak("rosa", Loc.T($"\"{Rites.WishText(R.wish)}\"... good. Tie it on tight. The fire will carry it up.", $"'{Rites.WishText(R.wish)}'... 좋다. 꼭 매어. 불이 다 가지고 올라갈 거여."));
+        yield return MoonNight.Rise();
     }
 
-    static void Wish()
+    static void Finish()
     {
-        var options = new string[Rites.WishIds.Length];
-        for (int i = 0; i < options.Length; i++) options[i] = Rites.WishText(Rites.WishIds[i]);
-        ChoiceMenu.Show(Loc.T("A wish paper. One wish, just for you.", "소원지. 나를 위한 바람 하나."), options, i =>
+        RiteState r = R;
+        Rites.Finish(r);
+        Data.NoteRite(Loc.T($"I lit the moon house myself. I put {LowerFirst(Rites.BurnText(r.burned))} in the fire, and wrote \"{Rites.WishText(r.wish)}\" on a wish paper.",
+                            $"달집에 내 손으로 불을 붙였다. {Rites.BurnText(r.burned)}{ItemNames.Josa(Rites.BurnText(r.burned), "을", "를")} 넣고, 소원지에는 '{Rites.WishText(r.wish)}'라고 적었다."));
+        Data.ChangeHeart(6f, Loc.T("The village greeted the first full moon together.", "마을이 다 같이 정월대보름 달을 맞았어요."));
+        Album.Report("rite", "daeboreum");
+        HUD.Toast(StayHint, 5f);
+    }
+
+    public static string StayHint => Loc.T("You can stay by the fire until it burns down. [E] Listen", "불이 잦아들 때까지 곁에 있어도 돼요. [E] 이야기 듣기");
+
+    // 태운 뒤 불가에 남아 있으면 한 사람씩 한마디
+    static int fireTalk;
+    public static void ByTheFire(bool second)
+    {
+        for (int tries = 0; tries < Rites.FireTalkers.Length; tries++)
         {
-            RiteState r = R;
-            r.wish = Rites.WishIds[i];
-            Rites.Finish(r);
-            Data.NoteRite(Loc.T($"I put {LowerFirst(Rites.BurnText(r.burned))} in the moon house fire, and wrote \"{Rites.WishText(r.wish)}\" on a wish paper.",
-                                $"달집에 {Rites.BurnText(r.burned)}{ItemNames.Josa(Rites.BurnText(r.burned), "을", "를")} 넣었다. 소원지에는 '{Rites.WishText(r.wish)}'라고 적었다."));
-            HUD.Say(Name("rosa"), new[]
-            {
-                Loc.T($"Tied your wish on? \"{Rites.WishText(r.wish)}\"... good. The fire will carry it up.", $"소원지 매달았제? '{Rites.WishText(r.wish)}'... 좋다. 불이 다 가지고 올라갈 거여."),
-            }, Face("rosa"), () => HUD.Say(Name("mayor"), new[]
-            {
-                Loc.T("Well then. Spring will be here tomorrow morning. You'll see.", "자, 이제 내일 아침이면 봄이여. 두고 봐."),
-            }, Face("mayor"), () =>
-            {
-                Data.ChangeHeart(6f, Loc.T("The village greeted the first full moon together.", "마을이 다 같이 정월대보름 달을 맞았어요."));
-                ColorWave.Request(true);
-                Album.Report("rite", "daeboreum");
-            }));
-        });
+            string who = Rites.FireTalkers[fireTalk++ % Rites.FireTalkers.Length];
+            if (Rites.FireLine(who, second) == null || (who != null && !Data.story.Get(who).met)) continue;
+            HUD.Say(who != null ? Name(who) : "", new[] { Rites.FireLine(who, second) }, who != null ? Face(who) : null);
+            return;
+        }
     }
 }
 
@@ -220,8 +223,8 @@ public class RiteSpot : MonoBehaviour
     public Vector2 at;
     public SpriteRenderer view;
     public BoxCollider2D feet;
+    public NightGlow glow;                 // 달집 불빛
     readonly List<SpriteRenderer> crowd = new List<SpriteRenderer>();
-    float flicker;
 
     static DataManager Data => DataManager.instance;
     static RiteState R => RiteScenes.R;
@@ -260,13 +263,13 @@ public class RiteSpot : MonoBehaviour
                 key = r.dongjiDelivered != null && r.dongjiDelivered.Contains("gate") && Data.CurrentSeason == Season.Winter ? "rite_redbeans" : null;
                 break;
             case Kind.Daljip:
-                if (r.boreumDone) key = Data.CurrentSeason == Season.Winter ? (RiteScenes.Today <= r.boreumDay + 1 && r.lit && RiteScenes.Hour >= 19 ? FireFrame() : "daljip_ash") : null;
-                else if (r.lit) key = FireFrame();
+                if (r.boreumDone) key = Data.CurrentSeason == Season.Winter ? (RiteScenes.Today <= r.boreumDay + 1 && r.lit && RiteScenes.Hour >= 19 ? "daljip_fire_0" : "daljip_ash") : null;
+                else if (r.lit) key = "daljip_fire_0";      // 불 그림은 MoonNight.Draw가 고름
                 else if (Rites.Scheduled(r) && RiteScenes.Today >= r.boreumDay - Rites.Notice)
                     key = Rites.Built(r, RiteScenes.Helped) ? "daljip_built" : "daljip_frame";
                 break;
         }
-        JangSpots.SetArt(view, key, at);
+        if (kind == Kind.Daljip) MoonNight.Draw(view, glow, key, at, RiteScenes.Hour); else JangSpots.SetArt(view, key, at);
         if (feet != null) feet.enabled = key != null;
         if (kind == Kind.Daljip)
         {
@@ -281,13 +284,10 @@ public class RiteSpot : MonoBehaviour
         }
     }
 
-    string FireFrame() => (Mathf.FloorToInt(flicker * 6f) % 2 == 0) ? "daljip_fire_0" : "daljip_fire_1";
-
     void Update()
     {
         if (Data == null || Data.IsGameOver || TitleScreen.Blocking || PixelHUD.ViewOpen || PixelHUD.BagOpen || MenuWindow.Busy) return;
-        flicker += Time.deltaTime;
-        if (Time.frameCount % 10 == 0) Refresh();
+        if (Time.frameCount % (kind == Kind.Daljip && R.lit ? 4 : 10) == 0) Refresh();
         PlayerAction p = PlayerAction.instance;
         if (p == null || SecondWinter.On(Data.story) || Vector2.Distance(p.transform.position, at + new Vector2(0f, kind == Kind.Daljip ? -0.2f : 0.3f)) > Reach) return;
         if (kind != Kind.Gate && view.sprite == null) return;       // 솥과 달집은 눈에 보일 때만 (여름 부침개, 가을 송편 자리와 겹침)
@@ -366,6 +366,7 @@ public class RiteSpot : MonoBehaviour
                                                 : Loc.T("Come back at seven this evening.", "저녁 일곱 시에 다시 와요."), 3f);
                     return;
                 }
+                if (Rites.ByTheFire(r, day, hour)) { RiteScenes.ByTheFire(false); return; }
                 if (r.boreumDone) HUD.Toast(Loc.T("Where the moon house burned. The ashes are still warm.", "달집이 탄 자리. 재가 아직 따뜻해요."), 2.5f);
                 return;
         }

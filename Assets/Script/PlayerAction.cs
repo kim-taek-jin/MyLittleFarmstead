@@ -60,7 +60,7 @@ public class PlayerAction : MonoBehaviour
     void Update()
     {
         if (dataManager == null) dataManager = DataManager.instance;
-        if (dataManager == null || dataManager.IsGameOver || Time.timeScale == 0f || PixelHUD.BagOpen || PixelHUD.ViewOpen || MenuWindow.Busy || LastBusScenes.Playing) return;
+        if (dataManager == null || dataManager.IsGameOver || Time.timeScale == 0f || PixelHUD.BagOpen || PixelHUD.ViewOpen || MenuWindow.Busy || LastBusScenes.Playing || MoonNight.Playing) return;
 
         bool use = Input.GetMouseButtonDown(0) && !PlayerPixelAnimator.Busy;   // 동작이 끝나기 전 클릭은 무시
         bool eat = Input.GetMouseButtonDown(1) || KeyInput.Down(KeyCode.F);

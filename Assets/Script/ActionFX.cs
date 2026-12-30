@@ -74,6 +74,10 @@ public class ActionFX : MonoBehaviour
     public static void Seed(Vector2 at) => Burst("Seed", at + new Vector2(0f, -0.1f), 5, Sprout, 0.6f, 1.4f, 4f, 0.5f);
     public static void Swish(Vector2 at) => Burst("Swish", at, 10, Chaff, 2f, 1.2f, 5f, 0.45f);
 
+    static readonly Color[] Flame = { new Color(1f, 0.75f, 0.27f), new Color(0.96f, 0.49f, 0.15f), new Color(1f, 0.93f, 0.64f), new Color(0.8f, 0.26f, 0.13f) };
+    // 달집의 불티: 위로 올라가며 흩어짐
+    public static void Embers(Vector2 at, int n) => Burst("Embers", at, n, Flame, 0.7f, 1.5f, -0.9f, 1.9f);
+
     // 수확: 작물 그림이 톡 튀어 올랐다가 네 단계로 사라짐
     public static void Pop(Vector2 at, string item)
     {

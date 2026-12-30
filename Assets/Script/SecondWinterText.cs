@@ -92,8 +92,12 @@ public static class SecondWinterText
             case "g_quiet": return Loc.T("\"...Shall we light it?\"", "\"...불, 붙일까요?\"");
             case "g_mina": return Loc.T("(Look at Mina.)", "(미나를 봐요.)");
             case "ga_shout": return Loc.T("(It comes out louder than you've ever been in your life. It echoes off the back hill. Somewhere, a dog answers.)", "(태어나서 낸 소리 중에 제일 커요. 뒷산에 부딪혀 돌아와요. 어디서 개가 대답해요.)");
-            case "ga_quiet": return Loc.T("(You say it so quietly that only Mr. Dongsu hears. He turns round and says it again for you, not much louder. The fire goes up.)", "(너무 작게 말해서 동수 아저씨만 들었어요. 아저씨가 돌아서서 한 번 더 말해 줘요. 별로 크지도 않게. 불이 올라가요.)");
+            case "ga_quiet": return Loc.T("(You say it so quietly that only Mr. Dongsu hears. He turns round and says it again for you, not much louder.)", "(너무 작게 말해서 동수 아저씨만 들었어요. 아저씨가 돌아서서 한 번 더 말해 줘요. 별로 크지도 않게.)");
             case "ga_mina": return Loc.T("\"LIGHT IIIIIT!\" (She's been holding it in since last year.)", "\"불 붙여라아아아!\" (작년부터 참고 있던 소리예요.)");
+            case "t_pass": return Loc.T("[E] Hand the torch to Mina", "[E] 횃불을 미나에게 건네기");
+            case "t_light": return Loc.T("[E] Light the moon house", "[E] 달집에 불 붙이기");
+            case "t_mina1": return Loc.T("(Last year someone put this torch in your hand. You hold it out to Mina. She looks behind her to see who you mean.)", "(작년에는 누가 이 횃불을 내 손에 쥐여 줬어요. 올해는 내가 미나에게 내밀어요. 미나가 누구 주는 건가 하고 뒤를 돌아봐요.)");
+            case "t_mina2": return Loc.T("(Mr. Dongsu crouches down and puts his hand around hers. The two of them take a long time to aim.)", "(동수 아저씨가 쪼그려 앉아 미나 손을 같이 잡아 줘요. 둘이서 한참 겨눠요.)");
             case "view": return Loc.T("<color=#ffd84a>The first full moon of the year</color>   The same fire. This time you know everyone standing around it.", "<color=#ffd84a>정월대보름 달</color>   같은 불이에요. 이번에는 둘레에 선 사람을 다 알아요.");
             case "l_ask": return Loc.T("What was it you tied on last year? \"{0}\", wasn't it. ...And? How did it go?", "작년에 뭐라고 매달았더라. '{0}', 그거였지. ...그래, 어떻게 됐어?");
             case "l_none": return Loc.T("You tied a wish on last year too. ...And? How did it go?", "작년에도 하나 매달았지. ...그래, 어떻게 됐어?");
