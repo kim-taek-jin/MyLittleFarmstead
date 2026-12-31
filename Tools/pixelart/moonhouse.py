@@ -424,7 +424,101 @@ def night_images():
     return out
 
 
-def images(): return {**night_images(), 'title_bg': title_bg(), 'title_logo_ko': logo(True), 'title_logo_en': logo(False), 'title_fire': fire_sheet()}
+# ---------------------------------------------------------------- 데모 끝 (DemoEnd.cs): 대보름 다음 날 아침, 달집이 탄 자리의 새싹
+DAWN = [(98, 140, 182), (136, 174, 200), (182, 204, 206), (236, 214, 186), (252, 196, 148)]
+
+
+def morning():
+    w, h, hz = TITLE_W, TITLE_H, 104
+    fx, gy = 196, 152
+    img = Image.new('RGBA', (w, h)); px = img.load(); r = seeded(17)
+    put = lambda x, y, c: px.__setitem__((x, y), c + (255,)) if 0 <= x < w and 0 <= y < h else None
+    for y in range(h):
+        for x in range(w): put(x, y, ladder(x, y, y / (hz - 4), DAWN))
+    for y in range(-14, 15):                                  # 지는 달
+        for x in range(-14, 15):
+            if x * x + y * y <= 196 and not (x * x + y * y > 150 and x + y > 4 and (x + y) % 2): put(66 + x, 30 + y, (214, 226, 226) if (x + 4) ** 2 + (y + 5) ** 2 < 16 or (x - 5) ** 2 + (y - 3) ** 2 < 10 or (x + 5) ** 2 + (y - 6) ** 2 < 6 else (234, 238, 230))
+    for cx, cy, cw in ((276, 34, 44), (318, 42, 30), (150, 52, 36), (20, 62, 30)):   # 아침 구름
+        for x in range(-cw, cw):
+            t = round(5 * (1 - (x / cw) ** 2) + math.sin(x / 5) * 1.2)
+            for y in range(-t, 2): put(cx + x, cy + y, (255, 236, 214) if y < 0 else (232, 200, 178))
+    for base, amp, cols, p in ((hz - 16, 18, [(96, 128, 136), (112, 146, 146)], .4), (hz - 3, 11, [(84, 124, 86), (108, 150, 96)], 2.7)):
+        for x in range(w):
+            top = int(base - amp * (.6 * math.sin(x / 47 + p) + .3 * math.sin(x / 19 + p * 2) + .1 * math.sin(x / 7)))
+            for y in range(top, h): put(x, y, cols[1] if y < top + 3 or dith(x, y, .55 - (y - top) / 26) else cols[0])
+    for x0, ww in ((26, 30), (64, 24), (96, 28), (282, 28), (318, 24), (350, 30)):        # 마을: 굴뚝마다 밥 짓는 연기
+        for y in range(17):
+            for x in range(-4, ww + 4):
+                inset = max(0, 6 - y)
+                if x < inset - 4 or x > ww + 3 - inset or (y >= 7 and not 0 <= x < ww): continue
+                c = (92, 96, 112) if y < 7 and (x + y) % 4 else (70, 74, 92) if y < 7 else (232, 216, 188) if y < 14 else (150, 112, 82)
+                if y >= 9 and x % 9 in (3, 4, 5) and y < 14: c = (150, 104, 70)
+                if y == 6: c = (58, 58, 76)
+                put(x0 + x, hz - 9 + y, c)
+        for i in range(34):
+            a, b = x0 + ww - 5 + round(math.sin(i / 5) * (1 + i / 12)), hz - 10 - i
+            for d in range(2 + i // 14):
+                if dith(a + d, b, .95 - i / 38): put(a + d, b, (240, 236, 230))
+    n = seeded(5)
+    grid = [[n.random() for _ in range(40)] for _ in range(30)]
+
+    def cloud(x, y, sx, sy, o):                               # 부드러운 얼룩
+        a, b = x / sx + o, y / sy + o; i, j = int(a), int(b); u, v = a - i, b - j
+        u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v); g = lambda p, q: grid[q % 30][p % 40]
+        return (g(i, j) * (1 - u) + g(i + 1, j) * u) * (1 - v) + (g(i, j + 1) * (1 - u) + g(i + 1, j + 1) * u) * v
+    for y in range(hz + 7, h):                                # 논: 눈이 군데군데 남고 풀이 올라옴
+        for x in range(w):
+            t = (y - hz) / (h - hz)
+            q = 2.1 * (.68 * cloud(x, y, 34, 9, 3) + .32 * cloud(x, y, 9, 4, 11)) + .25 - .22 * t - (.5 if math.hypot((x - fx) / 74, (y - gy) / 27) < 1 else 0)
+            c = ladder(x, y, .1 + .6 * t + .5 * (cloud(x, y, 26, 8, 6) - .5), [(112, 86, 64), (124, 98, 68), (130, 112, 70), (128, 128, 72)])
+            if q > 1.35: c = (238, 240, 240) if q > 1.55 or (x + y) % 2 else (196, 208, 218)
+            k = n.random()
+            if q <= 1.35 and k > .965: c = mul(c, (1.18, 1.18, 1.1))
+            elif k < .025: c = mul(c, (.84, .86, .84))
+            put(x, y, c)
+    for q in range(-9, 10):                                   # 그루터기 줄
+        for j in range(8):
+            x, y = fx + q * 26 + (j % 2) * 13, hz + 20 + j * 12
+            for dx, dy, c in ((0, 0, (150, 124, 74)), (1, 0, (108, 86, 54)), (0, -1, (190, 164, 102))): put(x + dx, y + dy, c)
+    for y in range(-15, 16):                                  # 달집이 탄 자리
+        for x in range(-50, 51):
+            d = math.hypot(x / 48, y / 14) + .05 * math.sin(x * 1.3) + .04 * math.sin(y * 2 + x / 4)
+            if d < 1 and dith(x + 60, y + 20, (1.02 - d) * 6):
+                k = n.random()
+                put(fx + x, gy + y, (112, 104, 108) if k > .96 else (48, 40, 46) if cloud(x + 90, y + 40, 9, 4, 2) < .45 else (62, 53, 58) if d < .8 else (82, 68, 64))
+    for x0, x1, top in ((-24, 6, 30), (25, -6, 38), (-6, 3, 20)):                         # 타다 남은 기둥
+        for i in range(top + 1):
+            for e in range(3): put(round(fx + x0 + (x1 - x0) * i / top) + e - 1, gy + 4 - i, ((84, 70, 70), (46, 36, 40), (30, 24, 30))[e])
+    for i in range(11): put(fx - 34 + n.randint(0, 66), gy - 6 + n.randint(0, 14), (228, 104, 50) if i % 3 else (252, 176, 84))
+    for i in range(70):                                       # 마지막 연기 한 줄
+        a, b = fx + 4 + round(math.sin(i / 9) * (2 + i / 14)), gy - 34 - i
+        for d in range(2 + i // 22):
+            if dith(a + d, b, .8 - i / 88): put(a + d, b, (226, 224, 222))
+    def sprout(x, y, big):
+        G1, G2, G3 = (66, 128, 58), (112, 178, 74), (170, 218, 104)
+        for i in range(5 if big else 2): put(x, y - i, G1)
+        t = y - (5 if big else 2)
+        for dx, dy, c in (((-1, 0, G2), (1, 0, G2), (-2, -1, G2), (2, -1, G2), (-3, -2, G3), (3, -2, G3), (-2, -2, G3), (2, -2, G3), (-4, -2, G2), (4, -3, G3), (3, -3, G3), (0, -1, G1)) if big else ((-1, -1, G2), (1, -1, G3))): put(x + dx, t + dy, c)
+    for x, y in ((-64, 6), (-56, 16), (-40, 20), (-12, 21), (8, 24), (30, 19), (58, 12), (66, 3), (52, 22), (-70, 20), (80, 16), (-24, 27)): sprout(fx + x, gy + y, False)
+    for x, y in ((-47, 15), (74, 9), (-78, 28)): sprout(fx + x, gy + y, True)
+    hero = ['..............gg....', '.gggg.......ggLLg...', 'gLLLLgg....gLLLLGg..', 'gGLLLLLg..gLLLLGg...', '.gGGLLLLg.gLLGGg....', '..ggGGLLLggLGgg.....', '....gggGLgGgg.......', '.......ggGg.........', '.........Gg.........', '.........Gg.........', '.........Gg.........', '.........GG.........', '........ddGd........', '......ddDDDDdd......']
+    for y, row in enumerate(hero):                            # 재 가장자리를 뚫고 올라온 싹
+        for x, ch in enumerate(row):
+            if ch != '.': put(fx + 26 + x, gy + 2 + y, {'g': (52, 104, 48), 'G': (96, 168, 66), 'L': (176, 226, 108), 'd': (92, 72, 60), 'D': (62, 48, 46)}[ch])
+
+    def stand(rel, x, feet):
+        s = art(rel); b = s.getbbox()
+        for i in range(-7, 12):
+            for yy in range(-1, 2):
+                X, Y = x + i, feet + yy
+                if abs(i - 2) / 9 + abs(yy) / 2 < 1.05 and Y < h: px[X, Y] = mul(px[X, Y][:3], (.72, .74, .76)) + (255,)
+        img.alpha_composite(s, (x - s.width // 2, feet - b[3]))
+    stand('Villagers/mina_3', fx + 64, gy + 26)
+    stand('Player/player_up_0', fx + 6, gy + 44)
+    return img
+
+
+def images(): return {**night_images(), 'demo_end': morning(), 'title_bg': title_bg(), 'title_logo_ko': logo(True), 'title_logo_en': logo(False), 'title_fire': fire_sheet()}
 
 
 # ---------------------------------------------------------------- 상점: 이름 (폭, 높이, 배율, 불 자리 x y, 달 크기, 나, 글자 자리 x y)  없으면 글자 없음

@@ -18,7 +18,9 @@ public class AutoTour : MonoBehaviour
     public const string StoreFlag = "AutoTour.Store";          // "ko"나 "en"이면 점검 대신 상점에 올릴 사진만 (F-5c)
     public static bool Running { get; private set; }
     public const string LanguageFlag = "AutoTour.Language";    // "ko"나 "en": 이 언어로 돎 (F-5d)
+    public const string DemoFlag = "AutoTour.Demo";           // 체험판으로 켜고 겨울과 데모 끝만
     static string store = "", language = "";
+    static bool demo;
     static bool Store => store != "";
     Lang languageBefore;
 
@@ -50,7 +52,9 @@ public class AutoTour : MonoBehaviour
         SessionState.SetString(StoreFlag, "");
         language = SessionState.GetString(LanguageFlag, "");
         SessionState.SetString(LanguageFlag, "");
-        folder = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "AutoTour", (Store ? "store_" : "") + (language != "" ? language + "_" : "") + System.DateTime.Now.ToString("yyyy-MM-dd_HHmmss"));
+        demo = SessionState.GetBool(DemoFlag, false);
+        SessionState.SetBool(DemoFlag, false);
+        folder = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "AutoTour", (Store ? "store_" : demo ? "demo_" : "") + (language != "" ? language + "_" : "") + System.DateTime.Now.ToString("yyyy-MM-dd_HHmmss"));
         Directory.CreateDirectory(Path.Combine(folder, "shots"));
         SaveSystem.DeleteSave();                               // 자동 점검용 저장만 (SavePath가 SaveName을 가리킴)
         var go = new GameObject("[AutoTour]");
@@ -66,7 +70,7 @@ public class AutoTour : MonoBehaviour
         startedAt = Time.realtimeSinceStartup;
         languageBefore = Loc.Current;
         if (language != "") Loc.Set(language == "ko" ? Lang.Ko : Lang.En);
-        Write($"{(Store ? "상점 사진" : "자동 점검")}  Unity {Application.unityVersion}  화면 {Screen.width}x{Screen.height}  언어 {(Loc.Ko ? "한국어" : "영어")}\n");
+        Write($"{(Store ? "상점 사진" : demo ? "체험판 점검" : "자동 점검")}  Unity {Application.unityVersion}  화면 {Screen.width}x{Screen.height}  언어 {(Loc.Ko ? "한국어" : "영어")}\n");
     }
 
     void Start()
@@ -79,7 +83,7 @@ public class AutoTour : MonoBehaviour
             EditorApplication.isPlaying = false;
             return;
         }
-        StartCoroutine(Store ? StoreShots() : All());
+        StartCoroutine(Store ? StoreShots() : demo ? DemoTour() : All());
     }
 
     // 도중에 ▶를 꺼도 그때까지 찍은 것은 남김
@@ -103,6 +107,34 @@ public class AutoTour : MonoBehaviour
         yield return Chapter("5 엔딩", EndingTour());
         yield return Chapter("6 두 번째 겨울", SecondTour());
         Finish();
+    }
+
+    IEnumerator DemoTour()
+    {
+        yield return Chapter("체험판 겨울", Winter());
+        yield return Chapter("체험판 끝", DemoEnding());
+        Finish();
+    }
+
+    // 달집의 밤 다음 날 아침: 끝 화면 네 장, 타이틀, 플레이 기록
+    IEnumerator DemoEnding()
+    {
+        yield return NextDay(false);
+        if (!DemoEnd.Open) { Fail("대보름 다음 날 아침에 데모 끝 화면이 나오지 않음"); yield break; }
+        yield return Wait(1f);
+        for (int i = 1; i <= 4; i++)
+        {
+            yield return Shot("데모 끝 " + i);
+            if (i < 4) { KeyInput.Press(KeyCode.Space); yield return Wait(0.6f); }
+        }
+        KeyInput.Press(KeyCode.Alpha2);
+        yield return Wait(1f);
+        if (!TitleScreen.Open) Fail("데모 끝에서 [2]를 눌렀는데 타이틀이 나오지 않음");
+        yield return Shot("데모 끝 뒤 타이틀");
+        if (S.season != (int)Season.Winter) Fail("체험판인데 계절이 " + (Season)S.season);
+        string record = PlayLogWriter.Text;
+        if (DemoConfig.FriendTest && record == "") Fail("플레이 기록이 비어 있음");
+        Write("\n-- 플레이 기록 (점검 중이라 파일에는 쓰지 않음)\n" + record);
     }
 
     // 상점에 올릴 만한 장면만, 글씨표 없이. 이 가운데 고르는 법은 Docs/store/STORE_PAGE.md
@@ -253,7 +285,8 @@ public class AutoTour : MonoBehaviour
         yield return Wait(1f);
         yield return Load("Farm", new Vector2(2f, -3.2f));          // 타이틀에서 시작을 누를 때처럼 (TitleScreen)
         Refill();
-        if (D.demoMode) { Write("  알림: Demo Mode가 켜져 있어 점검하는 동안만 끔"); D.demoMode = false; }
+        if (demo) { D.demoMode = true; D.SyncNeighbors(); }
+        else if (D.demoMode) { Write("  알림: Demo Mode가 켜져 있어 점검하는 동안만 끔"); D.demoMode = false; }
         yield return Clear();
     }
 

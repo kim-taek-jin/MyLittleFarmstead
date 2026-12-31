@@ -171,4 +171,4 @@ Your heart sets the seasons. When the year is over, a letter arrives from your o
 - 컴퓨터 사양: 윈도우와 맥에서 빌드를 직접 돌려 본 뒤에 적기 (F-5d)
 - 플레이 시간: 처음부터 끝까지 직접 해 본 뒤에만 적기
 - 한국 등급분류
-- 스팀 주소가 생기면 `DemoConfig.StoreUrl`과 `StoreNameEn/Ko` 바꾸기
+- 스팀 주소가 생기면 `DemoConfig.StoreUrl`에 넣기 (넣으면 친구 테스트용 플레이 기록이 꺼짐)

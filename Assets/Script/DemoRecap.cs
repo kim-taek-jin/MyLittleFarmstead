@@ -48,6 +48,7 @@ public static class DemoRecap
         Loc.T("Spring: flower pancakes on Samjitnal, the back hill wakes up", "봄: 삼짇날 진달래 화전, 깨어나는 뒷산"),
         Loc.T("Summer: washing your hair in iris water on Dano, the reservoir", "여름: 단오 창포물에 머리 감기, 저수지"),
         Loc.T("Autumn: the Chuseok full moon, Sunset Hill, kimchi-making with the whole village", "가을: 추석 보름달, 노을 언덕, 온 마을 김장"),
+        Loc.T("Winter again: this time you hand the torch on, and someone gets off the last bus", "다시 겨울: 이번에는 내가 횃불을 건네고, 막차에서 누군가 내려요"),
         Loc.T("Every neighbor's spring, summer and autumn stories", "이웃마다 봄·여름·가을 이야기"),
     };
 

@@ -2,7 +2,7 @@
 
 ## Message to send
 
-> Would you try a game I'm making? It's a quiet game about resting in a small Korean village. The demo should take a bit over an hour, and you can stop whenever you get bored. That's actually the most useful thing you can tell me. No need to be nice: just tell me where you got stuck and where it dragged.
+> Would you try a game I'm making? It's a quiet game about resting in a small Korean village. The demo should take about an hour and a half to two hours. You don't have to do it in one go (it saves when you sleep), and you can stop whenever you get bored. That's actually the most useful thing you can tell me. No need to be nice: just tell me where you got stuck and where it dragged. The game writes how long each day took to a text file on your computer. Nothing is sent automatically. If you don't mind, send me moonhouse_playlog.txt afterwards (Esc > Open play record).
 
 ## Questions afterwards
 

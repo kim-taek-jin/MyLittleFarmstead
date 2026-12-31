@@ -224,6 +224,7 @@ public class PauseMenu : MonoBehaviour
         AddButton(() => Loc.T("Language: English", "언어: 한국어"), 110f, y, 400f, Loc.Toggle); y -= 70f;
         AddButton(() => Loc.T("Controls", "조작법"), 110f, y, 196f, HelpScreen.Controls, 25f);
         AddButton(() => Loc.T("Font licenses", "글꼴 사용권"), 314f, y, 196f, HelpScreen.Credits, 25f); y -= 70f;
+        if (DemoConfig.FriendTest) { AddButton(() => Loc.T("Open play record", "플레이 기록 열기"), 110f, y, 400f, PlayLogWriter.OpenFolder, 25f); y -= 70f; }
         if (fromTitle) AddButton(() => Loc.T("Back", "돌아가기"), 110f, y, 400f, Close);
         else AddButton(() => Loc.T("Save & Quit", "저장하고 끝내기"), 110f, y, 400f, SaveAndQuit);
         y -= 70f;

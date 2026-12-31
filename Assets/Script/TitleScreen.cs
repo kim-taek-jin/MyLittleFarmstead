@@ -19,6 +19,7 @@ public class TitleScreen : MonoBehaviour
     static bool shownThisSession;
 
     RectTransform root, menu;
+    TextMeshProUGUI record;
     TextMeshProUGUI subtitle, hint, message;
     Image logo, fire;
     Sprite[] flames;
@@ -98,6 +99,11 @@ public class TitleScreen : MonoBehaviour
         TextMeshProUGUI version = ScreenUI.Label("Version", root, 22f, TextAlignmentOptions.Right, ScreenUI.Dim);
         ScreenUI.At(version.rectTransform, new Vector2(1f, 0f), new Vector2(-190f, 40f), new Vector2(340f, 34f));
         version.text = (DemoConfig.IsDemo ? "<color=#ffd84a>DEMO 체험판</color>   " : "") + "v" + DemoConfig.Version;
+        if (DemoConfig.FriendTest)                      // 기록한다는 것을 처음 화면에서 알림
+        {
+            record = ScreenUI.Label("Record", root, 22f, TextAlignmentOptions.Right, ScreenUI.Dim);
+            ScreenUI.At(record.rectTransform, new Vector2(1f, 0f), new Vector2(-420f, 76f), new Vector2(800f, 34f));
+        }
         ShowMain();
         HelpScreen.SaveNotice(SaveSystem.Health);      // 저장 파일이 망가져 있었으면 알려 줌
     }
@@ -132,6 +138,7 @@ public class TitleScreen : MonoBehaviour
     {
         confirming = false;
         logo.sprite = PixelArt.Load("World/" + Loc.T("title_logo_en", "title_logo_ko"));
+        if (record != null) record.text = Loc.T("Test build: a play record is kept on this computer only", "친구 테스트판: 플레이 기록이 이 컴퓨터에만 남아요");
         Place(logo, LogoX, LogoY);
         subtitle.text = Loc.T("A tired heart, a quiet village, and color slowly coming back.", "지친 마음이 시골에서 조금씩 색을 되찾는 이야기");
         hint.text = Loc.T("Up/Down choose   Enter select   (mouse works too)", "위/아래 키로 고르기   Enter 선택   (마우스도 돼요)");

@@ -45,6 +45,8 @@ public static class HUD
 }
 public static class PixelHUD { public static bool BagOpen, ViewOpen; }
 public static class ChoiceMenu { public static bool Open; }
+public static class DemoConfig { public static bool FriendTest = true; }
+public static class PlayLogWriter { public static void OpenFolder() { } }
 public static class TitleScreen { public static bool Blocking; }
 public enum SaveHealth { None, Good, Backup, Broken }
 public static class Agungi { public static bool PlayerNear; }

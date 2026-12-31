@@ -50,7 +50,7 @@ def check(final):
         if f not in shown or not os.path.exists(os.path.join(ROOT, 'Assets/Resources/Fonts', f + '.txt')): bad.append('게임 안에서 볼 수 없는 글꼴 사용권: ' + f)
     if final:
         if get('companyName') == 'MyLittleFarmstead' and 'Maker = ""' in read('Assets/Script/EndingState.cs'): bad.append('제작자 이름을 아직 안 정함 (companyName, Ending.Maker, SaveMove의 OldNames)')
-        if re.search(r'StoreUrl = "https://itch.io/"', demo): bad.append('가게 주소(DemoConfig.StoreUrl)가 임시 주소')
+        if 'StoreUrl = ""' in demo: bad.append('가게 주소(DemoConfig.StoreUrl)가 비어 있음 (체험판이 친구 테스트용)')
     return bad
 
 

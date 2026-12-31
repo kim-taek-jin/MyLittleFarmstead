@@ -111,6 +111,7 @@ static class Program
         Section("농장의 나무와 돌", FarmGathering);
         Section("아무 날도 아닌 날", SmallWinter);
         Section("아무 날도 아닌 날 (봄)", SmallSpring);
+        Section("플레이 기록", PlayLogTest);
         Section("그림·소리 파일", AssetRefs);
 
         Evenings();
@@ -1382,6 +1383,29 @@ static class Program
         Check(SmallDays.Morning(t, 25, false, false) == null, "명숙 아주머니를 만나기 전에는 이발 장면이 없음");
         Check(SmallDays.Talk("pop", w => true)[3].Key == "popper" && SmallDays.Talk("pop", w => w != "mina")[3].Key == "popper", "뻥 소리는 네 번째 말에 맞음");
         foreach (string f in new[] { "ppeong", "snip" }) Check(File.Exists($"{root}/Resources/Audio/Sfx/{f}.wav"), "소리: " + f);
+    }
+
+    // ---------------------------------------------------------------- 친구 테스트의 플레이 기록
+    static void PlayLogTest()
+    {
+        var log = new PlayLog("");
+        Check(!log.On && log.Text.Contains(Loc.T("stays on this computer", "이 컴퓨터에만")), "기록 첫 줄에 어디에 남는지 적음");
+        log.Mark("x"); Check(!log.Text.Contains("x ("), "시작 전에는 적지 않음");
+        log.Begin(1, true, "0.5.0");
+        for (int i = 0; i < 400; i++) log.Tick(1f, true, 1, 8, "farm");
+        log.Mark("bowl");
+        Check(log.Text.Contains("bowl") && log.Text.Contains(PlayLog.Time(400f)), "처음 해낸 일과 걸린 시간");
+        log.Tick(1f, true, 2, 6, "farm");
+        Check(log.Text.Contains(Loc.T("Day 1: 6m 40s", "1일째: 6분 40초")), "하루에 걸린 시간");
+        for (int i = 0; i < 300; i++) log.Tick(1f, false, 2, 9, "village");
+        string last = log.Text.TrimEnd().Split('\n')[^1];
+        Check(last.Contains("village") && last.Contains(PlayLog.Time(461f)) && last.Contains(PlayLog.Time(240f)), "끝줄: 자리, 논 시간, 자리 비운 시간 " + last);
+        string before = log.Text; log.End();
+        Check(log.Text == before && !log.On, "갑자기 꺼져도 파일은 끝낸 것과 같음");
+        var again = new PlayLog(log.Text);
+        again.Begin(2, false, "0.5.0"); again.Tick(1f, true, 2, 9, "farm");
+        Check(again.Text.StartsWith(log.Text.TrimEnd()) && again.Text.Contains("== "), "다음에 켜면 뒤에 이어서 적음");
+        Check(PlayLog.Time(5f).StartsWith("5") && PlayLog.Time(3700f).StartsWith("1"), "시간 글");
     }
 
     // ---------------------------------------------------------------- 코드가 부르는 그림·소리 파일이 다 있는지

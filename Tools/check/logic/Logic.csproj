@@ -44,6 +44,7 @@
     <Compile Include="../.build/src/HillState.cs" />
     <Compile Include="../.build/src/JangState.cs" />
     <Compile Include="../.build/src/Forage.cs" />
+    <Compile Include="../.build/src/PlayLog.cs" />
     <Compile Include="../.build/src/SaveMove.cs" />
     <Compile Include="../.build/src/SaveFiles.cs" />
     <Compile Include="../.build/src/WindowSize.cs" />
